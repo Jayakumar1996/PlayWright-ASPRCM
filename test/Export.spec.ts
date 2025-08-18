@@ -25,7 +25,7 @@ test('01_Verify user can export data as CSV and download from File Transfer succ
 });
   
 test('02_Verify user can export data as Excel and download from File Transfer successfully.', async ({ page }) => {
-  await test.step('Login and navigate to organizations', async () => {
+  await test.step('Login', async () => {
           await loginWithMicrosoftAccount(page);
       });
   await expect(page.getByText('Masters')).toBeVisible();
@@ -45,11 +45,12 @@ test('02_Verify user can export data as Excel and download from File Transfer su
 });
 
 test('03_Verify print option opens a print preview window displaying grid data in print format.', async ({ page }) => {
-  await test.step('Login and navigate to organizations', async () => {
+  await test.step('Login', async () => {
           await loginWithMicrosoftAccount(page);
       });
   await expect(page.getByText('Masters')).toBeVisible();
   await page.getByLabel('Masters').click();
+  await page.waitForTimeout(3000);
   await page.getByText('Actions').click();
 
  

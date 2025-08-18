@@ -1,20 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 
-test('test', async ({ page }) => {
-  await page.goto('https://devrcmgenie.asprcmsolutions.com/');
-  await page.getByRole('button', { name: 'Login with Microsoft' }).click();
-  await page.getByRole('textbox', { name: 'Enter your email, phone, or' }).fill('asprcmtesting4@twilightitsolutions.com');
+test('Payor', async ({ page }) => {
+  await test.step('Login', async () => {
+          await loginWithMicrosoftAccount(page);
+      });
 
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.locator('#i0118').fill('SmartWork@123');
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.getByRole('button', { name: 'Yes' }).click();
-  await page.getByRole('combobox', { name: 'Organization', exact: true }).click();
-  await page.getByRole('option', { name: 'Sunrise Health Systems Inc.' }).click();
-  await page.getByRole('combobox', { name: 'Sub-Organization' }).click();
-  await page.getByRole('option', { name: 'Sunrise Neurology Center' }).click();
-  await page.getByRole('combobox', { name: 'Process' }).click();
-  await page.getByRole('option', { name: 'Provider Credentialing' }).click();
   await expect(page.getByLabel('Masters').getByText('Masters')).toBeVisible();
   await page.getByLabel('Masters').click();
   await expect(page.getByRole('link', { name: 'provider Payor' })).toBeVisible();
@@ -72,14 +63,9 @@ test('test', async ({ page }) => {
   await page.locator('[id="«r2m»"]').fill('Medical Necessity Form');
   await page.locator('[id="«r2o»"]').click();
   await page.locator('[id="«r2o»"]').fill('v4.0');
-  
-
-
 
   await page.locator('input[type="file"]').setInputFiles('./Upload/ASPRCM.pdf');
-  await page.waitForTimeout(3000);
-
-
+  await page.waitForTimeout(5000);
 
   await page.locator('[id="«r2r»"]').click();
   await page.locator('[id="«r2r»"]').fill('2023-09-05');
@@ -110,7 +96,6 @@ test('test', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Save & Close' })).toBeVisible();
   await page.getByRole('button', { name: 'Save & Close' }).click();
   await expect(page.getByText('Updated successfully.')).toBeVisible();
-
 
   //Delete
 
