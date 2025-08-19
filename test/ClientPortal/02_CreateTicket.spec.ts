@@ -37,7 +37,7 @@ test('Create tickets form the client portal and verify ', async ({ page }) => {
   await page.locator("(//button[@class='p-1 text-blue-600 hover:text-blue-800'])[1]").click();
   await expect(page.getByRole('heading', { name: 'Communication Log' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Type here something....' }).click();
-  await page.getByRole('textbox', { name: 'Type here something....' }).fill('Test message freom client');
+  await page.getByRole('textbox', { name: 'Type here something....' }).fill('Test message from client');
   await page.getByRole('combobox', { name: 'Medium' }).click();
   await page.getByRole('option', { name: 'Medium' }).click();
   await page.getByRole('button', { name: 'Send' }).click();
@@ -54,8 +54,8 @@ test('Create tickets form the client portal and verify ', async ({ page }) => {
 
 // Verify the notification
   await page.getByRole('button').filter({ hasText: /^$/ }).first().click();
-  await expect(page.getByText('Test message freom client')).toBeVisible();
-  await page.locator("//p[normalize-space()='Test message freom client']").click();
+  await expect(page.getByText('Test message from client')).toBeVisible();
+  await page.locator("(//p[normalize-space()='Test message freom client'])[1]").click();
   // await page.getByText('JATest message freom client4').click();
   await expect(page.getByRole('heading', { name: 'Ticket Details' })).toBeVisible();
   await page.getByRole('button', { name: 'Source' }).click();
