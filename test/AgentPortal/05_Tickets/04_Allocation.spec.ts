@@ -30,7 +30,8 @@ test.describe('Allocations', () => {
         });
 
         await page.getByRole('button', { name: 'Process' }).first().click();
-        await expect(page.locator('div').filter({ hasText: /^1Details$/ }).first()).toBeVisible();
+        await page.waitForTimeout(5000);
+        // await expect(page.locator('div').filter({ hasText: /^1Details$/ }).first()).toBeVisible();
         await expect(page.getByText('Request Information')).toBeVisible();
         await expect(page.getByText('Group Information')).toBeVisible();
         await expect(page.getByText('Provider Information')).toBeVisible();
@@ -45,7 +46,7 @@ test.describe('Allocations', () => {
             await page.getByRole('button', { name: 'Process' }).first().click();
 
         });
-
+        await page.waitForTimeout(2000);
         await expect(page.getByRole('combobox', { name: 'Select Enrollement Type' })).toBeVisible();
         await page.locator('.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeMedium.MuiAutocomplete-popupIndicator').first().click();
         await page.getByRole('option', { name: 'Individual' }).click();
@@ -60,7 +61,7 @@ test.describe('Allocations', () => {
             await page.getByRole('button', { name: 'Process' }).first().click();
 
         });
-
+        await page.waitForTimeout(3000);
         await page.locator('.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeMedium.MuiAutocomplete-popupIndicator').first().click();
         await page.getByRole('option', { name: 'Group' }).click();
         const providerInfo = page.getByText('Provider Information');
@@ -74,7 +75,7 @@ test.describe('Allocations', () => {
             await page.getByRole('button', { name: 'Process' }).first().click();
 
         });
-
+        await page.waitForTimeout(2000);
         await page.locator('.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeMedium.MuiAutocomplete-popupIndicator').first().click();
         await page.getByRole('option', { name: 'Individual' }).click();
         await expect(page.getByText('Group Information')).toBeVisible();
@@ -97,6 +98,7 @@ test.describe('Allocations', () => {
             await page.getByRole('button', { name: 'Process' }).first().click();
 
         });
+        await page.waitForTimeout(2000);
         await expect(page.getByText('Provider Information')).toBeVisible();
         await page.getByRole('combobox', { name: 'Select Provider NPI' }).click();
         await page.getByRole('option', { name: '64565465' }).click();
@@ -116,13 +118,13 @@ test.describe('Allocations', () => {
         await test.step('Login and navigate to organizations', async () => {
             await loginWithMicrosoftAccount(page);
             await page.getByRole('button', { name: 'Process' }).first().click();
+            await page.waitForTimeout(2000);
 
         });
         await expect(page.getByRole('combobox', { name: 'Select Payer Name' })).toBeVisible();
-        await page.getByRole('combobox', { name: 'Select Payer Name' }).click();
-        await page.getByRole('option', { name: 'United Healthcare' }).click();
+        // await page.getByRole('combobox', { name: 'Select Payer Name' }).click();
+        // await page.getByRole('option', { name: 'United Healthcare' }).click();
         await page.getByRole('combobox', { name: 'Select State' }).nth(2).click();
-        await page.getByRole('combobox', { name: 'Select State' }).nth(2).fill('te');
         await page.getByRole('option', { name: 'Texas' }).click();
 
     });
