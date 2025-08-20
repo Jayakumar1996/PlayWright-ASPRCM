@@ -13,6 +13,7 @@ export async function navigateToLoginPage(page: Page) {
 export async function loginWithMicrosoft(page: Page, email: string, password: string) {
   logger.info('Attempting to login with Microsoft account');
   await page.getByRole('button', { name: 'Login with Microsoft' }).click();
+  await page.waitForTimeout(1000);
   await expect(page.getByRole('img', { name: 'Microsoft' })).toBeVisible();
 
   await page.getByRole('textbox', { name: 'Enter your email, phone, or' }).click();

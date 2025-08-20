@@ -55,7 +55,7 @@ test('Create tickets from the client portal and verify ', async ({ page }) => {
   await page.locator('td:nth-child(8)').first().click();
   await expect(page.getByRole('button', { name: 'Ready for Allocation' })).toBeVisible();
   await page.getByRole('button', { name: 'Ready for Allocation' }).click();
-  await expect(page.locator('div').filter({ hasText: 'SuccessAllocated Successfully' }).nth(2)).toBeVisible();
+  await expect(page.locator('div').filter({ hasText: 'Allocated Successfully' }).nth(2)).toBeVisible();
   await page.getByRole('button', { name: 'All Tickets' }).click();
   await expect(page.getByText('Tickets List')).toBeVisible();
   await page.locator("(//button[@title='Allocate'][normalize-space()='Allocate'])[1]").click();
