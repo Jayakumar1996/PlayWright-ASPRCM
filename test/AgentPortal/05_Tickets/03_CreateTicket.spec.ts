@@ -7,7 +7,7 @@ import { verifyInitialPageElements, performLoginViaAuthenticatorApp, enterTOTPIn
 
 test.describe('Login Tests- Client Portal', () => {
 
-test('Create tickets form the client portal and verify ', async ({ page }) => {
+test('Create tickets from the client portal and verify ', async ({ page }) => {
   await page.goto(clientBaseURL);
   await verifyInitialPageElements(page);
   await performLoginViaAuthenticatorApp(page, 'jk@yopmail.com');
@@ -33,16 +33,6 @@ test('Create tickets form the client portal and verify ', async ({ page }) => {
   await page.getByRole('combobox', { name: 'Select State' }).click();
   await page.getByRole('option', { name: 'California' }).click();
   await page.getByRole('button', { name: 'Save' }).click();
-  await page.waitForTimeout(5000);
-  await page.locator("(//button[@class='p-1 text-blue-600 hover:text-blue-800'])[1]").click();
-  await expect(page.getByRole('heading', { name: 'Communication Log' })).toBeVisible();
-  await page.getByRole('textbox', { name: 'Type here something....' }).click();
-  await page.getByRole('textbox', { name: 'Type here something....' }).fill('Test message from client');
-  await page.getByRole('combobox', { name: 'Medium' }).click();
-  await page.getByRole('option', { name: 'Medium' }).click();
-  await page.getByRole('button', { name: 'Send' }).click();
-  await expect(page.getByText('jk@yopmail.com')).toBeVisible();
-  await page.locator('div').filter({ hasText: 'Tickets' }).nth(2).click();
 });
 
   test('Verify created tickets displayed on the agent portal', async ({ page }) => {
@@ -50,21 +40,45 @@ test('Create tickets form the client portal and verify ', async ({ page }) => {
     await loginWithMicrosoft(page, authConfig.email, authConfig.password);
     await approveSignInRequest(page);
     await verifyTicketsModule(page);
-    await page.waitForTimeout(5000);
+    await page.waitForTimeout(3000);
 
 // Verify the notification
   await page.getByRole('button').filter({ hasText: /^$/ }).first().click();
-  await expect(page.locator("(//p[normalize-space()='Test message freom client'])[1]")).toBeVisible();
-  await page.locator("(//p[normalize-space()='Test message freom client'])[1]").click();
-  // await page.getByText('JATest message freom client4').click();
+  await page.waitForTimeout(3000);
+  await expect(page.locator('div.flex.items-start').first()).toBeVisible();
+  await page.locator('div.flex.items-start').first().click();
   await expect(page.getByRole('heading', { name: 'Ticket Details' })).toBeVisible();
-  await page.getByRole('button', { name: 'Source' }).click();
-  await expect(page.locator('td:nth-child(7) > .p-2').first()).toBeVisible();
 
-  //To verify the client message.
+  //To verify ticket is ready to allocation.
   await page.getByRole('button', { name: 'Source' }).click();
-   await page.waitForTimeout(5000);
-  await page.locator("(//button[contains(text(),'View')])[1]").first().click();
+  await page.waitForTimeout(5000);
+  await page.locator('td:nth-child(8)').first().click();
+  await expect(page.getByRole('button', { name: 'Ready for Allocation' })).toBeVisible();
+  await page.getByRole('button', { name: 'Ready for Allocation' }).click();
+  await expect(page.locator('div').filter({ hasText: 'SuccessAllocated Successfully' }).nth(2)).toBeVisible();
+  await page.getByRole('button', { name: 'All Tickets' }).click();
+  await expect(page.getByText('Tickets List')).toBeVisible();
+  await page.locator("(//button[@title='Allocate'][normalize-space()='Allocate'])[1]").click();
+  await page.waitForTimeout(3000);
+  await expect(page.getByText('Agents Allocation')).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByText('Tickets List')).toBeVisible();
+
+
+  });
+
+  test('To verify the message are sent to the client.', async ({ page }) => {
+
+    await navigateToLoginPage(page);
+    await loginWithMicrosoft(page, authConfig.email, authConfig.password);
+    await approveSignInRequest(page);
+    await verifyTicketsModule(page);
+    await page.waitForTimeout(3000);
+
+  //To verify the message are sent to the client.
+  await page.getByRole('button', { name: 'Source' }).click();
+  await page.waitForTimeout(3000);
+  await page.locator("(//button[contains(text(),'View')])[1]").click();
   await expect(page.getByRole('heading', { name: 'Ticket Details' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Type here something....' }).click();
   await page.getByRole('textbox', { name: 'Type here something....' }).fill('Terminate provider from Blue Cross network');
@@ -72,9 +86,29 @@ test('Create tickets form the client portal and verify ', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Type here something....' }).fill('Ready for Allocation by Supervisor');
   await page.getByRole('button', { name: 'Send' }).click();
   await expect(page.getByText('TICKET Sent Successfully')).toBeVisible();
-  await page.locator('div').filter({ hasText: 'Tickets' }).nth(2).click();
+  await expect(page.getByRole('heading', { name: 'Communication Log' })).toBeVisible();
   await page.getByRole('button', { name: 'Source' }).click();
+  await page.waitForTimeout(3000);
   await expect(page.getByText('Source List')).toBeVisible();
-  });
+
+    });
+
+  test('To verify Notification', async ({ page }) => {
+
+  await page.goto(clientBaseURL);
+  await verifyInitialPageElements(page);
+  await performLoginViaAuthenticatorApp(page, 'jk@yopmail.com');
+  await enterTOTPInTwoFactorAuthentication(page, 'LNXGSH36E4NGCSTS' );
+  await page.waitForTimeout(3000);
+
+  // Verify the notification
+  await page.locator('span').first().click();
+  await page.locator('.MuiAvatar-root').first().click();
+  await page.waitForTimeout(3000);
+  await expect(page.getByText('Claim #12345 shows incorrect')).toBeVisible();
+  await page.locator('div').filter({ hasText: 'Tickets' }).nth(2).click();
+  await expect(page.getByText('Ticket Add New Ticket')).toBeVisible();
+
+   });
 
 });

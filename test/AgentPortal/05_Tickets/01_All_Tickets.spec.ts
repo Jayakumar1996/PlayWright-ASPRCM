@@ -63,11 +63,12 @@ test('Verify sorting, filtering, and dropdown functionality works on all grid co
     await page.getByRole('textbox', { name: 'Enrollement Type' }).click();
     await page.getByRole('textbox', { name: 'Enrollement Type' }).press('ControlOrMeta+a');
     await page.getByRole('textbox', { name: 'Enrollement Type' }).fill('');
-    await page.getByText('10', { exact: true }).click();
-    await page.getByRole('option', { name: '50' }).click();
-    await page.getByText('50').click();
-    await page.getByRole('option', { name: '10', exact: true }).click();
-    
+
+    await page.getByText('10').click();
+    await page.getByRole('option', { name: '100' }).click();
+    await expect(page.getByText('100')).toBeVisible();
+    await page.getByText('100').click();
+    await page.getByRole('option', { name: '10', exact: true }).click();    
      });
 
    
