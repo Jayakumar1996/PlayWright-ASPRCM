@@ -1,23 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 
 test('test', async ({ page }) => {
-  await page.goto('https://devrcmgenie.asprcmsolutions.com/');
-  await page.getByRole('button', { name: 'Login with Microsoft' }).click();
-  await page.getByRole('textbox', { name: 'Enter your email, phone, or' }).fill('asprcmtesting4@twilightitsolutions.com');
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.locator('#i0118').fill('SmartWork@123');
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.getByRole('button', { name: 'Yes' }).click();
-  await page.getByRole('combobox', { name: 'Organization', exact: true }).click();
-  await page.getByRole('option', { name: 'Sunrise Health Systems Inc.' }).click();
-  await page.getByRole('combobox', { name: 'Sub-Organization' }).click();
-  await page.getByRole('option', { name: 'Sunrise Neurology Center' }).click();
-  await page.getByRole('combobox', { name: 'Process' }).click();
-  await page.getByRole('option', { name: 'Provider Credentialing' }).click();
+    await test.step('Login and navigate to organizations', async () => {
+        await loginWithMicrosoftAccount(page);
+      });
   await expect(page.getByLabel('User Management').getByText('User Management')).toBeVisible();
   await page.getByLabel('User Management').click();
-
-
 
   //Add
   

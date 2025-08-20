@@ -58,6 +58,7 @@ export async function loginWithInvalidCredentials(page: Page) {
   await expect(page.getByRole('img', { name: 'Microsoft' })).toBeVisible();
  await page.getByRole('textbox', { name: 'Enter your email, phone, or' }).fill('jayakumarthiru@outlook.com');
   await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('group', { name: 'Use your password' }).locator('div').first().click();
   await page.getByRole('textbox', { name: 'Password' }).fill('807177@Jai');
   await page.getByTestId('primaryButton').click();
   await expect(page.getByTestId('secondaryButton')).toBeVisible();
@@ -80,3 +81,4 @@ export async function loginWithMicrosoftAccount(page: Page) {
   await verifyTicketsModule(page);
   logger.info('Login with Microsoft account completed successfully');
 }
+

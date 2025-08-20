@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { verifyInitialPageElements, performLoginViaAuthenticatorApp,enterTOTPInTwoFactorAuthentication } from '../../utils/ClientPortal_utils/clientAuthUtils';
-import { navigateToLoginPage, loginWithMicrosoft, approveSignInRequest, verifyTicketsModule } from '../../utils/AgentPortal_utils/authUtils';
+import { navigateToLoginPage, loginWithMicrosoft, approveSignInRequest, verifyTicketsModule } from '../../../utils/AgentPortal_utils/authUtils';
 import { clientBaseURL } from 'playwright.config';
-import { authConfig } from '../../utils/AgentPortal_utils/config';
+import { authConfig } from '../../../utils/AgentPortal_utils/config';
+import { verifyInitialPageElements, performLoginViaAuthenticatorApp, enterTOTPInTwoFactorAuthentication } from 'utils/ClientPortal_utils/clientAuthUtils';
 
 
-test.describe('Login Tests', () => {
+test.describe('Login Tests- Client Portal', () => {
 
 test('Create tickets form the client portal and verify ', async ({ page }) => {
   await page.goto(clientBaseURL);
@@ -54,7 +54,7 @@ test('Create tickets form the client portal and verify ', async ({ page }) => {
 
 // Verify the notification
   await page.getByRole('button').filter({ hasText: /^$/ }).first().click();
-  await expect(page.getByText('Test message from client')).toBeVisible();
+  await expect(page.locator("(//p[normalize-space()='Test message freom client'])[1]")).toBeVisible();
   await page.locator("(//p[normalize-space()='Test message freom client'])[1]").click();
   // await page.getByText('JATest message freom client4').click();
   await expect(page.getByRole('heading', { name: 'Ticket Details' })).toBeVisible();

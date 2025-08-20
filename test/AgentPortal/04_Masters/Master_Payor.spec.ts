@@ -14,13 +14,10 @@ test('Payor', async ({ page }) => {
 
   //Add
   await page.getByRole('button', { name: 'Add New Payer' }).click();
-
   await expect(page.getByRole('heading', { name: 'Basic Information' })).toBeVisible();
-  await page.getByRole('textbox', { name: 'Payer Name' }).click();
-  await page.getByRole('textbox', { name: 'Payer Name' }).click();
-  await page.getByRole('textbox', { name: 'Payer Name' }).fill('Blue Cross Blue Shield');
-  await page.getByRole('textbox', { name: 'Payer Type' }).click();
-  await page.getByRole('textbox', { name: 'Payer Type' }).fill('Government');
+  await page.getByRole('textbox', { name: 'Payor Name' }).click();
+  await page.getByRole('textbox', { name: 'Payor Name' }).fill('Blue Cross Blue Shield');
+  await page.getByRole('textbox', { name: 'Payor Type' }).fill('Government');
   await page.getByText('Select Claim Submission Method').click();
   await page.getByRole('option', { name: 'EDI A' }).click();
   await page.locator('div').filter({ hasText: /^LocationAdd Row$/ }).getByRole('button').click();
@@ -30,16 +27,15 @@ test('Payor', async ({ page }) => {
   await page.getByRole('option', { name: 'Alaska' }).click();
   await page.getByRole('textbox').nth(1).click();
   await page.getByRole('textbox').nth(1).fill('www.bcbsil.com');
-  await page.getByRole('textbox').nth(2).click({
-    modifiers: ['ControlOrMeta']
-  });
+  await page.getByRole('textbox').nth(2).click({modifiers: ['ControlOrMeta']});
   await page.getByRole('textbox').nth(2).fill('1-800-654-9876');
-  await page.getByRole('textbox').nth(3).click();
-  await page.getByRole('textbox').nth(3).fill('Submit via Availity portal');
-  await page.getByRole('textbox').nth(4).click();
-  await page.getByRole('textbox').nth(4).fill('claims@bcbsil.com');
+  await page.getByRole('combobox', { name: 'Select Process' }).click();
+  await page.getByRole('option', { name: 'Provider Credentialing' }).click();
+  await page.getByRole('textbox').nth(3).fill('claims@bcbsil.com');
   await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
   await page.getByRole('button', { name: 'Save' }).click();
+
+  //Appeal Timelines
   await page.locator('div').filter({ hasText: /^Appeal TimelinesAdd Row$/ }).getByRole('button').click();
   await page.getByRole('textbox').first().click();
   await page.getByRole('textbox').first().fill('Prior Authorization');
@@ -58,47 +54,55 @@ test('Payor', async ({ page }) => {
   await page.getByRole('textbox').nth(1).fill('www.humana.com/credentialing');
   await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
   await page.getByRole('button', { name: 'Save' }).click();
+
+  //Manual forms
   await page.locator('div').filter({ hasText: /^Manual FormsAdd Row$/ }).getByRole('button').click();
-  await page.locator('[id="«r2m»"]').click();
-  await page.locator('[id="«r2m»"]').fill('Medical Necessity Form');
-  await page.locator('[id="«r2o»"]').click();
-  await page.locator('[id="«r2o»"]').fill('v4.0');
-
-  await page.locator('input[type="file"]').setInputFiles('./Upload/ASPRCM.pdf');
-  await page.waitForTimeout(5000);
-
-  await page.locator('[id="«r2r»"]').click();
-  await page.locator('[id="«r2r»"]').fill('2023-09-05');
-  await page.locator('[id="«r2t»"]').click();
-  await page.locator('[id="«r2t»"]').fill('v3.8 → v4.0');
-  await page.locator('[id="«r2v»"]').click({
-    modifiers: ['ControlOrMeta']
-  });
-  await page.locator('[id="«r2v»"]').fill('Internal Medicine');
+  await page.getByRole('textbox', { name: 'Enter Type' }).click();
+  await page.getByRole('textbox', { name: 'Enter Type' }).fill('Medical Necessity Form');
+  await page.getByRole('textbox', { name: 'Enter Version', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Enter Version', exact: true }).fill('2.0');
+  await page.waitForTimeout(1000);
+  await page.locator('.MuiSvgIcon-root.MuiSvgIcon-fontSizeMedium.text-gray-500').setInputFiles('./Upload/ASPRCM.pdf');
+  await page.waitForTimeout(6000);
+  await page.getByRole('textbox', { name: 'Enter Version History' }).fill('2.4');
+  await page.getByRole('textbox', { name: 'Enter Specialty' }).fill('Cardiology');
   await page.getByRole('combobox', { name: 'Select State' }).click();
-  await page.getByRole('option', { name: 'Alaska' }).click();
+  await page.getByRole('option', { name: 'Texas' }).click();
   await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
   await page.getByRole('button', { name: 'Save' }).click();
+
   await expect(page.getByRole('button', { name: 'Save & Close' })).toBeVisible();
   await page.getByRole('button', { name: 'Save & Close' }).click();
   await expect(page.getByText('Created successfully.')).toBeVisible();
 
 
   //Edit
-
+  await page.waitForTimeout(2000);
   await page.getByRole('row', { name: 'Blue Cross Blue Shield' }).getByRole('button').first().click();
+  
   await page.getByRole('row', { name: 'Blue Cross Blue Shield Alaska' }).getByRole('button').first().click();
-  await page.getByRole('textbox').nth(2).click();
-  await page.getByRole('textbox').nth(2).fill('1-800-654-9899');
-  await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Alaska' }).click();
+  await page.getByRole('option', { name: 'Texas' }).click();
+  await page.getByRole('textbox', { name: 'Enter Website' }).click();
+  await page.getByRole('textbox', { name: 'Enter Website' }).press('ControlOrMeta+a');
+  await page.getByRole('textbox', { name: 'Enter Website' }).fill('');
+  await page.getByRole('textbox', { name: 'Enter Website' }).fill('www.bcbsil1.com');    
+  
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('cell', { name: '-800-654-9899' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Texas' }).first()).toBeVisible();
+  await page.getByRole('row', { name: 'Prior Authorization 45 days' }).getByRole('button').first().click();
+  await page.getByRole('textbox', { name: 'Enter Typical Appeal Window' }).click();
+  await page.getByRole('textbox', { name: 'Enter Typical Appeal Window' }).press('ControlOrMeta+a');
+  await page.getByRole('textbox', { name: 'Enter Typical Appeal Window' }).fill('30 days');
+  await page.getByRole('combobox', { name: 'Alaska' }).click();
+  await page.getByRole('option', { name: 'Texas' }).click();
+  await page.getByRole('button', { name: 'Save' }).click();
+
   await expect(page.getByRole('button', { name: 'Save & Close' })).toBeVisible();
   await page.getByRole('button', { name: 'Save & Close' }).click();
   await expect(page.getByText('Updated successfully.')).toBeVisible();
 
   //Delete
-
   await expect(page.getByRole('row', { name: 'Blue Cross Blue Shield' }).getByLabel('Delete undefined')).toBeVisible();
   await page.getByRole('row', { name: 'Blue Cross Blue Shield' }).getByLabel('Delete undefined').click();
   await expect(page.locator('div').filter({ hasText: /^Delete$/ })).toBeVisible();
