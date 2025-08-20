@@ -11,14 +11,14 @@ test.describe('Process Settings', () => {
 
   test('01_Process Settings positive flow add', async ({ page }) => {
 //Enable checkbox
-  //  await page.locator("//input[@type='checkbox']/following-sibling::span[contains(@class,'MuiSwitch-thumb')]").click(); 
-    // await page.locator('//span[@class="MuiSwitch-track css-1khxa25"]').click(); 
-    // await page.getByRole('checkbox').check(); 
-    await page.waitForTimeout(3000);
-    await page.getByRole('checkbox').nth(1).check();
-    await expect(page.locator('div').filter({ hasText: /^Turn On$/ })).toBeVisible();
-    await page.getByRole('button', { name: 'Turn On' }).click();
 
+    await page.waitForTimeout(3000);
+await page.waitForSelector('//span[contains(@class, "MuiSwitch-root")]', { state: 'visible' });
+await page.locator('//span[contains(@class, "MuiSwitch-root")]').click();
+    await page.waitForTimeout(3000);
+     await expect(page.locator('div').filter({ hasText: /^Turn On$/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Turn On' }).click();
+await page.waitForSelector('role=button[name="Role Assignment"]', { state: 'visible' });
     await expect(page.getByRole('button', { name: 'Role Assignment' })).toBeVisible();
     await page.locator('div').filter({ hasText: /^Roles Assignment – OperationAdd$/ }).getByRole('button').click();
     await page.getByRole('combobox', { name: 'Select User' }).first().click();
