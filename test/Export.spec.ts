@@ -30,17 +30,21 @@ test('02_Verify user can export data as Excel and download from File Transfer su
       });
   await expect(page.getByText('Masters')).toBeVisible();
   await page.getByLabel('Masters').click();
+  await page.waitForTimeout(3000);
   await page.getByText('Actions').click();
+  await page.waitForTimeout(3000);
+  await page.getByRole('option', { name: 'Export as Excel' }).waitFor({ state: 'visible' });
 
-  
-  await expect(page.getByRole('option', { name: 'Export as Excel' })).toBeVisible();
+  await page.waitForTimeout(2000);
   await page.getByRole('option', { name: 'Export as Excel' }).click();
   await expect(page.getByText('Export initiated successfully')).toBeVisible();
   await page.getByLabel('import & Export').locator('svg').click();
-  await expect(page.getByRole('row', { name: 'Exp-842421 Export 18-08-2025' }).getByRole('button').first()).toBeVisible();
-  const download3Promise = page.waitForEvent('download');
-  await page.getByRole('row', { name: 'Exp-842421 Export 18-08-2025' }).getByRole('button').first().click();
-  const download3 = await download3Promise;
+  await expect(page.locator("(//button[text()='Download'])[1]")).toBeVisible();
+
+  const download2Promise = page.waitForEvent('download');
+  await page.locator(`(//button[text()='Download'])[1]`).click();
+  const download2 = await download2Promise;
+  
 
 });
 
@@ -50,10 +54,12 @@ test('03_Verify print option opens a print preview window displaying grid data i
       });
   await expect(page.getByText('Masters')).toBeVisible();
   await page.getByLabel('Masters').click();
-  await page.waitForTimeout(3000);
-  await page.getByText('Actions').click();
 
- 
+  await page.waitForTimeout(3000);
+
+  await page.getByText('Actions').waitFor({ state: 'visible' });
+await page.getByText('Actions').click();
+
   await expect(page.getByRole('option', { name: 'Print' })).toBeVisible();
   await page.getByRole('option', { name: 'Print' }).click();
   await expect(page.getByText('Export initiated successfully')).toBeVisible();
