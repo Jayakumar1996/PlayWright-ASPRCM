@@ -1,26 +1,14 @@
 import { test, expect } from '@playwright/test';
+import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 
-test('test', async ({ page }) => {
-  await page.goto('https://devrcmgenie.asprcmsolutions.com/');
-  await page.getByRole('button', { name: 'Login with Microsoft' }).click();
-  await page.getByRole('textbox', { name: 'Enter your email, phone, or' }).fill('asprcmtesting4@twilightitsolutions.com');
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.locator('#i0118').fill('SmartWork@123');
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.getByRole('button', { name: 'Yes' }).click();
-  await page.getByRole('combobox', { name: 'Organization', exact: true }).click();
-  await page.getByRole('option', { name: 'Sunrise Health Systems Inc.' }).click();
-  await page.getByRole('combobox', { name: 'Sub-Organization' }).click();
-  await page.getByRole('option', { name: 'Sunrise Neurology Center' }).click();
-  await page.getByRole('combobox', { name: 'Process' }).click();
-  await page.getByRole('option', { name: 'Provider Credentialing' }).click();
+test('Exception', async ({ page }) => {
+    await test.step('Login and navigate to organizations', async () => {
+          await loginWithMicrosoftAccount(page);
+        });
   await expect(page.getByLabel('Masters').getByText('Masters')).toBeVisible();
   await page.getByLabel('Masters').click();
   await expect(page.getByRole('link', { name: 'provider Exception' })).toBeVisible();
   await page.getByRole('link', { name: 'provider Exception' }).click();
-  
-  
-  
   
   //Add
   await expect(page.getByRole('button', { name: 'Add New Exception' })).toBeVisible();
@@ -39,7 +27,6 @@ test('test', async ({ page }) => {
 
 
   //Edit
-
   await expect(page.getByRole('row', { name: 'Payment Posting Test Posting' }).getByRole('button').first()).toBeVisible();
   await page.getByRole('row', { name: 'Payment Posting Test Posting' }).getByRole('button').first().click();
   await page.getByPlaceholder('Follow Up (In Days)').click();
@@ -50,7 +37,6 @@ test('test', async ({ page }) => {
 
 
   //Delete
-
   await expect(page.getByRole('row', { name: 'Payment Posting Test Posting' }).getByLabel('Delete undefined')).toBeVisible();
   await page.getByRole('row', { name: 'Payment Posting Test Posting' }).getByLabel('Delete undefined').click();
   await expect(page.locator('div').filter({ hasText: /^Delete$/ })).toBeVisible();

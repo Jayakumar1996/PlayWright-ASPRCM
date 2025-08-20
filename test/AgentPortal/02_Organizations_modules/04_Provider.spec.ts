@@ -12,7 +12,15 @@ test('Provider', async ({ page }) => {
     //navigate to provider form
     await page.getByText('Organizations').click();
     await page.getByLabel('Organizations').getByText('Organizations').click();
-    await page.getByRole('row', { name: 'Sunrise Health Systems' }).getByRole('button').first().click();
+if (await page.getByRole('row', { name: 'Sunrise Health Systems' }).isVisible().catch(() => false)) {
+  await page.getByRole('row', { name: 'Sunrise Health Systems' }).getByRole('button').first().click();
+} else {
+    await page.waitForTimeout(3000);
+  await page.getByText('10', { exact: true }).click();
+  await page.getByRole('option', { name: '100' }).click();
+  await page.waitForSelector('tr:has-text("Sunrise Health Systems")');
+  await page.getByRole('row', { name: 'Sunrise Health Systems' }).getByRole('button').first().click();
+}
     await page.getByRole('link', { name: 'Sub Organization List' }).click();
 
     await page.getByRole('cell', { name: 'Delete undefined' }).getByRole('button').first().click();
@@ -113,11 +121,11 @@ test('Provider', async ({ page }) => {
     await page.getByRole('button', { name: 'calendar view is open, switch' }).click();
     await page.getByRole('radio', { name: '2015' }).click();
     await page.getByRole('button', { name: 'calendar view is open, switch' }).click();
-    await page.getByRole('button', { name: 'Choose date, selected date is Aug 12, 2015' }).click();
+    await page.getByRole('radio', { name: '2015' }).click();
+    await page.getByRole('gridcell', { name: '31' }).click();
 
 
     await expect(page.getByRole('heading', { name: 'CAQH' })).toBeVisible();
-
     await page.getByRole('textbox', { name: 'CAQH Provider ID' }).click();
     await page.getByRole('textbox', { name: 'CAQH Provider ID' }).fill('11223344');
     await page.getByRole('textbox', { name: 'Username' }).click();

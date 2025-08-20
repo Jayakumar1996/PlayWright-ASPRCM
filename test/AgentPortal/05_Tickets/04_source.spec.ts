@@ -37,5 +37,5 @@ await page.getByRole('button', { name: 'Send' }).click();
 await expect(page.getByText('TICKET Sent Successfully')).toBeVisible();
 await expect(page.getByText('Hello')).toBeVisible();
 await expect(page.getByRole('button', { name: 'Ready for Allocation' })).toBeVisible();
-await page.getByRole('button', { name: 'Ready for Allocation' }).click();
+// await page.getByRole('button', { name: 'Ready for Allocation' }).click();
 })

@@ -97,8 +97,6 @@ test.describe('Allocations', () => {
             await page.getByRole('button', { name: 'Process' }).first().click();
 
         });
-
-
         await expect(page.getByText('Provider Information')).toBeVisible();
         await page.getByRole('combobox', { name: 'Select Provider NPI' }).click();
         await page.getByRole('option', { name: '64565465' }).click();
@@ -120,11 +118,9 @@ test.describe('Allocations', () => {
             await page.getByRole('button', { name: 'Process' }).first().click();
 
         });
-
-
         await expect(page.getByRole('combobox', { name: 'Select Payer Name' })).toBeVisible();
         await page.getByRole('combobox', { name: 'Select Payer Name' }).click();
-        await page.getByRole('option', { name: 'BlueCross TS' }).click();
+        await page.getByRole('option', { name: 'United Healthcare' }).click();
         await page.getByRole('combobox', { name: 'Select State' }).nth(2).click();
         await page.getByRole('combobox', { name: 'Select State' }).nth(2).fill('te');
         await page.getByRole('option', { name: 'Texas' }).click();

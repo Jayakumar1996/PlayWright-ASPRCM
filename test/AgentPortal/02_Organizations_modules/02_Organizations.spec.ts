@@ -9,7 +9,7 @@ import {
   verifyOrganizationInTable,
   clickEditButtonForEmail,
   deleteClientByEmail
-} from '../../utils/AgentPortal_utils/organization-utils';
+} from '../../../utils/AgentPortal_utils/organization-utils';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 
 test.describe('Organization Management', () => {
@@ -35,7 +35,7 @@ test.describe('Organization Management', () => {
       await page.getByRole('button', { name: 'Choose date' }).click();
       await page.getByRole('gridcell', { name: '31' }).click();
       await page.getByRole('textbox', { name: 'Enter unique client ID' }).fill('SDC-0825-003');
-      await page.getByRole('textbox', { name: 'Enter official email' }).fill('contact@sunrisedental.com');
+      await page.getByRole('textbox', { name: 'Enter official email' }).fill('contactsunrisedental@yopmail.com');
       await page.getByRole('textbox', { name: 'Enter phone number' }).fill('+1 (305) 555-6732');
       await page.getByRole('textbox', { name: 'Enter fax number (optional)' }).fill('+1 (305) 555-6733');
       await page.getByRole('textbox', { name: 'Enter address line 1' }).fill('780 Ocean Drive');
@@ -68,8 +68,8 @@ test.describe('Organization Management', () => {
 
     await test.step('Edit organization details', async () => {
       await page.getByRole('row', { name: 'Sunrise Dental Care Sunrise' }).getByRole('button').first().click();
-      await page.getByRole('textbox', { name: 'Enter client name' }).fill('Green Valley Medical Group');
-      await page.getByRole('textbox', { name: 'Enter legal business name' }).fill('Green Valley Healthcare Services, LLC');
+      await page.getByRole('textbox', { name: 'Enter client name' }).fill('Sunrise Dental Care');
+      await page.getByRole('textbox', { name: 'Enter legal business name' }).fill('Sunrise Dental Professionals, Inc.');
       await page.getByRole('textbox', { name: 'Enter unique client ID' }).fill('GVH-2025-001');
       await page.getByRole('textbox', { name: 'Enter address line 1' }).fill('1450 Oak Street');
       await page.getByRole('textbox', { name: 'Enter address line 2 (' }).fill('Suite 200');
@@ -92,13 +92,15 @@ test.describe('Organization Management', () => {
       await expect(page.getByRole('cell', { name: 'j.collins@greenvalleymed.com' })).toBeVisible();
       await expect(page.getByRole('cell', { name: '546434354354' })).toBeVisible();
       await page.getByRole('button', { name: 'Save & Close' }).click();
-      await expect(page.getByText('Green Valley Medical Group')).toBeVisible();
+      await expect(page.getByText('Sunrise Dental Care')).toBeVisible();
+      await expect(page.getByText('Sunrise Dental Professionals')).toBeVisible();
     });
 
     await test.step('Delete Point of Contact', async () => {
-      await page.getByRole('row', { name: 'Green Valley Medical Group' }).getByRole('button').first().click();
-      await page.getByRole('row', { name: 'Jennifer Collins j.collins@' }).getByRole('button').nth(1).click();
-      await page.getByRole('button', { name: 'Save & Close' }).click();
+
+    await page.getByRole('row', { name: 'Sunrise Dental Care Sunrise' }).getByRole('button').first().click();
+    await page.getByRole('row', { name: 'Jennifer Collins j.collins@' }).getByRole('button').nth(1).click();
+    await page.getByRole('button', { name: 'Save & Close' }).click();
     });
 
     // await test.step('Delete organization', async () => {

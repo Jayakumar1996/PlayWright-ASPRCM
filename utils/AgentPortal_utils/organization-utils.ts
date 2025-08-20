@@ -152,6 +152,7 @@ export async function loginAndNavigateToProcessSettings(page: Page) {
   await page.getByRole('button', { name: 'Login with Microsoft' }).click();
   await page.getByRole('textbox', { name: 'Enter your email, phone, or' }).fill('asprcmtesting1@twilightitsolutions.com');
   await page.getByRole('button', { name: 'Next' }).click();
+  await page.waitForTimeout(3000);
   await page.locator('#i0118').fill('SmartWork@123');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.getByRole('button', { name: 'No' }).click();
@@ -164,9 +165,9 @@ export async function loginAndNavigateToProcessSettings(page: Page) {
   await page.getByRole('combobox', { name: 'Process' }).nth(1).click();
   await page.getByRole('option', { name: 'Operation' }).click();
   await page.getByLabel('Organizations').getByText('Organizations').click();
-  await page.getByRole('row', { name: 'Sunrise Health Systems' }).getByRole('button').first().click();
+  await page.getByRole('row', { name: 'Sunrise Dental Care Sunrise' }).getByRole('button').first().click();
   await page.getByRole('link', { name: 'Sub Organization List' }).click();
-  await page.getByRole('cell', { name: 'Delete undefined' }).getByRole('button').first().click();
+  await page.getByRole('row', { name: 'Horizon Family Clinic, LLC' }).getByRole('button').first().click();
   await expect(page.getByRole('link', { name: 'Process Settings' })).toBeVisible();
   await page.getByRole('link', { name: 'Process Settings' }).click();
 }

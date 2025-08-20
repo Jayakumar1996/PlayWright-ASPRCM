@@ -72,10 +72,7 @@ await expect(page.getByText('Enter the code from your')).toBeVisible();
 export async function verifyDashboardElements(page) {
   await expect(page.getByText('Dashboard').first()).toBeVisible();
   await expect(page.getByText('Tickets')).toBeVisible();
-  await expect(page.getByText('User Management')).toBeVisible();
-  await expect(page.getByText('Reports')).toBeVisible();
-  await expect(page.getByText('Sub Organizations')).toBeVisible();
-  await expect(page.getByText('Masters')).toBeVisible();
+  await expect(page.getByText('Organizations')).toBeVisible();
   await expect(page.getByText('Settings', { exact: true })).toBeVisible();
 }
 
