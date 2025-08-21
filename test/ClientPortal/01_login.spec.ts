@@ -13,8 +13,8 @@ test('Ensures that all images, text content, input fields, and buttons on the ag
 test('Validates that users who have enabled 2FA via the authenticator app can log in successfully in subsequent sessions.', async ({ page }) => {
   await page.goto(clientBaseURL);
   //await verifyInitialPageElements(page);
-  await performLoginViaAuthenticatorApp(page, 'jayakumar@yopmail.com');
-  await enterTOTPInTwoFactorAuthentication(page, 'DQNCKZLVCVNUYKAQ' );
+  await performLoginViaAuthenticatorApp(page, 'jk@yopmail.com');
+  await enterTOTPInTwoFactorAuthentication(page, 'LNXGSH36E4NGCSTS' );
   await verifyDashboardElements(page)
 });
 
@@ -22,7 +22,7 @@ test('Validates that login attempts with an unregistered email are blocked and a
   await page.goto(clientBaseURL);
   await verifyInitialPageElements(page);
   await performLoginViaAuthenticatorApp(page, 'sm@yopmail.com');
-  await expect(page.getByText('User not found.')).toBeVisible();
+  await expect(page.getByText('You are not registered in this application. Please contact your system administrator for access.')).toBeVisible();
 });
 
 
