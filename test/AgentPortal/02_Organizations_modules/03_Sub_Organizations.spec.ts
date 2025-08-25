@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
+import logger from '../../../utils/logger';
 
 test.describe('Organization Management', () => {
   test('Add New Sub Organization', async ({ page }) => {
@@ -11,26 +12,26 @@ test.describe('Organization Management', () => {
     // Navigate to Organizations
     await page.waitForTimeout(2000);
     if (await page.getByLabel('Organizations').getByText('Organizations').isVisible()) {
-      console.log('✅ Organizations menu visible');
+      logger.info('✅ Organizations menu visible');
       await page.getByLabel('Organizations').getByText('Organizations').click();
     } else {
-      console.log('❌ Organizations menu not visible');
+      logger.info('❌ Organizations menu not visible');
     }
 
     await page.waitForTimeout(2000);
     if (await page.getByText('Organizations Add New').isVisible()) {
-      console.log('✅ Organizations page loaded');
+      logger.info('✅ Organizations page loaded');
     } else {
-      console.log('❌ Organizations page not loaded');
+      logger.info('❌ Organizations page not loaded');
     }
 
     // Select Organization
     await page.waitForTimeout(2000);
     if (await page.getByRole('row', { name: 'Sunrise Dental Care Sunrise' }).getByRole('button').first().isVisible()) {
-      console.log('✅ Target organization row visible');
+      logger.info('✅ Target organization row visible');
       await page.getByRole('row', { name: 'Sunrise Dental Care Sunrise' }).getByRole('button').first().click();
     } else {
-      console.log('❌ Organization row not found');
+      logger.info('❌ Organization row not found');
     }
 
     // Verify dashboard links
@@ -38,27 +39,27 @@ test.describe('Organization Management', () => {
     await expect(page.getByRole('link', { name: 'Organization Dashboard' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Organization Info' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Sub Organization List' })).toBeVisible();
-    console.log('✅ Organization dashboard links verified');
+    logger.info('✅ Organization dashboard links verified');
 
     // Open Sub Organization List
     await page.getByRole('link', { name: 'Sub Organization List' }).click();
     await expect(page.getByText('Sub Organizations Add New Sub')).toBeVisible();
-    console.log('✅ Sub Organization List opened');
+    logger.info('✅ Sub Organization List opened');
     await page.waitForTimeout(3000);
 
     // Click "Add New Sub Organizations"
     if (await page.getByRole('button', { name: 'Add New Sub Organizations' }).isVisible()) {
-      console.log('✅ Add New Sub Organizations button visible');
+      logger.info('✅ Add New Sub Organizations button visible');
       await page.getByRole('button', { name: 'Add New Sub Organizations' }).click();
     } else {
-      console.log('❌ Add New Sub Organizations button not found');
+      logger.info('❌ Add New Sub Organizations button not found');
     }
 
     await expect(page.getByRole('heading', { name: 'Basic Information' })).toBeVisible();
-    console.log('✅ Add Sub Organization form opened');
+    logger.info('✅ Add Sub Organization form opened');
 
     // --- Fill Basic Information ---
-    console.log('📝 Filling Basic Information...');
+    logger.info('📝 Filling Basic Information...');
     await page.getByRole('textbox', { name: 'Enter Client Name' }).fill('Horizon Family Clinic, LLC');
     await page.getByRole('textbox', { name: 'Enter Legal Business Name' }).fill('Horizon Family Clinic, LLC');
     await page.getByRole('textbox', { name: 'Enter Client Email' }).fill('admin@horizonfamilyclinic.com');
@@ -96,10 +97,10 @@ test.describe('Organization Management', () => {
 
     // Telehealth checkbox
     await page.locator('div').filter({ hasText: /^Providing Telehealth \/ Telemedicine Services$/ }).getByRole('checkbox').check();
-    console.log('✅ Basic Information filled');
+    logger.info('✅ Basic Information filled');
 
     // --- Taxonomy Details ---
-    console.log('📝 Adding Taxonomy Details...');
+    logger.info('📝 Adding Taxonomy Details...');
     await page.locator('div').filter({ hasText: /^Taxonomy DetailsAdd Row$/ }).getByRole('button').click();
     await page.getByRole('textbox', { name: 'Enter Taxonomy Code' }).fill('Family Medicine');
     await page.getByRole('textbox', { name: 'Enter Taxonomy Description' }).fill('Family Medicine');
@@ -111,13 +112,13 @@ test.describe('Organization Management', () => {
 
     if (await page.getByRole('button', { name: 'Save' }).isVisible()) {
       await page.getByRole('button', { name: 'Save' }).click();
-      console.log('✅ Taxonomy Details saved');
+      logger.info('✅ Taxonomy Details saved');
     } else {
-      console.log('❌ Save button not visible for Taxonomy Details');
+      logger.info('❌ Save button not visible for Taxonomy Details');
     }
 
     // --- NPI Details ---
-    console.log('📝 Adding NPI Details...');
+    logger.info('📝 Adding NPI Details...');
     await page.locator('div').filter({ hasText: /^NPI DetailsAdd Row$/ }).getByRole('button').click();
     await page.getByRole('textbox', { name: 'Enter NPI Number' }).fill('78967979');
     await page.getByRole('textbox', { name: 'Enter NPI Type' }).fill('Individual');
@@ -128,13 +129,13 @@ test.describe('Organization Management', () => {
 
     if (await page.getByRole('button', { name: 'Save' }).isVisible()) {
       await page.getByRole('button', { name: 'Save' }).click();
-      console.log('✅ NPI Details saved');
+      logger.info('✅ NPI Details saved');
     } else {
-      console.log('❌ Save button not visible for NPI Details');
+      logger.info('❌ Save button not visible for NPI Details');
     }
 
     // --- Contact Information ---
-    console.log('📝 Filling Contact Information...');
+    logger.info('📝 Filling Contact Information...');
     await expect(page.getByRole('heading', { name: 'Contact Information' })).toBeVisible();
     await page.getByRole('textbox', { name: 'Enter Telephone' }).fill('+1 (512) 555-2048');
     await page.getByRole('textbox', { name: 'Enter Fax' }).fill('4563543');
@@ -147,16 +148,16 @@ test.describe('Organization Management', () => {
     await page.getByRole('combobox', { name: 'Select City' }).click();
     await page.getByRole('option', { name: 'Newtok' }).click();
     await page.getByRole('textbox', { name: 'Enter Zip/Postal Code' }).fill('578625');
-    console.log('✅ Contact Information filled');
+    logger.info('✅ Contact Information filled');
 
 
     // ---------- Ownership ----------
-  console.log('🏷️ Adding Ownership details...');
+  logger.info('🏷️ Adding Ownership details...');
   if (await page.locator('div').filter({ hasText: /^Ownership TypeAdd Row$/ }).getByRole('button').isVisible()) {
     await page.locator('div').filter({ hasText: /^Ownership TypeAdd Row$/ }).getByRole('button').click();
-    console.log('✅ Ownership row added');
+    logger.info('✅ Ownership row added');
   } else {
-    console.log('❌ Ownership Add Row button not found');
+    logger.info('❌ Ownership Add Row button not found');
   }
 
   await page.getByRole('textbox', { name: 'Enter Field Name' }).fill('Owner_01');
@@ -174,11 +175,11 @@ test.describe('Organization Management', () => {
 
   if (await page.getByRole('button', { name: 'Save' }).isVisible()) {
     await page.getByRole('button', { name: 'Save' }).click();
-    console.log('💾 Ownership details saved');
+    logger.info('💾 Ownership details saved');
   }
 
   // ---------- Point of Contact ----------
-  console.log('📞 Adding Point of Contact...');
+  logger.info('📞 Adding Point of Contact...');
   if (await page.locator('div').filter({ hasText: /^Point of ContactAdd Row$/ }).getByRole('button').isVisible()) {
     await page.locator('div').filter({ hasText: /^Point of ContactAdd Row$/ }).getByRole('button').click();
     await expect(page.getByRole('heading', { name: 'Point of Contact' })).toBeVisible();
@@ -188,21 +189,21 @@ test.describe('Organization Management', () => {
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('cell', { name: 'Sarah Coleman' })).toBeVisible();
-    console.log('✅ Point of Contact saved');
+    logger.info('✅ Point of Contact saved');
   }
 
   // ---------- Automation Mapping ----------
-  console.log('🤖 Adding Automation Mapping...');
+  logger.info('🤖 Adding Automation Mapping...');
   await page.locator('div').filter({ hasText: /^Automation MappingAdd Row$/ }).getByRole('button').click();
   await page.getByRole('textbox', { name: 'Enter Name' }).fill('John Myers');
   await page.getByRole('textbox', { name: 'Enter Email ID' }).fill('jmyers@horizonfamilyclinic.com');
   await page.getByRole('combobox', { name: 'Select Process' }).click();
   await page.getByRole('option', { name: 'Provider Credentialing' }).click();
   await page.getByRole('button', { name: 'Save' }).click();
-  console.log('✅ Automation Mapping saved');
+  logger.info('✅ Automation Mapping saved');
 
   // ---------- Practice Location ----------
-  console.log('🏥 Adding Practice Location...');
+  logger.info('🏥 Adding Practice Location...');
   await page.locator('div').filter({ hasText: /^Practice Location\(s\)Add Row$/ }).getByRole('button').click();
   await expect(page.getByRole('heading', { name: 'Practice Location(s)' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Enter Practice Location Name' }).fill('Sunrise Family Care Center');
@@ -221,10 +222,10 @@ test.describe('Organization Management', () => {
   await page.getByRole('textbox', { name: 'Enter TIN' }).fill('56-7894561');
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Save' }).click();
-  console.log('✅ Practice Location saved');
+  logger.info('✅ Practice Location saved');
 
   // ---------- Credentialing Contact ----------
-  console.log('🪪 Adding Credentialing Contact...');
+  logger.info('🪪 Adding Credentialing Contact...');
   await page.locator('div').filter({ hasText: /^Credentialing ContactAdd Row$/ }).getByRole('button').click();
   await expect(page.getByRole('heading', { name: 'Credentialing Contact' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Enter Contact Name' }).fill('Rebecca Taylor');
@@ -233,10 +234,10 @@ test.describe('Organization Management', () => {
   await page.getByRole('textbox', { name: 'Enter Email Address' }).fill('rtaylor@sunrisefamilycare.com');
   await page.getByRole('textbox', { name: 'Enter Alternate Contact' }).fill('Michael Chen');
   await page.getByRole('button', { name: 'Save' }).click();
-  console.log('✅ Credentialing Contact saved');
+  logger.info('✅ Credentialing Contact saved');
 
   // ---------- Licensure & Accreditation ----------
-  console.log('📜 Adding Licensure & Accreditation...');
+  logger.info('📜 Adding Licensure & Accreditation...');
   await page.locator('div').filter({ hasText: /^Licensure & AccreditationAdd Row$/ }).getByRole('button').click();
   await expect(page.getByRole('heading', { name: 'Licensure & Accreditation' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Select State' }).click();
@@ -246,10 +247,10 @@ test.describe('Organization Management', () => {
   await page.getByRole('textbox', { name: 'Enter Accreditation Body' }).fill('The Joint Commission');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('cell', { name: 'TX-CL-' })).toBeVisible();
-  console.log('✅ Licensure & Accreditation saved');
+  logger.info('✅ Licensure & Accreditation saved');
 
   // ---------- Documents to Upload ----------
-  console.log('📂 Adding Document...');
+  logger.info('📂 Adding Document...');
   await page.locator('div').filter({ hasText: /^Documents to UploadAdd Row$/ }).getByRole('button').click();
   await expect(page.getByRole('heading', { name: 'Documents to Upload' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Enter Document Type' }).fill('Pdf');
@@ -258,10 +259,10 @@ test.describe('Organization Management', () => {
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('cell', { name: 'Pdf' })).toBeVisible();
-  console.log('✅ Document saved');
+  logger.info('✅ Document saved');
 
   // ---------- Other Login Details ----------
-  console.log('🔑 Adding Other Login Details...');
+  logger.info('🔑 Adding Other Login Details...');
   await page.locator('div').filter({ hasText: /^Other Login DetailsAdd Row$/ }).getByRole('button').click();
   await expect(page.getByRole('heading', { name: 'Other Login Details' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Enter Name' }).fill('Provider Portal – Cigna');
@@ -270,10 +271,10 @@ test.describe('Organization Management', () => {
   await page.getByRole('textbox', { name: 'Enter Password' }).fill('464356435');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('cell', { name: 'Provider Portal – Cigna' })).toBeVisible();
-  console.log('✅ Other Login Details saved');
+  logger.info('✅ Other Login Details saved');
 
   // ---------- Operating Hours ----------
-  console.log('⏰ Adding Operating Hours...');
+  logger.info('⏰ Adding Operating Hours...');
   await page.locator('div').filter({ hasText: /^Operating HoursAdd Row$/ }).getByRole('button').click();
   await expect(page.getByRole('heading', { name: 'Operating Hours' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Enter Day' }).fill('20');
@@ -281,10 +282,10 @@ test.describe('Organization Management', () => {
   await page.getByPlaceholder('Enter End Time').fill('07:00');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('cell', { name: '10:' })).toBeVisible();
-  console.log('✅ Operating Hours saved');
+  logger.info('✅ Operating Hours saved');
 
   // ---------- Final Checkbox Selections ----------
-  console.log('☑️ Selecting checkboxes...');
+  logger.info('☑️ Selecting checkboxes...');
   await page.getByRole('checkbox', { name: 'Group Name' }).check();
   await page.getByRole('checkbox', { name: 'Tax ID' }).check();
   await page.getByRole('checkbox', { name: 'NPI' }).check();
@@ -294,9 +295,9 @@ test.describe('Organization Management', () => {
   // ---------- Save & Close ----------
   if (await page.getByRole('button', { name: 'Save & Close' }).isVisible()) {
     await page.getByRole('button', { name: 'Save & Close' }).click();
-    console.log('💾✅ All details saved and closed');
+    logger.info('💾✅ All details saved and closed');
   } else {
-    console.log('❌ Save & Close button not visible');
+    logger.info('❌ Save & Close button not visible');
   }
 });
   });

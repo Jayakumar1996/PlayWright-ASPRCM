@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
 import { authConfig } from '../../../utils/AgentPortal_utils/config';
 import {
   navigateToLoginPage,
@@ -8,62 +8,45 @@ import {
   loginWithInvalidCredentials,
   verifySignInFailure
 } from 'utils/AgentPortal_utils/authUtils';
-import logger from '../../../utils/logger';
 
 test.describe('Login Tests', () => {
 
   // Positive Test Case
   test('Verify successful login with registered Microsoft account', async ({ page }) => {
-    logger.info("🔹 Starting Positive Login Test");
 
-    await navigateToLoginPage(page);
-    logger.info("✅ Navigated to login page");
+    await test.step('Navigate to login page', async () => {
+      await navigateToLoginPage(page);
+    });
 
-    await loginWithMicrosoft(page, authConfig.email, authConfig.password);
-    logger.info("✅ Microsoft credentials submitted");
+    await test.step('Login using valid Microsoft credentials', async () => {
+      await loginWithMicrosoft(page, authConfig.email, authConfig.password);
+    });
 
-    await approveSignInRequest(page);
-    logger.info("✅ Sign-in request approved");
+    await test.step('Approve sign-in request and select organization details', async () => {
+      await approveSignInRequest(page);
+    });
 
-    // Condition check after login
-    await page.waitForTimeout(3000)
-    if (await page.getByText('All Tickets').isVisible()) {
-      logger.info("🎉 Login successful, Tickets module visible!");
-    } else {
-      logger.info("❌ Login failed, Tickets module not visible!");
-    }
+    await test.step('Verify Tickets module is visible', async () => {
+      await verifyTicketsModule(page);
+    });
 
-    await verifyTicketsModule(page);
-    logger.info("✅ Tickets module verified");
   });
 
   // Negative Test Case
-  test('Ensure login with an unregistered Microsoft domain email shows an error message and access is denied.', async ({ page }) => {
-    logger.info("🔹 Starting Negative Login Test");
+  test('Ensure login with an unregistered Microsoft domain email shows an error message and access is denied', async ({ page }) => {
 
-    await navigateToLoginPage(page);
-    logger.info("✅ Navigated to login page");
+    await test.step('Navigate to login page', async () => {
+      await navigateToLoginPage(page);
+    });
 
-    await loginWithInvalidCredentials(page);
-    logger.info("✅ Attempted login with invalid credentials");
+    await test.step('Attempt login using invalid Microsoft credentials', async () => {
+      await loginWithInvalidCredentials(page);
+    });
 
-    // Condition check for error
-    await page.waitForTimeout(5000)
-    try {
-      await expect(page.getByText("That Microsoft account doesn’t exist.")).toBeVisible({ timeout: 5000 });
-      logger.info("🎉 Correct error displayed for invalid login");
+    await test.step('Verify sign-in failure message is displayed', async () => {
+      await verifySignInFailure(page);
+    });
 
-    } catch {
-      try {
-        await expect(page.getByText("Access Denied")).toBeVisible({ timeout: 5000 });
-        logger.info("⚠️ Access denied message displayed");
-      } catch {
-        logger.info("❌ Unexpected behavior: No proper error shown!");
-      }
-    }
-
-    await verifySignInFailure(page);
-    logger.info("✅ Sign-in failure verified");
   });
 
 });

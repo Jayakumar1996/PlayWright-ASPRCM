@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
-
+import logger from '../../../utils/logger';
 
 test('Provider Management - Add New Provider', async ({ page }) => {
 
   // Step 1: Login and navigate to organizations
   await test.step('Login and navigate to organizations', async () => {
-    console.log('🔐 Logging in with Microsoft Account...');
+    logger.info('🔐 Logging in with Microsoft Account...');
     await loginWithMicrosoftAccount(page);
   });
 
@@ -16,10 +16,10 @@ test('Provider Management - Add New Provider', async ({ page }) => {
     await page.getByLabel('Organizations').getByText('Organizations').click();
 
     if (await page.getByRole('row', { name: 'Sunrise Dental Care Sunrise' }).isVisible().catch(() => false)) {
-      console.log('✅ Organization row is visible');
+      logger.info('✅ Organization row is visible');
       await page.getByRole('row', { name: 'Sunrise Dental Care Sunrise' }).getByRole('button').first().click();
     } else {
-      console.log('⚠️ Organization row not visible, changing page size...');
+      logger.info('⚠️ Organization row not visible, changing page size...');
       await page.waitForTimeout(3000);
       await page.getByRole('combobox').filter({ hasText: '10' }).first().click();
       await page.getByRole('option', { name: '100' }).click();
@@ -30,7 +30,7 @@ test('Provider Management - Add New Provider', async ({ page }) => {
     await page.getByRole('link', { name: 'Sub Organization List' }).click();
     await page.getByRole('row', { name: 'Horizon Family Clinic, LLC' }).getByRole('button').first().click();
     await expect(page.getByRole('heading', { name: 'Basic Information' })).toBeVisible();
-    console.log('✅ Navigated to Sub Organization Basic Information');
+    logger.info('✅ Navigated to Sub Organization Basic Information');
   });
 
   // Step 3: Open Provider section and add new provider
@@ -39,7 +39,7 @@ test('Provider Management - Add New Provider', async ({ page }) => {
     await expect(page.getByText('Provider Add New Provider')).toBeVisible();
     await page.getByRole('button', { name: 'Add New Provider' }).click();
     await expect(page.getByRole('heading', { name: 'Basic Information' })).toBeVisible();
-    console.log('✏️ Adding new provider: Dr. Laura Annette Hayes');
+    logger.info('✏️ Adding new provider: Dr. Laura Annette Hayes');
 
     // Basic Information
     await page.getByRole('textbox', { name: 'Full Name' }).fill('Dr. Laura Annette Hayes');
@@ -58,7 +58,7 @@ test('Provider Management - Add New Provider', async ({ page }) => {
     await page.getByRole('combobox', { name: 'Select languages spoken' }).click();
     await page.getByRole('option', { name: 'English' }).click();
 
-    console.log('✅ Basic Information filled');
+    logger.info('✅ Basic Information filled');
   });
 
   // Step 4: Add Specialty
@@ -68,7 +68,7 @@ test('Provider Management - Add New Provider', async ({ page }) => {
     await page.getByRole('textbox').fill('Family Medicine');
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Save' }).click();
-    console.log('✅ Specialty added and saved');
+    logger.info('✅ Specialty added and saved');
   });
 
   // Step 5: Fill Birth Information
@@ -91,7 +91,7 @@ test('Provider Management - Add New Provider', async ({ page }) => {
     await page.getByRole('combobox', { name: 'Select Authorized to work in' }).click();
     await page.getByRole('option', { name: 'Yes' }).click();
 
-    console.log('✅ Birth Information filled');
+    logger.info('✅ Birth Information filled');
   });
 
   // Step 6: Add Taxonomy Details
@@ -106,7 +106,7 @@ test('Provider Management - Add New Provider', async ({ page }) => {
     await page.getByPlaceholder('Enter Associated NPI').fill('1679854321');
     await page.getByPlaceholder('Enter State Licensure Match Required').fill('Yes');
     await page.getByRole('button', { name: 'Save' }).click();
-    console.log('✅ Taxonomy Details added');
+    logger.info('✅ Taxonomy Details added');
   });
 
   // Step 7: Add Location
@@ -131,7 +131,7 @@ test('Provider Management - Add New Provider', async ({ page }) => {
     await page.getByRole('textbox', { name: 'Email', exact: true }).fill('laura.hayes@willowcreekhealth.com');
     await page.getByRole('textbox', { name: 'Phone' }).fill('(512) 555-2948');
 
-    console.log('✅ Location details added');
+    logger.info('✅ Location details added');
   });
 
   // Step 8: Add NPI & CAQH
@@ -146,7 +146,7 @@ test('Provider Management - Add New Provider', async ({ page }) => {
     await page.getByRole('combobox', { name: 'Select Enabled' }).click();
     await page.getByRole('option', { name: 'Yes' }).click();
 
-    console.log('✅ NPI and CAQH details added');
+    logger.info('✅ NPI and CAQH details added');
   });
 
   // Step 9: Education, Residency, Affiliation
@@ -182,7 +182,7 @@ test('Provider Management - Add New Provider', async ({ page }) => {
     await page.getByPlaceholder('Enter Department / Unit Name').fill('Family Medicine');
     await page.getByRole('button', { name: 'Save' }).click();
 
-    console.log('✅ Education, Residency, Affiliation added');
+    logger.info('✅ Education, Residency, Affiliation added');
   });
 
   // Step 10: Legal & Checklist
@@ -206,14 +206,14 @@ test('Provider Management - Add New Provider', async ({ page }) => {
     await page.getByRole('checkbox', { name: 'Individual Providers resume' }).check();
     await page.getByRole('checkbox', { name: 'Individual Providers license' }).check();
 
-    console.log('✅ Legal, Other Legal, and Checklist completed');
+    logger.info('✅ Legal, Other Legal, and Checklist completed');
   });
 
   // Step 11: Save & Close Provider
   await test.step('Save & Close Provider', async () => {
     await expect(page.getByRole('button', { name: 'Save & Close' })).toBeVisible();
     await page.getByRole('button', { name: 'Save & Close' }).click();
-    console.log('💾 Provider added successfully and saved');
+    logger.info('💾 Provider added successfully and saved');
   });
 
 });

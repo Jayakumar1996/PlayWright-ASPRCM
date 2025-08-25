@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
+import logger from '../../../utils/logger';
 
 test.describe('Organization Management', () => {
 
@@ -8,7 +9,7 @@ test('Organizations | Manage Point of Contact | Add, Edit, and Delete successful
 
     // 🔐 Login
     await test.step('Login and navigate to organizations', async () => {
-      console.log('🔐 Logging in with Microsoft Account...');
+      logger.info('🔐 Logging in with Microsoft Account...');
       await loginWithMicrosoftAccount(page);
       await page.waitForTimeout(2000);
     });
@@ -16,27 +17,27 @@ test('Organizations | Manage Point of Contact | Add, Edit, and Delete successful
     // 📂 Navigate to Organizations
     await test.step('Navigate to Organizations and open Add New form', async () => {
       if (await page.getByLabel('Organizations').getByText('Organizations').isVisible()) {
-        console.log('✅ Organizations menu is visible');
+        logger.info('✅ Organizations menu is visible');
         await page.getByLabel('Organizations').getByText('Organizations').click();
       } else {
-        console.log('❌ Organizations menu not found');
+        logger.info('❌ Organizations menu not found');
       }
 
       await page.waitForTimeout(2000);
 
       if (await page.getByRole('button', { name: 'Add New Organizations' }).isVisible()) {
-        console.log('✅ Add New button is visible');
+        logger.info('✅ Add New button is visible');
         await page.getByRole('button', { name: 'Add New Organizations' }).click();
         await expect(page.getByRole('heading', { name: 'Basic Information' })).toBeVisible();
-        console.log('📄 Add New Organization form opened');
+        logger.info('📄 Add New Organization form opened');
       } else {
-        console.log('❌ Add New button not found');
+        logger.info('❌ Add New button not found');
       }
     });
 
     // 📝 Fill Organization details
     await test.step('Fill Basic Information and save organization', async () => {
-      console.log('✏️ Filling organization details...');
+      logger.info('✏️ Filling organization details...');
       await page.getByRole('textbox', { name: 'Enter client name' }).fill('Sunrise Dental Care');
       await page.getByRole('textbox', { name: 'Enter legal business name' }).fill('Sunrise Dental Professionals, Inc.');
       await page.getByRole('button', { name: 'Choose date' }).click();
@@ -58,7 +59,7 @@ test('Organizations | Manage Point of Contact | Add, Edit, and Delete successful
       await page.getByRole('textbox', { name: 'Enter ZIP or postal code' }).fill('33139');
 
       // 👤 Add Point of Contact
-      console.log('👤 Adding Point of Contact...');
+      logger.info('👤 Adding Point of Contact...');
       await page.getByRole('button', { name: 'Add Row' }).click();
       await page.getByRole('textbox', { name: 'Enter Name' }).fill('Michael Ramirez');
       await page.getByRole('textbox', { name: 'Enter Email ID' }).fill('m.ramirez@sunrisedental.com');
@@ -67,19 +68,19 @@ test('Organizations | Manage Point of Contact | Add, Edit, and Delete successful
 
       await page.getByRole('button', { name: 'Save' }).click();
       await page.getByRole('button', { name: 'Save & Close' }).click();
-      console.log('💾 Organization saved');
+      logger.info('💾 Organization saved');
 
       await page.waitForTimeout(5000);
       await expect(page.getByText('Sunrise Dental Care')).toBeVisible();
-      console.log('✅ Organization visible in grid');
+      logger.info('✅ Organization visible in grid');
     });
 
     // 📝 Edit Organization
     await test.step('Edit organization details', async () => {
-      console.log('✏️ Editing organization details...');
+      logger.info('✏️ Editing organization details...');
       if (await page.getByRole('row', { name: 'Sunrise Dental Care Sunrise' }).getByRole('button').first().isVisible()) {
         await page.getByRole('row', { name: 'Sunrise Dental Care Sunrise' }).getByRole('button').first().click();
-        console.log('✅ Edit button clicked');
+        logger.info('✅ Edit button clicked');
       }
 
       await page.getByRole('textbox', { name: 'Enter unique client ID' }).fill('GVH-2025-001');
@@ -100,40 +101,40 @@ test('Organizations | Manage Point of Contact | Add, Edit, and Delete successful
 
       await page.getByRole('button', { name: 'Save' }).click();
       await expect(page.getByRole('cell', { name: 'Jennifer Collins' })).toBeVisible();
-      console.log('✅ Contact added successfully');
+      logger.info('✅ Contact added successfully');
 
       await page.getByRole('button', { name: 'Save & Close' }).click();
-      console.log('💾 Organization updated & closed');
+      logger.info('💾 Organization updated & closed');
     });
 
     // ❌ Delete Point of Contact
     await test.step('Delete Point of Contact', async () => {
-      console.log('🗑️ Deleting Point of Contact...');
+      logger.info('🗑️ Deleting Point of Contact...');
         await page.waitForTimeout(2000)
       if (await page.getByRole('row', { name: 'Sunrise Dental Care Sunrise' }).getByRole('button').first().isVisible()) {
         await page.getByRole('row', { name: 'Sunrise Dental Care Sunrise' }).getByRole('button').first().click();
-        console.log('✅ Organization edit reopened');
+        logger.info('✅ Organization edit reopened');
       }
         await page.waitForTimeout(2000)
       if (await page.getByRole('row', { name: 'Jennifer Collins j.collins@' }).getByRole('button').nth(1).isVisible()) {
         await page.getByRole('row', { name: 'Jennifer Collins j.collins@' }).getByRole('button').nth(1).click();
-        console.log('✅ Contact deleted');
+        logger.info('✅ Contact deleted');
       } else {
-        console.log('❌ Contact row not found');
+        logger.info('❌ Contact row not found');
       }
 
       await page.getByRole('button', { name: 'Save & Close' }).click();
-      console.log('💾 Changes saved after deleting contact');
+      logger.info('💾 Changes saved after deleting contact');
     });
 
     // (Optional) ❌ Delete Organization
     // await test.step('Delete organization', async () => {
-    //   console.log('🗑️ Deleting organization...');
+    //   logger.info('🗑️ Deleting organization...');
     //   await page.getByRole('row', { name: 'Green Valley Medical Group' }).getByLabel('Delete undefined').click();
     //   await expect(page.getByText('Are you sure you want to')).toBeVisible();
     //   await page.getByRole('button', { name: 'Delete' }).click();
     //   await expect(page.getByText('Client deleted successfully.')).toBeVisible();
-    //   console.log('✅ Organization deleted');
+    //   logger.info('✅ Organization deleted');
     // });
 
   });

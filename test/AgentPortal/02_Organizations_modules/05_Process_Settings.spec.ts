@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { loginAndNavigateToProcessSettings } from 'utils/AgentPortal_utils/organization-utils';
 import { navigateToLoginPage } from 'utils/AgentPortal_utils/authUtils';
-
+import logger from '../../../utils/logger';
 
 test.describe('Process Settings', () => {
 
@@ -15,19 +15,19 @@ test.describe('Process Settings', () => {
     // Enable checkbox
     await test.step('Enable Process Settings checkbox', async () => {
       if (await page.locator('//span[contains(@class, "MuiSwitch-root")]').isVisible()) {
-        console.log('✅ Process Settings switch is visible');
+        logger.info('✅ Process Settings switch is visible');
         await page.locator('//span[contains(@class, "MuiSwitch-root")]').click();
-        console.log('☑️ Process Settings switch clicked');
+        logger.info('☑️ Process Settings switch clicked');
       } else {
-        console.log('❌ Process Settings switch not visible');
+        logger.info('❌ Process Settings switch not visible');
       }
       await page.waitForTimeout(3000);
       if (await page.locator('div').filter({ hasText: /^Turn On$/ }).isVisible()) {
-        console.log('💡 Turn On button is visible');
+        logger.info('💡 Turn On button is visible');
         await page.getByRole('button', { name: 'Turn On' }).click();
-        console.log('✅ Turn On button clicked');
+        logger.info('✅ Turn On button clicked');
       } else {
-        console.log('❌ Turn On button not visible');
+        logger.info('❌ Turn On button not visible');
       }
     });
 
@@ -35,23 +35,23 @@ test.describe('Process Settings', () => {
     await test.step('Verify Role Assignment button', async () => {
       await page.waitForSelector('role=button[name="Role Assignment"]', { state: 'visible' });
       if (await page.getByRole('button', { name: 'Role Assignment' }).isVisible()) {
-        console.log('✅ Role Assignment button is visible');
+        logger.info('✅ Role Assignment button is visible');
       } else {
-        console.log('❌ Role Assignment button not visible');
+        logger.info('❌ Role Assignment button not visible');
       }
     });
 
     // Add Operation Roles
     await test.step('Add Operation Roles', async () => {
       if (await page.locator('div').filter({ hasText: /^Roles Assignment – OperationAdd$/ }).getByRole('button').isVisible()) {
-        console.log('✏️ Clicking Add Operation Roles button...');
+        logger.info('✏️ Clicking Add Operation Roles button...');
         await page.locator('div').filter({ hasText: /^Roles Assignment – OperationAdd$/ }).getByRole('button').click();
       } else {
-        console.log('❌ Add Operation Roles button not visible');
+        logger.info('❌ Add Operation Roles button not visible');
       }
 
       // Assign users
-      console.log('👤 Assigning users to Operation Roles...');
+      logger.info('👤 Assigning users to Operation Roles...');
       await page.getByRole('combobox', { name: 'Select User' }).first().click();
       await page.getByRole('cell', { name: 'Close' }).getByPlaceholder('Select User').fill('ma');
       await page.getByRole('option', { name: 'Manager (E-01)' }).click();
@@ -70,9 +70,9 @@ test.describe('Process Settings', () => {
       const successToast = page.getByText('Created successfully.');
       try {
         await successToast.waitFor({ state: 'visible', timeout: 15000 });
-        console.log('✅ Operation Roles created successfully');
+        logger.info('✅ Operation Roles created successfully');
       } catch {
-        console.log('❌ Failed to create Operation Roles (toast not visible)');
+        logger.info('❌ Failed to create Operation Roles (toast not visible)');
       }
 
       // Verify added roles
@@ -83,12 +83,12 @@ test.describe('Process Settings', () => {
           await roleCell.waitFor({ state: 'visible', timeout: 10000 });
           const text = await roleCell.textContent();
           if (text?.trim() === role) {
-            console.log(`✅ ${role} is visible`);
+            logger.info(`✅ ${role} is visible`);
           } else {
-            console.log(`❌ ${role} text mismatch or not yet rendered`);
+            logger.info(`❌ ${role} text mismatch or not yet rendered`);
           }
         } catch {
-          console.log(`❌ ${role} not visible`);
+          logger.info(`❌ ${role} not visible`);
         }
       }
 
@@ -98,14 +98,14 @@ test.describe('Process Settings', () => {
     // Add Audit Roles
     await test.step('Add Audit Roles', async () => {
       if (await page.locator('div').filter({ hasText: /^Roles Assignment – AuditAdd$/ }).getByRole('button').isVisible()) {
-        console.log('✏️ Clicking Add Audit Roles button...');
+        logger.info('✏️ Clicking Add Audit Roles button...');
         await page.locator('div').filter({ hasText: /^Roles Assignment – AuditAdd$/ }).getByRole('button').click();
       } else {
-        console.log('❌ Add Audit Roles button not visible');
+        logger.info('❌ Add Audit Roles button not visible');
       }
 
       // Assign users
-      console.log('👤 Assigning users to Audit Roles...');
+      logger.info('👤 Assigning users to Audit Roles...');
       await page.getByRole('combobox', { name: 'Select User' }).first().click();
       await page.getByRole('option', { name: 'QC Manager (E-06)' }).click();
       await page.getByRole('combobox', { name: 'Select User' }).nth(1).click();
@@ -120,9 +120,9 @@ test.describe('Process Settings', () => {
       // Verify added roles
       for (const role of ['QC Manager (E-06)', 'QC Supervisor (E-07)', 'QC Agent (E-08)']) {
         if (await page.getByRole('cell', { name: role }).isVisible()) {
-          console.log(`✅ ${role} is visible`);
+          logger.info(`✅ ${role} is visible`);
         } else {
-          console.log(`❌ ${role} not visible`);
+          logger.info(`❌ ${role} not visible`);
         }
       }
     })
@@ -139,42 +139,42 @@ test.describe('Process Settings', () => {
         await expect(addButton).toBeVisible({ timeout: 5000 });
         await expect(addButton).toBeEnabled({ timeout: 5000 });
 
-        console.log('✏️ Clicking Add Operation Roles button...');
+        logger.info('✏️ Clicking Add Operation Roles button...');
         await addButton.click();
-        console.log('✅ Operation Roles Assignment opened');
+        logger.info('✅ Operation Roles Assignment opened');
       } catch {
-        console.log('❌ Add Operation Roles button not visible or not enabled');
+        logger.info('❌ Add Operation Roles button not visible or not enabled');
       }
     });
 
 
     // Assign Manager twice to create conflict
     await test.step('Assign same user as Manager and Supervisor', async () => {
-      console.log('👤 Assigning Manager role first...');
+      logger.info('👤 Assigning Manager role first...');
       if (await page.getByRole('button', { name: 'Open' }).first().isVisible()) {
         await page.getByRole('button', { name: 'Open' }).first().click();
         await page.getByRole('option', { name: 'Manager (E-01)' }).click();
-        console.log('✅ Manager assigned');
+        logger.info('✅ Manager assigned');
       } else {
-        console.log('❌ Manager selection not visible');
+        logger.info('❌ Manager selection not visible');
       }
 
-      console.log('👤 Attempting to assign same user as Supervisor...');
+      logger.info('👤 Attempting to assign same user as Supervisor...');
       if (await page.locator('td:nth-child(2) > .MuiAutocomplete-root > .MuiFormControl-root > .MuiInputBase-root').isVisible()) {
         await page.locator('td:nth-child(2) > .MuiAutocomplete-root > .MuiFormControl-root > .MuiInputBase-root').click();
         await page.getByRole('option', { name: 'Manager (E-01)' }).click();
-        console.log('⚠️ Attempted conflicting role assignment');
+        logger.info('⚠️ Attempted conflicting role assignment');
       } else {
-        console.log('❌ Supervisor selection field not visible');
+        logger.info('❌ Supervisor selection field not visible');
       }
 
       // Assign actual user to open cell
       if (await page.getByRole('cell', { name: 'Open', exact: true }).getByPlaceholder('Select User').isVisible()) {
         await page.getByRole('cell', { name: 'Open', exact: true }).getByPlaceholder('Select User').click();
         await page.getByRole('option', { name: 'Viknesh (AK74)' }).click();
-        console.log('✅ User selected for conflicting assignment');
+        logger.info('✅ User selected for conflicting assignment');
       } else {
-        console.log('❌ Open cell for user selection not visible');
+        logger.info('❌ Open cell for user selection not visible');
       }
     });
     await page.getByRole('cell').filter({ hasText: /^$/ }).getByRole('button').nth(1).click();
@@ -183,15 +183,15 @@ test.describe('Process Settings', () => {
     await test.step('Submit and verify conflicting role error', async () => {
       if (await page.getByRole('cell').filter({ hasText: /^$/ }).getByRole('button').nth(1).isVisible()) {
         await page.getByRole('cell').filter({ hasText: /^$/ }).getByRole('button').nth(1).click();
-        console.log('💾 Submitted role assignment');
+        logger.info('💾 Submitted role assignment');
       } else {
-        console.log('❌ Submit button not visible');
+        logger.info('❌ Submit button not visible');
       }
 
       if (await page.getByText('Manager, Supervisor, and').isVisible()) {
-        console.log('✅ System blocked conflicting assignment as expected');
+        logger.info('✅ System blocked conflicting assignment as expected');
       } else {
-        console.log('❌ Conflict warning not displayed');
+        logger.info('❌ Conflict warning not displayed');
       }
     });
 
@@ -202,41 +202,41 @@ test.describe('Process Settings', () => {
     // Open Operation Roles Assignment
     await test.step('Open Operation Roles Assignment', async () => {
       if (await page.locator('div').filter({ hasText: /^Roles Assignment – OperationAdd$/ }).getByRole('button').isVisible()) {
-        console.log('✏️ Clicking Add Operation Roles button...');
+        logger.info('✏️ Clicking Add Operation Roles button...');
         await page.locator('div').filter({ hasText: /^Roles Assignment – OperationAdd$/ }).getByRole('button').click();
-        console.log('✅ Operation Roles Assignment opened');
+        logger.info('✅ Operation Roles Assignment opened');
       } else {
-        console.log('❌ Add Operation Roles button not visible');
+        logger.info('❌ Add Operation Roles button not visible');
       }
     });
 
     // Assign Manager and Supervisor to same user
     await test.step('Assign same user as Manager and Supervisor', async () => {
-      console.log('👤 Assigning Manager role...');
+      logger.info('👤 Assigning Manager role...');
       if (await page.getByRole('combobox', { name: 'Select User' }).first().isVisible()) {
         await page.getByRole('combobox', { name: 'Select User' }).first().click();
         await page.getByRole('option', { name: 'Manager (E-01)' }).click();
-        console.log('✅ Manager assigned');
+        logger.info('✅ Manager assigned');
       } else {
-        console.log('❌ Manager selection not visible');
+        logger.info('❌ Manager selection not visible');
       }
 
-      console.log('👤 Assigning Supervisor role...');
+      logger.info('👤 Assigning Supervisor role...');
       if (await page.getByRole('combobox', { name: 'Select User' }).nth(1).isVisible()) {
         await page.getByRole('combobox', { name: 'Select User' }).nth(1).click();
         await page.getByRole('option', { name: 'Supervisor (E-02)' }).click();
-        console.log('✅ Supervisor assigned');
+        logger.info('✅ Supervisor assigned');
       } else {
-        console.log('❌ Supervisor selection not visible');
+        logger.info('❌ Supervisor selection not visible');
       }
 
-      console.log('👤 Selecting user for assignment...');
+      logger.info('👤 Selecting user for assignment...');
       if (await page.getByRole('cell', { name: 'Open', exact: true }).getByPlaceholder('Select User').isVisible()) {
         await page.getByRole('cell', { name: 'Open', exact: true }).getByPlaceholder('Select User').click();
         await page.getByRole('option', { name: 'Viknesh (AK74)' }).click();
-        console.log('✅ User selected for assignment');
+        logger.info('✅ User selected for assignment');
       } else {
-        console.log('❌ Open cell for user selection not visible');
+        logger.info('❌ Open cell for user selection not visible');
       }
     });
 
@@ -244,9 +244,9 @@ test.describe('Process Settings', () => {
     await test.step('Submit and verify successful creation', async () => {
       if (await page.getByRole('cell').filter({ hasText: /^$/ }).getByRole('button').nth(1).isVisible()) {
         await page.getByRole('cell').filter({ hasText: /^$/ }).getByRole('button').nth(1).click();
-        console.log('💾 Submitted role assignment');
+        logger.info('💾 Submitted role assignment');
       } else {
-        console.log('❌ Submit button not visible');
+        logger.info('❌ Submit button not visible');
       }
 
       await page.waitForTimeout(5000);
@@ -257,12 +257,12 @@ test.describe('Process Settings', () => {
         await successMessage.waitFor({ state: 'visible', timeout: 5000 });
 
         if (await successMessage.isVisible()) {
-          console.log('✅ Duplicate assignment allowed: Created successfully message visible');
+          logger.info('✅ Duplicate assignment allowed: Created successfully message visible');
         } else {
-          console.log('❌ Created successfully message not visible');
+          logger.info('❌ Created successfully message not visible');
         }
       } catch {
-        console.log('❌ Created successfully message not visible (timed out)');
+        logger.info('❌ Created successfully message not visible (timed out)');
       }
 
     });
@@ -275,41 +275,41 @@ test.describe('Process Settings', () => {
     await test.step('Open Operation Roles Assignment', async () => {
       await page.waitForTimeout(3000);
       if (await page.locator('div').filter({ hasText: /^Roles Assignment – OperationAdd$/ }).getByRole('button').isVisible()) {
-        console.log('✏️ Clicking Add Operation Roles button...');
+        logger.info('✏️ Clicking Add Operation Roles button...');
         await page.locator('div').filter({ hasText: /^Roles Assignment – OperationAdd$/ }).getByRole('button').click();
-        console.log('✅ Operation Roles Assignment opened');
+        logger.info('✅ Operation Roles Assignment opened');
       } else {
-        console.log('❌ Add Operation Roles button not visible');
+        logger.info('❌ Add Operation Roles button not visible');
       }
     });
 
     // Assign Manager, Supervisor, and Agent
     await test.step('Assign Manager, Supervisor, and duplicate Agent', async () => {
-      console.log('👤 Assigning Manager role...');
+      logger.info('👤 Assigning Manager role...');
       if (await page.getByRole('combobox', { name: 'Select User' }).first().isVisible()) {
         await page.getByRole('combobox', { name: 'Select User' }).first().click();
         await page.getByRole('option', { name: 'Manager (E-01)' }).click();
-        console.log('✅ Manager assigned');
+        logger.info('✅ Manager assigned');
       } else {
-        console.log('❌ Manager selection not visible');
+        logger.info('❌ Manager selection not visible');
       }
 
-      console.log('👤 Assigning Supervisor role...');
+      logger.info('👤 Assigning Supervisor role...');
       if (await page.getByRole('combobox', { name: 'Select User' }).nth(1).isVisible()) {
         await page.getByRole('combobox', { name: 'Select User' }).nth(1).click();
         await page.getByRole('option', { name: 'Supervisor (E-02)' }).click();
-        console.log('✅ Supervisor assigned');
+        logger.info('✅ Supervisor assigned');
       } else {
-        console.log('❌ Supervisor selection not visible');
+        logger.info('❌ Supervisor selection not visible');
       }
 
-      console.log('👤 Attempting to assign Agent role...');
+      logger.info('👤 Attempting to assign Agent role...');
       if (await page.getByRole('cell', { name: 'Open', exact: true }).getByPlaceholder('Select User').isVisible()) {
         await page.getByRole('cell', { name: 'Open', exact: true }).getByPlaceholder('Select User').click();
         await page.getByRole('option', { name: 'Agent (E-03)' }).click();
-        console.log('⚠️ Duplicate Agent assigned attempt');
+        logger.info('⚠️ Duplicate Agent assigned attempt');
       } else {
-        console.log('❌ Open cell for Agent selection not visible');
+        logger.info('❌ Open cell for Agent selection not visible');
       }
     });
 
@@ -317,9 +317,9 @@ test.describe('Process Settings', () => {
     await test.step('Submit and verify duplicate Agent warning', async () => {
       if (await page.getByRole('cell').filter({ hasText: /^$/ }).getByRole('button').nth(2).isVisible()) {
         await page.getByRole('cell').filter({ hasText: /^$/ }).getByRole('button').nth(2).click();
-        console.log('💾 Submitted role assignment');
+        logger.info('💾 Submitted role assignment');
       } else {
-        console.log('❌ Submit button not visible');
+        logger.info('❌ Submit button not visible');
       }
 
       await page.waitForTimeout(4000);
@@ -330,12 +330,12 @@ test.describe('Process Settings', () => {
         await warningLocator.waitFor({ state: 'visible', timeout: 5000 });
 
         if (await warningLocator.isVisible()) {
-          console.log('✅ System blocked duplicate Agent assignment as expected');
+          logger.info('✅ System blocked duplicate Agent assignment as expected');
         } else {
-          console.log('❌ Duplicate Agent warning not displayed');
+          logger.info('❌ Duplicate Agent warning not displayed');
         }
       } catch {
-        console.log('❌ Duplicate Agent warning not displayed (timed out)');
+        logger.info('❌ Duplicate Agent warning not displayed (timed out)');
       }
 
     });
@@ -355,42 +355,42 @@ test.describe('Process Settings', () => {
         await expect(addButton).toBeVisible({ timeout: 5000 });
         await expect(addButton).toBeEnabled({ timeout: 5000 });
 
-        console.log('✏️ Clicking Add Operation Roles button...');
+        logger.info('✏️ Clicking Add Operation Roles button...');
         await addButton.click();
-        console.log('✅ Operation Roles Assignment opened');
+        logger.info('✅ Operation Roles Assignment opened');
       } catch {
-        console.log('❌ Add Operation Roles button not visible or not enabled');
+        logger.info('❌ Add Operation Roles button not visible or not enabled');
       }
     });
 
 
     // Assign Manager and Supervisor
     await test.step('Assign Manager and Supervisor', async () => {
-      console.log('👤 Assigning Manager...');
+      logger.info('👤 Assigning Manager...');
       if (await page.getByRole('combobox', { name: 'Select User' }).first().isVisible()) {
         await page.getByRole('combobox', { name: 'Select User' }).first().click();
         await page.getByRole('option', { name: 'kamesh (A76)' }).click();
-        console.log('✅ Manager assigned');
+        logger.info('✅ Manager assigned');
       } else {
-        console.log('❌ Manager selection not visible');
+        logger.info('❌ Manager selection not visible');
       }
 
-      console.log('👤 Assigning Supervisor...');
+      logger.info('👤 Assigning Supervisor...');
       if (await page.getByRole('combobox', { name: 'Select User' }).nth(1).isVisible()) {
         await page.getByRole('combobox', { name: 'Select User' }).nth(1).click();
         await page.getByRole('option', { name: 'Supervisor (E-02)' }).click();
-        console.log('✅ Supervisor assigned');
+        logger.info('✅ Supervisor assigned');
       } else {
-        console.log('❌ Supervisor selection not visible');
+        logger.info('❌ Supervisor selection not visible');
       }
 
-      console.log('👤 Selecting user for assignment...');
+      logger.info('👤 Selecting user for assignment...');
       if (await page.getByRole('cell', { name: 'Open', exact: true }).getByPlaceholder('Select User').isVisible()) {
         await page.getByRole('cell', { name: 'Open', exact: true }).getByPlaceholder('Select User').click();
         await page.getByRole('option', { name: 'Vasantht (A54)' }).click();
-        console.log('✅ User selected for Supervisor assignment');
+        logger.info('✅ User selected for Supervisor assignment');
       } else {
-        console.log('❌ Open cell for user selection not visible');
+        logger.info('❌ Open cell for user selection not visible');
       }
     });
 
@@ -399,9 +399,9 @@ test.describe('Process Settings', () => {
       // await page.locator('.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-colorPrimary').first().click();
       if (await page.locator('.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-colorPrimary').first().isVisible()) {
         await page.locator('.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-colorPrimary').first().click();
-        console.log('💾 Submitted role assignment');
+        logger.info('💾 Submitted role assignment');
       } else {
-        console.log('❌ Submit button not visible');
+        logger.info('❌ Submit button not visible');
       }
 
       const warningLocator = page.getByText('This supervisor is already');
@@ -411,12 +411,12 @@ test.describe('Process Settings', () => {
         await warningLocator.waitFor({ state: 'visible', timeout: 5000 });
 
         if (await warningLocator.isVisible()) {
-          console.log('✅ System blocked Supervisor assignment to multiple Managers as expected');
+          logger.info('✅ System blocked Supervisor assignment to multiple Managers as expected');
         } else {
-          console.log('❌ Supervisor exclusivity warning not displayed');
+          logger.info('❌ Supervisor exclusivity warning not displayed');
         }
       } catch {
-        console.log('❌ Supervisor exclusivity warning not displayed (timed out)');
+        logger.info('❌ Supervisor exclusivity warning not displayed (timed out)');
       }
 
     });
@@ -428,9 +428,9 @@ test.describe('Process Settings', () => {
     // Verify Audit heading
     await test.step('Verify Audit Roles heading is visible', async () => {
       if (await page.getByRole('heading', { name: 'Roles Assignment – Audit' }).isVisible()) {
-        console.log('✅ Audit Roles heading is visible');
+        logger.info('✅ Audit Roles heading is visible');
       } else {
-        console.log('❌ Audit Roles heading not visible');
+        logger.info('❌ Audit Roles heading not visible');
       }
       await page.getByRole('heading', { name: 'Roles Assignment – Audit' }).click();
     });
@@ -439,39 +439,39 @@ test.describe('Process Settings', () => {
     await test.step('Open Audit Roles Assignment', async () => {
       if (await page.locator('div').filter({ hasText: /^Roles Assignment – AuditAdd$/ }).getByRole('button').isVisible()) {
         await page.locator('div').filter({ hasText: /^Roles Assignment – AuditAdd$/ }).getByRole('button').click();
-        console.log('✏️ Audit Roles Assignment opened');
+        logger.info('✏️ Audit Roles Assignment opened');
       } else {
-        console.log('❌ Add Audit Roles button not visible');
+        logger.info('❌ Add Audit Roles button not visible');
       }
     });
 
     // Assign QC Manager, Supervisor, and Agent
     await test.step('Assign QC Manager, Supervisor, and Agent', async () => {
-      console.log('👤 Assigning QC Manager...');
+      logger.info('👤 Assigning QC Manager...');
       if (await page.getByRole('combobox', { name: 'Select User' }).first().isVisible()) {
         await page.getByRole('combobox', { name: 'Select User' }).first().click();
         await page.getByRole('option', { name: 'QC Manager (E-06)' }).click();
-        console.log('✅ QC Manager assigned');
+        logger.info('✅ QC Manager assigned');
       } else {
-        console.log('❌ QC Manager selection not visible');
+        logger.info('❌ QC Manager selection not visible');
       }
 
-      console.log('👤 Assigning QC Supervisor...');
+      logger.info('👤 Assigning QC Supervisor...');
       if (await page.getByRole('combobox', { name: 'Select User' }).nth(1).isVisible()) {
         await page.getByRole('combobox', { name: 'Select User' }).nth(1).click();
         await page.getByRole('option', { name: 'QC Supervisor (E-07)' }).click();
-        console.log('✅ QC Supervisor assigned');
+        logger.info('✅ QC Supervisor assigned');
       } else {
-        console.log('❌ QC Supervisor selection not visible');
+        logger.info('❌ QC Supervisor selection not visible');
       }
 
-      console.log('👤 Attempting to assign duplicate Agent...');
+      logger.info('👤 Attempting to assign duplicate Agent...');
       if (await page.getByRole('cell', { name: 'Open', exact: true }).getByPlaceholder('Select User').isVisible()) {
         await page.getByRole('cell', { name: 'Open', exact: true }).getByPlaceholder('Select User').click();
         await page.getByRole('option', { name: 'Agent (E-03)' }).click();
-        console.log('⚠️ Attempted cross-category duplicate Agent assignment');
+        logger.info('⚠️ Attempted cross-category duplicate Agent assignment');
       } else {
-        console.log('❌ Open cell for Agent selection not visible');
+        logger.info('❌ Open cell for Agent selection not visible');
       }
     });
 
@@ -480,17 +480,17 @@ test.describe('Process Settings', () => {
       if (await page.locator('.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-colorPrimary').first().isVisible()) {
         await page.locator('.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-colorPrimary').first().click();
 
-        console.log('💾 Submitted Audit role assignment');
+        logger.info('💾 Submitted Audit role assignment');
       } else {
-        console.log('❌ Submit button not visible');
+        logger.info('❌ Submit button not visible');
       }
       const warningLocator = page.getByText('User is already assigned in');
       await warningLocator.waitFor({ state: 'visible', timeout: 5000 }).catch(() => { });
 
       if (await warningLocator.isVisible()) {
-        console.log('✅ System blocked cross-category Agent duplication as expected');
+        logger.info('✅ System blocked cross-category Agent duplication as expected');
       } else {
-        console.log('❌ Cross-category duplication warning not displayed');
+        logger.info('❌ Cross-category duplication warning not displayed');
       }
     });
 
@@ -507,42 +507,42 @@ test.describe('Process Settings', () => {
         await expect(addButton).toBeVisible({ timeout: 10000 });
         await expect(addButton).toBeEnabled({ timeout: 10000 });
 
-        console.log('✏️ Clicking Add Audit Roles button...');
+        logger.info('✏️ Clicking Add Audit Roles button...');
         await addButton.click();
-        console.log('✅ Audit Roles Assignment opened');
+        logger.info('✅ Audit Roles Assignment opened');
       } catch {
-        console.log('❌ Add Audit Roles button not visible or not enabled');
+        logger.info('❌ Add Audit Roles button not visible or not enabled');
       }
     });
 
 
     // Assign Manager and Supervisor to same user across processes
     await test.step('Assign Manager and Supervisor across processes', async () => {
-      console.log('👤 Assigning Manager role...');
+      logger.info('👤 Assigning Manager role...');
       if (await page.getByRole('combobox', { name: 'Select User' }).first().isVisible()) {
         await page.getByRole('combobox', { name: 'Select User' }).first().click();
         await page.getByRole('option', { name: 'Manager (E-01)' }).click();
-        console.log('✅ Manager assigned');
+        logger.info('✅ Manager assigned');
       } else {
-        console.log('❌ Manager selection not visible');
+        logger.info('❌ Manager selection not visible');
       }
 
-      console.log('👤 Assigning Supervisor role...');
+      logger.info('👤 Assigning Supervisor role...');
       if (await page.getByRole('combobox', { name: 'Select User' }).nth(1).isVisible()) {
         await page.getByRole('combobox', { name: 'Select User' }).nth(1).click();
         await page.getByRole('option', { name: 'Supervisor (E-02)' }).click();
-        console.log('✅ Supervisor assigned');
+        logger.info('✅ Supervisor assigned');
       } else {
-        console.log('❌ Supervisor selection not visible');
+        logger.info('❌ Supervisor selection not visible');
       }
 
-      console.log('👤 Selecting user for cross-process assignment...');
+      logger.info('👤 Selecting user for cross-process assignment...');
       if (await page.getByRole('cell', { name: 'Open', exact: true }).getByPlaceholder('Select User').isVisible()) {
         await page.getByRole('cell', { name: 'Open', exact: true }).getByPlaceholder('Select User').click();
         await page.getByRole('option', { name: 'Vasantht (A54)' }).click();
-        console.log('✅ User selected for cross-process assignment');
+        logger.info('✅ User selected for cross-process assignment');
       } else {
-        console.log('❌ Open cell for user selection not visible');
+        logger.info('❌ Open cell for user selection not visible');
       }
 
       await page.waitForTimeout(2000);
@@ -552,9 +552,9 @@ test.describe('Process Settings', () => {
     await test.step('Submit and verify cross-process assignment warning', async () => {
       if (await page.locator('.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-colorPrimary').first().isVisible()) {
         await page.locator('.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-colorPrimary').first().click();
-        console.log('💾 Submitted cross-process role assignment');
+        logger.info('💾 Submitted cross-process role assignment');
       } else {
-        console.log('❌ Submit button not visible');
+        logger.info('❌ Submit button not visible');
       }
 
       const warningLocator = page.getByText('User is already assigned in');
@@ -564,12 +564,12 @@ test.describe('Process Settings', () => {
         await warningLocator.waitFor({ state: 'visible', timeout: 5000 });
 
         if (await warningLocator.isVisible()) {
-          console.log('✅ System blocked cross-process duplicate assignment as expected');
+          logger.info('✅ System blocked cross-process duplicate assignment as expected');
         } else {
-          console.log('❌ Cross-process duplicate warning not displayed');
+          logger.info('❌ Cross-process duplicate warning not displayed');
         }
       } catch {
-        console.log('❌ Cross-process duplicate warning not displayed (timed out)');
+        logger.info('❌ Cross-process duplicate warning not displayed (timed out)');
       }
 
     });
@@ -583,14 +583,14 @@ test.describe('Process Settings', () => {
     await test.step('Logout current user', async () => {
       if (await page.getByText('⋮').isVisible()) {
         await page.getByText('⋮').click();
-        console.log('✏️ Opened menu for logout');
+        logger.info('✏️ Opened menu for logout');
       }
       if (await page.getByRole('button', { name: 'Logout' }).isVisible()) {
         await page.getByRole('button', { name: 'Logout' }).click();
         await page.locator('[data-test-id="asprcmtesting1@twilightitsolutions.com"]').click();
-        console.log('✅ Logged out successfully');
+        logger.info('✅ Logged out successfully');
       } else {
-        console.log('❌ Logout button not visible');
+        logger.info('❌ Logout button not visible');
       }
     });
 
@@ -600,12 +600,12 @@ test.describe('Process Settings', () => {
 
       if (await page.getByRole('button', { name: 'Login with Microsoft' }).isVisible()) {
         await page.getByRole('button', { name: 'Login with Microsoft' }).click();
-        console.log('✅ Clicked Login with Microsoft');
+        logger.info('✅ Clicked Login with Microsoft');
       }
 
       if (await page.getByRole('button', { name: 'Use another account' }).isVisible()) {
         await page.getByRole('button', { name: 'Use another account' }).click();
-        console.log('✅ Using another account');
+        logger.info('✅ Using another account');
       }
 
       await page.waitForTimeout(2000);
@@ -614,7 +614,7 @@ test.describe('Process Settings', () => {
       await page.getByRole('button', { name: 'Next' }).click();
       await page.locator('#i0118').fill('SmartWork@123');
       await page.getByRole('button', { name: 'Sign in' }).click();
-      console.log('✅ Logged in as new user');
+      logger.info('✅ Logged in as new user');
 
       // Select organization, sub-organization, process
       await page.getByRole('combobox', { name: 'Organization', exact: true }).click();
@@ -623,7 +623,7 @@ test.describe('Process Settings', () => {
       await page.getByRole('option', { name: 'MedCare Health Services' }).click();
       await page.getByRole('combobox', { name: 'Process' }).click();
       await page.getByRole('option', { name: 'Provider Credentialing' }).click();
-      console.log('✅ Organization, Sub-Organization, and Process selected');
+      logger.info('✅ Organization, Sub-Organization, and Process selected');
     });
 
     // Navigate to Process Settings
@@ -643,9 +643,9 @@ test.describe('Process Settings', () => {
         await expect(page.getByRole('button', { name: 'Delete' })).toBeVisible();
         await page.getByRole('button', { name: 'Delete' }).click();
         await expect(page.getByText('You cannot remove your own')).toBeVisible();
-        console.log('✅ Delete button clicked successfully');
+        logger.info('✅ Delete button clicked successfully');
       } catch {
-        console.log('⚠️ Delete button is not visible or not enabled');
+        logger.info('⚠️ Delete button is not visible or not enabled');
       }
     });
 
