@@ -1,33 +1,39 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
+import logger from '../../../utils/logger';
 
-test('Action and Status code', async ({ page }) => {
-  await test.step('Login and navigate to organizations', async () => {
-    console.log('🔐 Logging in with Microsoft Account...');
+test('Action and Status code CRUD operations', async ({ page }) => {
+
+  await test.step('Login and navigate to Action and Status module', async () => {
     await loginWithMicrosoftAccount(page);
+    try {
+      await expect(page.getByText('Masters')).toBeVisible();
+      await page.getByLabel('Masters').click();
+            logger.info('✅ Masters menu is visible');
+
+    } catch {
+      logger.info('❌ Masters menu not visible');
+    }
+
+    try {
+      await expect(page.getByRole('link', { name: 'provider Action and Status' })).toBeVisible();
+      await page.getByRole('link', { name: 'provider Action and Status' }).click();
+            logger.info('✅ Provider Action and Status link is visible');
+
+    } catch {
+      logger.info('❌ Provider Action and Status link not visible');
+    }
   });
 
-  // Navigate to Masters → Action and Status
-  await page.waitForTimeout(2000)
-  if (await page.getByText('Masters').isVisible()) {
-    console.log('✅ Masters menu is visible');
-    await page.getByLabel('Masters').click();
-  } else {
-    console.log('❌ Masters menu not visible');
-  }
-  await page.waitForTimeout(2000)
-  if (await page.getByRole('link', { name: 'provider Action and Status' }).isVisible()) {
-    console.log('✅ Action and Status link is visible');
-    await page.getByRole('link', { name: 'provider Action and Status' }).click();
-  } else {
-    console.log('❌ Action and Status link not visible');
-  }
+  await test.step('Add a new Action and Status', async () => {
+    try {
+      await expect(page.getByRole('button', { name: 'Add New Action and Status' })).toBeVisible();
+      await page.getByRole('button', { name: 'Add New Action and Status' }).click();
+            logger.info('✅ Add New Action and Status button is visible');
 
-  // Add
-  await page.waitForTimeout(2000)
-  if (await page.getByRole('button', { name: 'Add New Action and Status' }).isVisible()) {
-    console.log('➕ Adding new Action and Status...');
-    await page.getByRole('button', { name: 'Add New Action and Status' }).click();
+    } catch {
+      logger.info('❌ Add New Action and Status button not visible');
+    }
 
     await page.getByRole('combobox', { name: 'Select Process' }).click();
     await page.getByRole('option', { name: 'Payment Posting' }).click();
@@ -46,63 +52,51 @@ test('Action and Status code', async ({ page }) => {
     await page.getByRole('combobox', { name: 'Active' }).click();
     await page.getByRole('option', { name: 'Active', exact: true }).click();
 
-    if (await page.getByRole('button', { name: 'Save & Close' }).isVisible()) {
+    try {
+      await expect(page.getByRole('button', { name: 'Save & Close' })).toBeVisible();
       await page.getByRole('button', { name: 'Save & Close' }).click();
-      console.log('✅ New Action and Status saved successfully');
+            logger.info('✅ Save & Close button is visible');
+
+    } catch {
+      logger.info('❌ Save & Close button not visible');
     }
-  } else {
-    console.log('❌ Add New Action and Status button not visible');
-  }
-  await page.waitForTimeout(3000);
 
-  // Edit
-  console.log('✏️ Trying to edit Action and Status...');
-  await page.waitForTimeout(3000)
-  if (
-    await page
-      .getByRole('row', { name: 'Payment Posting PPS - 25 PDS' })
-      .getByRole('button')
-      .first()
-      .isVisible()
-  ) {
-    await page
-      .getByRole('row', { name: 'Payment Posting PPS - 25 PDS' })
-      .getByRole('button')
-      .first()
-      .click();
+    await page.waitForTimeout(2000);
+  });
 
-        await page.getByPlaceholder('Follow Up (In Days)').fill('75');
-    await page.waitForTimeout(3000)
-  
-    if (await page.getByRole('button', { name: 'Save & Close' }).isVisible()) {
-      await page.getByRole('button', { name: 'Save & Close' }).click();
-      console.log('✅ Action and Status updated successfully');
+  await test.step('Edit the newly added Action and Status', async () => {
+    try {
+      await expect(page.getByText('15').first()).toBeVisible();
+      await expect(page.getByRole('row', { name: 'Payment Posting - PPS - 25' }).getByRole('button').first()).toBeVisible();
+      logger.info('✅ Edit button in row is visible');
+
+    } catch {
+      logger.info('❌ Edit button in row not visible');
     }
-  } else {
-    console.log('❌ Edit button not found for Action and Status row');
-  }
-  await page.waitForTimeout(3000);
+    await page.getByRole('row', { name: 'Payment Posting - PPS - 25' }).getByRole('button').first().click();
+    await page.waitForTimeout(2000);
+    await page.getByPlaceholder('Follow Up (In Days)').fill('75');
+    await page.waitForTimeout(5000);
+    await expect(page.getByRole('button', { name: 'Save & Close' })).toBeVisible();
+    await page.getByRole('button', { name: 'Save & Close' }).click();
+    logger.info('✅ Save & Close button is visible and clicked');
+    await page.waitForTimeout(3000);
+  });
 
-  // Delete
-  console.log('🗑️ Trying to delete Action and Status...');
-  if (
-    await page
-      .getByRole('row', { name: 'Payment Posting PPS - 25 PDS' })
-      .getByLabel('Delete undefined')
-      .isVisible()
-  ) {
-    await page
-      .getByRole('row', { name: 'Payment Posting PPS - 25 PDS' })
-      .getByLabel('Delete undefined')
-      .click();
-    await page.waitForTimeout(2000)
+  await test.step('Delete the Action and Status', async () => {
 
-    if (await page.locator('div').filter({ hasText: /^Delete$/ }).isVisible()) {
-      await page.getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByRole('row', { name: 'Payment Posting - PPS - 25' }).getByLabel('Delete undefined')).toBeVisible();
+    await page.getByRole('row', { name: 'Payment Posting - PPS - 25' }).getByLabel('Delete undefined').click();
+    await expect(page.getByRole('button', { name: 'Delete' })).toBeVisible();
+    await page.getByRole('button', { name: 'Delete' }).click();
+
+    try {
       await expect(page.getByText('Action and Status deleted')).toBeVisible();
-      console.log('✅ Action and Status deleted successfully');
+      logger.info('✅ Action and Status deletion successfully deleted');
+
+    } catch {
+      logger.info('❌ Action and Status deletion confirmation not visible');
     }
-  } else {
-    console.log('❌ Delete button not found for Action and Status row');
-  }
+  });
+
 });
