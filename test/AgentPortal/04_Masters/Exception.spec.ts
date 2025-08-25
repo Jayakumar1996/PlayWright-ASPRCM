@@ -1,32 +1,33 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
+import logger from 'utils/logger';
 
 test('Exception', async ({ page }) => {
   await test.step('Login and navigate to organizations', async () => {
-    console.log('🔐 Logging in with Microsoft Account...');
+    logger.info('🔐 Logging in with Microsoft Account...');
     await loginWithMicrosoftAccount(page);
   });
 
   // Navigate to Masters → Exception
   await page.waitForTimeout(2000)
   if (await page.getByLabel('Masters').getByText('Masters').isVisible()) {
-    console.log('✅ Masters menu is visible');
+    logger.info('✅ Masters menu is visible');
     await page.getByLabel('Masters').click();
   } else {
-    console.log('❌ Masters menu not found');
+    logger.info('❌ Masters menu not found');
   }
   await page.waitForTimeout(2000)
   if (await page.getByRole('link', { name: 'provider Exception' }).isVisible()) {
-    console.log('✅ Exception link is visible');
+    logger.info('✅ Exception link is visible');
     await page.getByRole('link', { name: 'provider Exception' }).click();
   } else {
-    console.log('❌ Exception link not found');
+    logger.info('❌ Exception link not found');
   }
 
   // Add Exception
   await page.waitForTimeout(2000)
   if (await page.getByRole('button', { name: 'Add New Exception' }).isVisible()) {
-    console.log('➕ Adding new Exception...');
+    logger.info('➕ Adding new Exception...');
     await page.getByRole('button', { name: 'Add New Exception' }).click();
 
     await page.getByRole('combobox', { name: 'select Select' }).click();
@@ -44,15 +45,15 @@ test('Exception', async ({ page }) => {
     if (await page.getByRole('button', { name: 'Save & Close' }).isVisible()) {
       await page.getByRole('button', { name: 'Save & Close' }).click();
       await expect(page.getByText('Created successfully.')).toBeVisible();
-      console.log('✅ Exception created successfully');
+      logger.info('✅ Exception created successfully');
     }
   } else {
-    console.log('❌ Add New Exception button not found');
+    logger.info('❌ Add New Exception button not found');
   }
 
   // Edit Exception
   
-  console.log('✏️ Trying to edit Exception...');
+  logger.info('✏️ Trying to edit Exception...');
   await page.waitForTimeout(2000)
   if (
     await page
@@ -75,15 +76,15 @@ test('Exception', async ({ page }) => {
       await page.getByRole('button', { name: 'Save & Close' }).click();
       await page.waitForTimeout(2000)
       await expect(page.getByText('Updated successfully.')).toBeVisible();
-      console.log('✅ Exception updated successfully');
+      logger.info('✅ Exception updated successfully');
     }
   } else {
-    console.log('❌ Edit button for Exception row not found');
+    logger.info('❌ Edit button for Exception row not found');
   }
 
   // Delete Exception
   await page.waitForTimeout(2000)
-  console.log('🗑️ Trying to delete Exception...');
+  logger.info('🗑️ Trying to delete Exception...');
   if (
     await page
       .getByRole('row', { name: 'Payment Posting Test Posting' })
@@ -100,9 +101,9 @@ test('Exception', async ({ page }) => {
       await page.getByRole('button', { name: 'Delete' }).click();
       await expect(page.getByText('Exception Type deleted')).toBeVisible();
       await page.waitForTimeout(2000)
-      console.log('✅ Exception deleted successfully');
+      logger.info('✅ Exception deleted successfully');
     }
   } else {
-    console.log('❌ Delete button for Exception row not found');
+    logger.info('❌ Delete button for Exception row not found');
   }
 });
