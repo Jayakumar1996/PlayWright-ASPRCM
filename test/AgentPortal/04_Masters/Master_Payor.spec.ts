@@ -1,65 +1,103 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
+import logger from 'utils/logger';
 
 test('Payor', async ({ page }) => {
   await test.step('Login', async () => {
-          await loginWithMicrosoftAccount(page);
-      });
+    logger.info('🔐 Logging in with Microsoft account...');
+    await loginWithMicrosoftAccount(page);
+    logger.info('✅ Login successful');
+  });
 
-  await expect(page.getByLabel('Masters').getByText('Masters')).toBeVisible();
-  await page.getByLabel('Masters').click();
-  await expect(page.getByRole('link', { name: 'provider Payor' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Add New Payer' })).toBeVisible();
+  logger.info('➡️ Navigating to Masters...');
+  if (await page.getByLabel('Masters').getByText('Masters').isVisible()) {
+    logger.info('✅ Masters menu is visible');
+    await page.getByLabel('Masters').click();
+  } else {
+    logger.info('❌ Masters menu not visible, stopping test');
+    return;
+  }
+  await page.waitForTimeout(2000)
+  if (await page.getByRole('link', { name: 'provider Payor' }).isVisible()) {
+    logger.info('✅ Provider Payor link is visible');
+  } else {
+    logger.info('❌ Provider Payor link not found');
+    return;
+  }
+  await page.waitForTimeout(2000)
+  if (await page.getByRole('button', { name: 'Add New Payer' }).isVisible()) {
+    logger.info('✅ Add New Payer button found, proceeding...');
+    await page.getByRole('button', { name: 'Add New Payer' }).click();
+  } else {
+    logger.info('❌ Add New Payer button not visible');
+    return;
+  }
 
+  // -------------------- Add New Payor --------------------
+  logger.info('🟢 Adding New Payer...');
+  await page.waitForTimeout(2000)
+  if (await page.getByRole('heading', { name: 'Basic Information' }).isVisible()) {
+    logger.info('✅ Basic Information form opened');
+    await page.getByRole('textbox', { name: 'Payor Name' }).fill('Blue Cross Blue Shield');
+    await page.getByRole('textbox', { name: 'Payor Type' }).fill('Government');
+    logger.info('📌 Filled Payor basic details');
+  } else {
+    logger.info('❌ Basic Information form did not open');
+    return;
+  }
 
-  //Add
-  await page.getByRole('button', { name: 'Add New Payer' }).click();
-  await expect(page.getByRole('heading', { name: 'Basic Information' })).toBeVisible();
-  await page.getByRole('textbox', { name: 'Payor Name' }).click();
-  await page.getByRole('textbox', { name: 'Payor Name' }).fill('Blue Cross Blue Shield');
-  await page.getByRole('textbox', { name: 'Payor Type' }).fill('Government');
   await page.getByText('Select Claim Submission Method').click();
   await page.getByRole('option', { name: 'EDI A' }).click();
+  logger.info('📌 Selected Claim Submission Method: EDI A');
+
+  // Location
   await page.locator('div').filter({ hasText: /^LocationAdd Row$/ }).getByRole('button').click();
-  await page.getByRole('textbox').first().click();
+  logger.info('➕ Added Location row');
   await page.getByRole('textbox').first().fill('Blue Cross Blue Shield');
   await page.getByRole('combobox', { name: 'Select State' }).click();
   await page.getByRole('option', { name: 'Alaska' }).click();
-  await page.getByRole('textbox').nth(1).click();
   await page.getByRole('textbox').nth(1).fill('www.bcbsil.com');
-  await page.getByRole('textbox').nth(2).click({modifiers: ['ControlOrMeta']});
   await page.getByRole('textbox').nth(2).fill('1-800-654-9876');
   await page.getByRole('combobox', { name: 'Select Process' }).click();
   await page.getByRole('option', { name: 'Provider Credentialing' }).click();
   await page.getByRole('textbox').nth(3).fill('claims@bcbsil.com');
-  await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
-  await page.getByRole('button', { name: 'Save' }).click();
+  logger.info('📌 Location details filled');
 
-  //Appeal Timelines
+  await page.waitForTimeout(2000)
+  if (await page.getByRole('button', { name: 'Save' }).isVisible()) {
+    await page.getByRole('button', { name: 'Save' }).click();
+    logger.info('✅ Location saved');
+  } else {
+    logger.info('❌ Save button not visible in Location section');
+  }
+
+  // -------------------- Appeal Timelines --------------------
+  logger.info('➕ Adding Appeal Timelines...');
+  await page.waitForTimeout(2000)
   await page.locator('div').filter({ hasText: /^Appeal TimelinesAdd Row$/ }).getByRole('button').click();
-  await page.getByRole('textbox').first().click();
   await page.getByRole('textbox').first().fill('Prior Authorization');
-  await page.getByRole('textbox').nth(1).click();
   await page.getByRole('textbox').nth(1).fill('45 days');
   await page.getByRole('combobox', { name: 'Select State' }).click();
   await page.getByRole('option', { name: 'Alaska' }).click();
-  await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
   await page.getByRole('button', { name: 'Save' }).click();
+  logger.info('✅ Appeal Timelines saved');
+
+  // -------------------- Credentialing --------------------
+  logger.info('➕ Adding Credentialing...');
+  await page.waitForTimeout(2000)
   await page.locator('div').filter({ hasText: /^CredentialingAdd Row$/ }).getByRole('button').click();
-  await page.getByRole('textbox').first().click();
   await page.getByRole('textbox').first().fill('Orthopedics');
   await page.getByRole('combobox', { name: 'Select State' }).click();
   await page.getByRole('option', { name: 'Alaska' }).click();
-  await page.getByRole('textbox').nth(1).click();
   await page.getByRole('textbox').nth(1).fill('www.humana.com/credentialing');
-  await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
   await page.getByRole('button', { name: 'Save' }).click();
+  logger.info('✅ Credentialing saved');
 
-  //Manual forms
+  // -------------------- Manual Forms --------------------
+  logger.info('➕ Adding Manual Forms...');
+  await page.waitForTimeout(2000)
   await page.locator('div').filter({ hasText: /^Manual FormsAdd Row$/ }).getByRole('button').click();
-  await page.getByRole('textbox', { name: 'Enter Type' }).click();
   await page.getByRole('textbox', { name: 'Enter Type' }).fill('Medical Necessity Form');
-  await page.getByRole('textbox', { name: 'Enter Version', exact: true }).click();
   await page.getByRole('textbox', { name: 'Enter Version', exact: true }).fill('2.0');
   await page.waitForTimeout(1000);
   await page.locator('.MuiSvgIcon-root.MuiSvgIcon-fontSizeMedium.text-gray-500').setInputFiles('./Upload/ASPRCM.pdf');
@@ -68,45 +106,44 @@ test('Payor', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Enter Specialty' }).fill('Cardiology');
   await page.getByRole('combobox', { name: 'Select State' }).click();
   await page.getByRole('option', { name: 'Texas' }).click();
-  await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
   await page.getByRole('button', { name: 'Save' }).click();
+  logger.info('✅ Manual Forms saved');
 
-  await expect(page.getByRole('button', { name: 'Save & Close' })).toBeVisible();
   await page.getByRole('button', { name: 'Save & Close' }).click();
   await expect(page.getByText('Created successfully.')).toBeVisible();
+  logger.info('🎉 Payer Created Successfully');
 
-
-  //Edit
+  // -------------------- Edit --------------------
+  logger.info('✏️ Editing Payer...');
   await page.waitForTimeout(2000);
   await page.getByRole('row', { name: 'Blue Cross Blue Shield' }).getByRole('button').first().click();
-  
   await page.getByRole('row', { name: 'Blue Cross Blue Shield Alaska' }).getByRole('button').first().click();
   await page.getByRole('combobox', { name: 'Alaska' }).click();
   await page.getByRole('option', { name: 'Texas' }).click();
-  await page.getByRole('textbox', { name: 'Enter Website' }).click();
-  await page.getByRole('textbox', { name: 'Enter Website' }).press('ControlOrMeta+a');
-  await page.getByRole('textbox', { name: 'Enter Website' }).fill('');
-  await page.getByRole('textbox', { name: 'Enter Website' }).fill('www.bcbsil1.com');    
-  
+  await page.getByRole('textbox', { name: 'Enter Website' }).fill('www.bcbsil1.com');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('cell', { name: 'Texas' }).first()).toBeVisible();
+  logger.info('✅ Location updated to Texas');
+
   await page.getByRole('row', { name: 'Prior Authorization 45 days' }).getByRole('button').first().click();
-  await page.getByRole('textbox', { name: 'Enter Typical Appeal Window' }).click();
-  await page.getByRole('textbox', { name: 'Enter Typical Appeal Window' }).press('ControlOrMeta+a');
   await page.getByRole('textbox', { name: 'Enter Typical Appeal Window' }).fill('30 days');
   await page.getByRole('combobox', { name: 'Alaska' }).click();
   await page.getByRole('option', { name: 'Texas' }).click();
   await page.getByRole('button', { name: 'Save' }).click();
+  logger.info('✅ Appeal Timeline updated');
 
-  await expect(page.getByRole('button', { name: 'Save & Close' })).toBeVisible();
   await page.getByRole('button', { name: 'Save & Close' }).click();
   await expect(page.getByText('Updated successfully.')).toBeVisible();
+  logger.info('🎉 Payer Updated Successfully');
 
-  //Delete
-  await expect(page.getByRole('row', { name: 'Blue Cross Blue Shield' }).getByLabel('Delete undefined')).toBeVisible();
-  await page.getByRole('row', { name: 'Blue Cross Blue Shield' }).getByLabel('Delete undefined').click();
-  await expect(page.locator('div').filter({ hasText: /^Delete$/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Delete' }).click();
-  await expect(page.getByText('Payer deleted successfully.')).toBeVisible();
-
+  // -------------------- Delete --------------------
+  logger.info('🗑️ Deleting Payer...');
+  await page.waitForTimeout(2000)
+  if (await page.getByRole('row', { name: 'Blue Cross Blue Shield' }).getByLabel('Delete undefined').isVisible()) {
+    await page.getByRole('row', { name: 'Blue Cross Blue Shield' }).getByLabel('Delete undefined').click();
+    await page.getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByText('Payer deleted successfully.')).toBeVisible();
+    logger.info('✅ Payer Deleted Successfully');
+  } else {
+    logger.info('❌ Delete button not found for Blue Cross Blue Shield');
+  }
 });

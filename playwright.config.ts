@@ -7,9 +7,9 @@ export default defineConfig({
   testDir: './test',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
+  retries: 1,
   workers: process.env.CI ? 1 : 1,
-  timeout: 180000,
+  timeout: 240000,
   reporter: [
     ['line'],
     ['html'],

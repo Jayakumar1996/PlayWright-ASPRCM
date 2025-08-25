@@ -1,23 +1,52 @@
 import { test } from '@playwright/test';
 import { authConfig } from '../../../utils/AgentPortal_utils/config';
-import { navigateToLoginPage, loginWithMicrosoft, approveSignInRequest, verifyTicketsModule, loginWithInvalidCredentials, verifySignInFailure } from 'utils/AgentPortal_utils/authUtils';
-
+import {
+  navigateToLoginPage,
+  loginWithMicrosoft,
+  approveSignInRequest,
+  verifyTicketsModule,
+  loginWithInvalidCredentials,
+  verifySignInFailure
+} from 'utils/AgentPortal_utils/authUtils';
 
 test.describe('Login Tests', () => {
 
-// Positive Test Case
+  // Positive Test Case
   test('Verify successful login with registered Microsoft account', async ({ page }) => {
-    await navigateToLoginPage(page);
-    await loginWithMicrosoft(page, authConfig.email, authConfig.password);
-    await approveSignInRequest(page);
-    await verifyTicketsModule(page);
+
+    await test.step('Navigate to login page', async () => {
+      await navigateToLoginPage(page);
+    });
+
+    await test.step('Login using valid Microsoft credentials', async () => {
+      await loginWithMicrosoft(page, authConfig.email, authConfig.password);
+    });
+
+    await test.step('Approve sign-in request and select organization details', async () => {
+      await approveSignInRequest(page);
+    });
+
+    await test.step('Verify Tickets module is visible', async () => {
+      await verifyTicketsModule(page);
+    });
+
   });
 
-// Negative Test Case
-test('Ensure login with an unregistered Microsoft domain email shows an error message and access is denied.', async ({ page }) => {
-  await navigateToLoginPage(page);
-  await loginWithInvalidCredentials(page);
-  await verifySignInFailure(page);
-});
+  // Negative Test Case
+  test('Ensure login with an unregistered Microsoft domain email shows an error message and access is denied', async ({ page }) => {
+
+    await test.step('Navigate to login page', async () => {
+      await navigateToLoginPage(page);
+    });
+
+    await test.step('Attempt login using invalid Microsoft credentials', async () => {
+      await loginWithInvalidCredentials(page);
+    });
+
+    await test.step('Verify sign-in failure message is displayed', async () => {
+      await verifySignInFailure(page);
+    });
+
+  });
 
 });
