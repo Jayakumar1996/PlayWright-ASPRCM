@@ -109,11 +109,12 @@ test('Organizations | Manage Point of Contact | Add, Edit, and Delete successful
     // ❌ Delete Point of Contact
     await test.step('Delete Point of Contact', async () => {
       console.log('🗑️ Deleting Point of Contact...');
+        await page.waitForTimeout(2000)
       if (await page.getByRole('row', { name: 'Sunrise Dental Care Sunrise' }).getByRole('button').first().isVisible()) {
         await page.getByRole('row', { name: 'Sunrise Dental Care Sunrise' }).getByRole('button').first().click();
         console.log('✅ Organization edit reopened');
       }
-
+        await page.waitForTimeout(2000)
       if (await page.getByRole('row', { name: 'Jennifer Collins j.collins@' }).getByRole('button').nth(1).isVisible()) {
         await page.getByRole('row', { name: 'Jennifer Collins j.collins@' }).getByRole('button').nth(1).click();
         console.log('✅ Contact deleted');
