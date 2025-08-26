@@ -23,7 +23,7 @@ test.describe('Login Tests', () => {
     });
 
     await test.step('Approve sign-in request and select organization details', async () => {
-      await approveSignInRequest(page);
+await approveSignInRequest(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health Services', 'Provider Credentialing');
     });
 
     await test.step('Verify Tickets module is visible', async () => {
@@ -40,7 +40,7 @@ test.describe('Login Tests', () => {
     });
 
     await test.step('Attempt login using invalid Microsoft credentials', async () => {
-      await loginWithInvalidCredentials(page);
+      await loginWithInvalidCredentials(page, 'jayakumarthiru@outlook.com', '807177@Jai');
     });
 
     await test.step('Verify sign-in failure message is displayed', async () => {
