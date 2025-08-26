@@ -12,6 +12,7 @@ test('Provider Management - Add New Provider', async ({ page }) => {
 
   // Step 2: Open organization and sub-organization
   await test.step('Open organization and sub-organization', async () => {
+    page.waitForTimeout(2000);
     await page.getByText('Organizations').click();
     await page.getByLabel('Organizations').getByText('Organizations').click();
 
