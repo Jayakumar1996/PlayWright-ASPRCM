@@ -2,6 +2,13 @@ import { createLogger, format, transports, addColors } from 'winston';
 import * as fs from 'fs';
 import * as path from 'path';
 
+import 'winston';
+
+declare module 'winston' {
+  interface Logger {
+    pass(message: string): Logger;
+  }
+}
 // Ensure the logs directory exists
 const logDir = 'logs';
 if (!fs.existsSync(logDir)) {

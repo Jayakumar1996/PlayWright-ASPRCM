@@ -3,19 +3,19 @@ import logger from '../logger';
 import { authConfig } from './config';
 
 export async function navigateToLoginPage(page: Page) {
-  logger.info('🌐 Navigating to login page...');
+  logger.info('Navigating to login page...');
   try {
     await page.goto('https://devrcmgenie.asprcmsolutions.com/');
     await expect(page.getByRole('heading', { name: 'Microsoft SSO login' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Login with Microsoft' })).toBeVisible();
-    logger.info('✅ Login page loaded successfully');
+    logger.pass('Login page loaded successfully');
   } catch {
-    logger.error('❌ Login page did not load as expected');
+    logger.error('Login page did not load as expected');
   }
 }
 
 export async function loginWithMicrosoft(page: Page, email: string, password: string) {
-  logger.info('🔐 Attempting login with Microsoft account...');
+  logger.info('Attempting login with Microsoft account...');
   try {
     await page.getByRole('button', { name: 'Login with Microsoft' }).click();
     await page.waitForTimeout(1000);
@@ -27,22 +27,22 @@ export async function loginWithMicrosoft(page: Page, email: string, password: st
     await page.getByRole('textbox', { name: 'Enter the password for' }).fill(password);
     await page.getByRole('button', { name: 'Sign in' }).click();
 
-    logger.info('✅ Login attempt submitted');
+    logger.info('Login attempt submitted');
   } catch {
-    logger.error('❌ Microsoft login failed');
+    logger.error('Microsoft login failed');
   }
 }
 
 export async function approveSignInRequest(page: Page, organization: string, 
   subOrganization: string, 
   process: string ) {
-  logger.info('✅ Approving sign-in request...');
+  logger.info('Approving sign-in request...');
   try {
         // Print the values to console
     
     await expect(page.getByRole('heading', { name: 'Stay signed in?' })).toBeVisible();
     await page.getByRole('button', { name: 'No' }).click();
-    logger.info('✅ Sign-in request approved');
+    logger.info('Sign-in request approved');
     // Selecting Organization, Sub-Organization, and Process
     await page.getByRole('combobox', { name: 'Organization', exact: true }).click();
     await page.getByRole('option', { name: organization }).click();
@@ -56,9 +56,9 @@ export async function approveSignInRequest(page: Page, organization: string,
     await page.getByRole('option', { name: process }).click();
     console.log('Selected Process:', process);
 
-    logger.info('✅ finally Organization, Sub-Organization, and Process selected successfully');
+    logger.info('Finally Organization, Sub-Organization, and Process selected successfully');
   } catch {
-    logger.error('❌ Sign-in request approval or selection failed');
+    logger.error('Sign-in request approval or selection failed');
   }
 }
 
@@ -67,9 +67,9 @@ export async function verifyTicketsModule(page: Page) {
   try {
     await page.waitForTimeout(2000);
     await expect(page.getByRole('button', { name: 'All Tickets' })).toBeVisible();
-    logger.info('✅ Tickets module verified successfully');
+    logger.info('Tickets module verified successfully');
   } catch {
-    logger.error('❌ Tickets module verification failed');
+    logger.error('Tickets module verification failed');
   }
 }
 
@@ -92,7 +92,7 @@ export async function loginWithInvalidCredentials(page: Page, email: string, pas
     await page.getByTestId('secondaryButton').click();
     logger.warn('⚠ Invalid login attempt completed');
   } catch (error) {
-    logger.error(`❌ Negative login flow failed: ${error}`);
+    logger.error(`Negative login flow failed: ${error}`);
     throw error; // important: rethrow so Playwright marks test as failed
   }
 }
@@ -102,9 +102,9 @@ export async function verifySignInFailure(page: Page) {
   try {
     await expect(page.getByText('Sorry, but we’re having')).toBeVisible();
     await expect(page.locator('#exceptionMessageContainer')).toBeVisible();
-    logger.info('✅ Sign-in failure verified successfully');
+    logger.info('Sign-in failure verified successfully');
   } catch {
-    logger.error('❌ Sign-in failure verification failed');
+    logger.error('Sign-in failure verification failed');
   }
 }
 
@@ -115,5 +115,5 @@ export async function loginWithMicrosoftAccount(page: Page) {
   await loginWithMicrosoft(page, authConfig.email, authConfig.password);
 await approveSignInRequest(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health Services', 'Provider Credentialing');
   await verifyTicketsModule(page);
-  logger.info('✅ Microsoft account login flow completed successfully');
+  logger.info('Microsoft account login flow completed successfully');
 }

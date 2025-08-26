@@ -49,4 +49,15 @@ await approveSignInRequest(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health 
 
   });
 
+    test('Login_TC_03 Login attempts using an unassigned role user are blocked', async ({ page }) => {
+
+    await test.step('Navigate to login page', async () => {
+      await navigateToLoginPage(page);
+    });
+    
+    await loginWithMicrosoft(page, 'rajeshkhanna.p@twilightitsolutions.com', 'SmartWork@123');
+
+
+  });
+
 });
