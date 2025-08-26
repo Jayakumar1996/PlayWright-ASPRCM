@@ -46,15 +46,15 @@ export async function approveSignInRequest(page: Page, organization: string,
     // Selecting Organization, Sub-Organization, and Process
     await page.getByRole('combobox', { name: 'Organization', exact: true }).click();
     await page.getByRole('option', { name: organization }).click();
-    console.log('Selected Organization:', organization);
+    logger.info('Selected Organization:', organization);
 
     await page.getByRole('combobox', { name: 'Sub-Organization' }).click();
     await page.getByRole('option', { name: subOrganization }).click();
-    console.log('Selected Sub-Organization:', subOrganization);
+    logger.info('Selected Sub-Organization:', subOrganization);
 
     await page.getByRole('combobox', { name: 'Process' }).click();
     await page.getByRole('option', { name: process }).click();
-    console.log('Selected Process:', process);
+    logger.info('Selected Process:', process);
 
     logger.info('Finally Organization, Sub-Organization, and Process selected successfully');
   } catch {
