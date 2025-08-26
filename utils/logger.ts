@@ -8,8 +8,22 @@ if (!fs.existsSync(logDir)) {
   fs.mkdirSync(logDir);
 }
 
+const customLevels = {
+  levels: {
+    error: 0,
+    pass: 1,
+    info: 2,
+  },
+  colors: {
+    error: 'red',
+    pass: 'green',
+    info: 'blue',
+  }
+};
+
 const logger = createLogger({
-  level: 'info',
+  levels: customLevels.levels,
+  level: 'info', 
   format: format.combine(
     format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
     format.printf(({ timestamp, level, message }) => `${timestamp} [${level}]: ${message}`)

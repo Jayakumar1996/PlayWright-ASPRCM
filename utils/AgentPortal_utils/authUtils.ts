@@ -33,24 +33,30 @@ export async function loginWithMicrosoft(page: Page, email: string, password: st
   }
 }
 
-export async function approveSignInRequest(page: Page) {
+export async function approveSignInRequest(page: Page, organization: string, 
+  subOrganization: string, 
+  process: string ) {
   logger.info('✅ Approving sign-in request...');
   try {
+        // Print the values to console
+    
     await expect(page.getByRole('heading', { name: 'Stay signed in?' })).toBeVisible();
     await page.getByRole('button', { name: 'No' }).click();
     logger.info('✅ Sign-in request approved');
-
     // Selecting Organization, Sub-Organization, and Process
     await page.getByRole('combobox', { name: 'Organization', exact: true }).click();
-    await page.getByRole('option', { name: 'Acme Technologies Pvt. Ltd.' }).click();
+    await page.getByRole('option', { name: organization }).click();
+    console.log('Selected Organization:', organization);
 
     await page.getByRole('combobox', { name: 'Sub-Organization' }).click();
-    await page.getByRole('option', { name: 'MedCare Health Services' }).click();
+    await page.getByRole('option', { name: subOrganization }).click();
+    console.log('Selected Sub-Organization:', subOrganization);
 
     await page.getByRole('combobox', { name: 'Process' }).click();
-    await page.getByRole('option', { name: 'Provider Credentialing' }).click();
+    await page.getByRole('option', { name: process }).click();
+    console.log('Selected Process:', process);
 
-    logger.info('✅ Organization, Sub-Organization, and Process selected successfully');
+    logger.info('✅ finally Organization, Sub-Organization, and Process selected successfully');
   } catch {
     logger.error('❌ Sign-in request approval or selection failed');
   }
@@ -105,7 +111,7 @@ export async function loginWithMicrosoftAccount(page: Page) {
   logger.info('🚀 Starting login with Microsoft account flow...');
   await navigateToLoginPage(page);
   await loginWithMicrosoft(page, authConfig.email, authConfig.password);
-  await approveSignInRequest(page);
+await approveSignInRequest(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health Services', 'Provider Credentialing');
   await verifyTicketsModule(page);
   logger.info('✅ Microsoft account login flow completed successfully');
 }

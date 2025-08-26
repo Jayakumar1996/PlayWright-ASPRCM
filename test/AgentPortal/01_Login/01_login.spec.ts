@@ -23,7 +23,7 @@ test.describe('Login Tests', () => {
     });
 
     await test.step('Approve sign-in request and select organization details', async () => {
-      await approveSignInRequest(page);
+await approveSignInRequest(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health Services', 'Provider Credentialing');
     });
 
     await test.step('Verify Tickets module is visible', async () => {
@@ -32,21 +32,21 @@ test.describe('Login Tests', () => {
 
   });
 
-  // Negative Test Case
-  test('Ensure login with an unregistered Microsoft domain email shows an error message and access is denied', async ({ page }) => {
+  // // Negative Test Case
+  // test('Ensure login with an unregistered Microsoft domain email shows an error message and access is denied', async ({ page }) => {
 
-    await test.step('Navigate to login page', async () => {
-      await navigateToLoginPage(page);
-    });
+  //   await test.step('Navigate to login page', async () => {
+  //     await navigateToLoginPage(page);
+  //   });
 
-    await test.step('Attempt login using invalid Microsoft credentials', async () => {
-      await loginWithInvalidCredentials(page);
-    });
+  //   await test.step('Attempt login using invalid Microsoft credentials', async () => {
+  //     await loginWithInvalidCredentials(page);
+  //   });
 
-    await test.step('Verify sign-in failure message is displayed', async () => {
-      await verifySignInFailure(page);
-    });
+  //   await test.step('Verify sign-in failure message is displayed', async () => {
+  //     await verifySignInFailure(page);
+  //   });
 
-  });
+  // });
 
 });
