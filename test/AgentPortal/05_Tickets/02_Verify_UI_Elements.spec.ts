@@ -6,7 +6,7 @@ import logger from '../../../utils/logger';
 
 test.describe('All Ticket - Operation', () => {
 
-  test('Verify the UI Elements presence, Filtering, Sorting, Dropdown functionalities', async ({ page }) => {
+  test('TC_ATO_003 | Verify the UI Elements presence, Filtering, Sorting, Dropdown functionalities', async ({ page }) => {
     await navigateToLoginPage(page);
     await loginWithMicrosoft(page, authConfig.email, authConfig.password);
     await approveSignInRequest(page);
@@ -29,7 +29,7 @@ test.describe('All Ticket - Operation', () => {
       }
     });
 
-    await test.step('Verify grid columns are displayed', async () => {
+    await test.step('TC_ATO_004 | Verify that clicking a column header sorts data ascending and descending correctly.', async () => {
       logger.info('📊 Checking grid columns...');
       try {
         await expect(page.getByText('Priority↑')).toBeVisible();

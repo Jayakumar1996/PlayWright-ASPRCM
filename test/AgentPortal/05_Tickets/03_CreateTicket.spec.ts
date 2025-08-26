@@ -8,7 +8,7 @@ import logger from '../../../utils/logger';
  
 test.describe('Login Tests- Client Portal', () => {
  
-test('01_Create tickets from the client portal and verify', async ({ page }) => {
+test('TC_CLIENT_002_Verify that Admin/SubAdmin can create a new ticket from the Tickets module.', async ({ page }) => {
  
   await test.step('Navigate to client portal and login', async () => {
     logger.info('🌐 Navigating to client portal and performing login...');
@@ -91,7 +91,7 @@ test('01_Create tickets from the client portal and verify', async ({ page }) => 
  
 });
  
-test('02_Source', async ({ page }) => {
+test('TC_CLIENT_002_Verify that SubAdmin can create a new ticket from the Tickets module.', async ({ page }) => {
  
   await test.step('Login with Microsoft account', async () => {
     logger.info('🔐 Logging in...');
@@ -171,7 +171,7 @@ test('02_Source', async ({ page }) => {
  
 });
  
-test('03_Verify created tickets displayed on the agent portal', async ({ page }) => {
+test('TC_CLIENT_003_Verify that Manager and Supervisor receive email and system notifications when a new ticket is created by Admin/SubAdmin.', async ({ page }) => {
  
   await test.step('Login and navigate to Tickets module', async () => {
     logger.info('🔐 Logging in and navigating to Tickets module...');
@@ -234,7 +234,7 @@ test('03_Verify created tickets displayed on the agent portal', async ({ page })
  
 });
  
-  test('04_To verify the messages are sent to the client', async ({ page }) => {
+  test('TC_CLIENT_004_Verify that when Manager or Supervisor replies to a ticket, an email notification is sent to the client.', async ({ page }) => {
  
   await test.step('Login and navigate to Tickets module', async () => {
     logger.info('🔐 Logging in and navigating to Tickets module...');
