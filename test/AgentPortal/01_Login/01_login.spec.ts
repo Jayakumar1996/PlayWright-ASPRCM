@@ -12,7 +12,7 @@ import {
 test.describe('Login Tests', () => {
 
   // Positive Test Case
-  test('Verify successful login with registered Microsoft account', async ({ page }) => {
+  test('Login_TC_01 & Login_TC_04 - UI verification and successful login via Microsoft SSO account', async ({ page }) => {
 
     await test.step('Navigate to login page', async () => {
       await navigateToLoginPage(page);
@@ -33,7 +33,7 @@ await approveSignInRequest(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health 
   });
 
   // Negative Test Case
-  test('Ensure login with an unregistered Microsoft domain email shows an error message and access is denied', async ({ page }) => {
+  test('Login_TC_02 Ensure login with an unregistered Microsoft domain email shows an error message and access is denied', async ({ page }) => {
 
     await test.step('Navigate to login page', async () => {
       await navigateToLoginPage(page);
