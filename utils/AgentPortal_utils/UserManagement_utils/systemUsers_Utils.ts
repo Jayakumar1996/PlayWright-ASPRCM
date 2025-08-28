@@ -232,7 +232,7 @@ export async function searchAndVerifyUserInTable(page: Page, user: {
     logger.pass(`Entered email "${user.email}" in Email textbox`);
 
     // Assertions on table content (Dynamic)
-    logger.info('📋 Verifying table contains expected user data');
+    logger.info('Verifying table contains expected user data');
     const tbody = page.locator('tbody');
     await expect(tbody).toContainText(user.employeeId);
     await expect(tbody).toContainText(user.name);
@@ -288,6 +288,7 @@ export async function searchAndVerifyUserInTable(page: Page, user: {
     logger.error(`Failed during user search and verification: ${error}`);
     throw error;
   }
+  await page.reload();
 }
 
 export async function searchAndVerifyUserInTableByObject(page, user) {
@@ -338,7 +339,11 @@ export async function searchInvalidUserAndVerifyNoRecords(page) {
   }
 }
 
-export async function searchUserByNameAndExpectNoRecords(page, invalidName, expectedMessage = 'NO RECORDS FOUND') {
+export async function searchUserByNameAndExpectNoRecords(
+  page,
+  invalidName,
+  expectedMessage = 'NO RECORDS FOUND'
+) {
   logger.info(`Searching with invalid name: "${invalidName}"`);
 
   try {
@@ -347,14 +352,15 @@ export async function searchUserByNameAndExpectNoRecords(page, invalidName, expe
     await nameTextbox.fill(invalidName);
     logger.pass(`Entered invalid name input: "${invalidName}"`);
 
-    const noRecordsCell = page.locator('td');
-    await expect(noRecordsCell).toContainText(expectedMessage);
+    const noRecordsCell = page.getByRole('cell', { name: expectedMessage });
+    await expect(noRecordsCell).toBeVisible();
     logger.pass(`Verified message "${expectedMessage}" is displayed in the table`);
   } catch (error) {
     logger.error(`Failed to verify "${expectedMessage}" for input "${invalidName}": ${error}`);
     throw error;
   }
 }
+
 
 export async function verifyDeletedUserReAdd(page) {
   logger.info('Starting test: Verify deleted user can be re-added with same email address');

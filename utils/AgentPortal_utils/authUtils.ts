@@ -117,3 +117,77 @@ await approveSignInRequest(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health 
   await verifyTicketsModule(page);
   logger.info('Microsoft account login flow completed successfully');
 }
+
+export async function logoutUser(page, userEmail) {
+  logger.info('Starting logout process');
+
+  try {
+    await page.getByText('⋮').click();
+    logger.pass('Opened user menu');
+
+    await page.getByRole('button', { name: 'Logout' }).click();
+    logger.pass('Clicked Logout button');
+
+    const emailOption = page.locator(`[data-test-id="${userEmail}"]`);
+    if (await emailOption.isVisible()) {
+      await emailOption.click();
+      logger.pass(`Clicked on user email: ${userEmail}`);
+    } else {
+      logger.warn(`User email "${userEmail}" not visible after logout`);
+    }
+  } catch (error) {
+    logger.error(`Logout process failed: ${error}`);
+    throw error;
+  }
+}
+
+export async function loginWithMicrosoftAnotherAccount(
+  page,
+  email: string,
+  password: string
+) {
+  logger.info('Starting login with Microsoft using another account');
+
+  try {
+    await page.getByRole('button', { name: 'Login with Microsoft' }).click();
+    logger.pass('Clicked "Login with Microsoft" button');
+
+    await expect(page.getByRole('img', { name: 'Microsoft' })).toBeVisible();
+    logger.pass('Microsoft login page is visible');
+
+    await page.getByRole('button', { name: 'Use another account' }).click();
+    logger.pass('Clicked "Use another account"');
+
+    await page.getByRole('textbox', { name: /enter your email/i }).fill(email);
+    logger.pass(`Entered Microsoft account email: ${email}`);
+
+    await page.getByRole('button', { name: 'Next' }).click();
+    logger.pass('Clicked "Next" button');
+
+    await page.locator('#i0118').fill(password);
+    logger.pass('Entered Microsoft account password');
+
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    logger.pass('Clicked "Sign in" button');
+  } catch (error) {
+    logger.error(`Microsoft login flow failed: ${error}`);
+    throw error;
+  }
+}
+
+export async function selectOrgSubOrgProcess(page, organization, subOrganization, process) {
+  await page.getByRole('combobox', { name: 'Organization', exact: true }).click();
+  await page.getByRole('option', { name: organization }).click();
+
+  await page.getByRole('combobox', { name: 'Sub-Organization' }).click();
+  await page.getByRole('option', { name: subOrganization }).click();
+
+  await page.getByRole('combobox', { name: 'Process' }).click();
+  await page.getByRole('option', { name: process }).click();
+
+  logger.pass(`Selected Organization: ${organization}, Sub-Organization: ${subOrganization}, Process: ${process}`);
+}
+
+
+
+

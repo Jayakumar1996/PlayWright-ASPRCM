@@ -188,3 +188,63 @@ export async function submitPermissionChanges(
     throw error;
   }
 }
+
+export async function clickEditButtonForRow(page, rowName) {
+  logger.info(`Attempting to click action button in row with name: "${rowName}"`);
+
+  try {
+    const row = page.getByRole('row', { name: rowName });
+    const button = row.getByRole('button');
+
+    if (await button.isVisible()) {
+      await button.click();
+      logger.pass(`Clicked action button in row: "${rowName}"`);
+    } else {
+      logger.warn(`Button not visible in row: "${rowName}"`);
+    }
+  } catch (error) {
+    logger.error(`Failed to click action button in row "${rowName}": ${error}`);
+    throw error;
+  }
+}
+
+export async function uncheckPermissionsByLabels(page, labels = []) {
+  for (const label of labels) {
+    logger.info(`Attempting to uncheck permission: "${label}"`);
+    
+    const checkbox = page
+      .locator('div')
+      .filter({ hasText: new RegExp(`^${label}$`, 'i') })
+      .getByRole('checkbox');
+
+    try {
+      if (await checkbox.isVisible()) {
+        await checkbox.uncheck();
+        logger.pass(`Unchecked checkbox for: "${label}"`);
+      } else {
+        logger.warn(`Checkbox not visible for: "${label}"`);
+      }
+    } catch (error) {
+      logger.error(`Error unchecking checkbox for "${label}": ${error}`);
+      throw error;
+    }
+  }
+}
+export async function clickSubmitButton(page, buttonName = 'Submit') {
+  logger.info(`Attempting to click "${buttonName}" button`);
+
+  const submitButton = page.getByRole('button', { name: buttonName });
+
+  try {
+    if (await submitButton.isVisible()) {
+      await submitButton.click();
+      logger.pass(`Clicked "${buttonName}" button successfully`);
+    } else {
+      logger.warn(`"${buttonName}" button not visible`);
+    }
+  } catch (error) {
+    logger.error(`Failed to click "${buttonName}" button: ${error}`);
+    throw error;
+  }
+}
+

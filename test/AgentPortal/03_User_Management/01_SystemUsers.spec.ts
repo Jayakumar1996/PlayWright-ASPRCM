@@ -37,7 +37,7 @@ test.describe('User Management - System User tests', () => {
     await fillNewUserForm(page, {
       name: 'Testing',
       email: 'testing@twilightitsolutions.com',
-      mobile: '9898',
+      empid: '9898',
       designation: 'Testing'
     });
 
