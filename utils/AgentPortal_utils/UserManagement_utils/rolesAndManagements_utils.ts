@@ -1,0 +1,190 @@
+import { expect, Page } from '@playwright/test';
+import logger from 'utils/logger';
+export async function verifyRolesLinkVisible(page) {
+  logger.info('Verifying that the Roles link is visible');
+
+  try {
+    const rolesLink = page.getByRole('link', { name: 'rolesManagementIcon Roles and' });
+    await expect(rolesLink).toBeVisible();
+    logger.pass('Roles link is visible on the page');
+  } catch (error) {
+    logger.error(`Failed to verify visibility of the Roles link: ${error}`);
+    throw error;
+  }
+}
+
+export async function navigateToRolesPage(page) {
+  logger.info('Navigating to the Roles Management page');
+
+  await page.waitForTimeout(2000);
+
+  try {
+    const rolesLink = page.getByRole('link', { name: 'rolesManagementIcon Roles and' });
+
+    if (await rolesLink.isVisible()) {
+      logger.pass('Roles Management link is visible');
+      await rolesLink.click();
+    } else {
+      logger.warn('Roles Management link not found');
+      return;
+    }
+  } catch (error) {
+    logger.error(`Error clicking Roles Management link: ${error}`);
+    throw error;
+  }
+
+  await page.waitForTimeout(2000);
+
+  try {
+    const rolesText = page.getByText('Roles', { exact: true });
+
+    if (await rolesText.isVisible()) {
+      logger.pass('Roles page loaded successfully');
+    } else {
+      logger.warn('Roles page did not load as expected');
+    }
+  } catch (error) {
+    logger.error(`Error verifying Roles page load: ${error}`);
+    throw error;
+  }
+}
+
+export async function clickEditRoleButtonByIndex(page, index = 4) {
+  logger.info(`Waiting before attempting to click Edit Role button at index ${index}`);
+  await page.waitForTimeout(2000);
+
+  const buttonXPath = `(//button[@class='p-1 text-blue-600 hover:text-blue-800'])[${index}]`;
+  const editButton = page.locator(buttonXPath);
+
+  logger.info(`Trying to click Edit Role button using XPath: ${buttonXPath}`);
+
+  try {
+    if (await editButton.isVisible()) {
+      await editButton.click();
+      logger.pass('Edit Role button clicked successfully');
+    } else {
+      logger.warn('Edit Role button not found or not visible');
+    }
+  } catch (error) {
+    logger.error(`Failed to click Edit Role button: ${error}`);
+    throw error;
+  }
+
+  await page.waitForTimeout(3000);
+}
+export async function uncheckPermissionAndSubmit(page, permissionLabel = 'Cpt Dictonary', successMessage = 'Permissions Updated') {
+  logger.info(`Attempting to uncheck permission: "${permissionLabel}"`);
+
+  await page.waitForTimeout(2000);
+
+  const permissionCheckbox = page
+    .locator('div')
+    .filter({ hasText: new RegExp(`^${permissionLabel}$`, 'i') })
+    .getByRole('checkbox');
+
+  try {
+    if (await permissionCheckbox.isVisible()) {
+      logger.pass(`"${permissionLabel}" checkbox is visible`);
+      await permissionCheckbox.uncheck();
+      logger.pass(`Unchecked "${permissionLabel}" checkbox`);
+    } else {
+      logger.warn(`"${permissionLabel}" checkbox is not visible`);
+      return;
+    }
+  } catch (error) {
+    logger.error(`Error while interacting with "${permissionLabel}" checkbox: ${error}`);
+    throw error;
+  }
+
+  await page.waitForTimeout(2000);
+
+  try {
+    const submitButton = page.getByRole('button', { name: 'Submit' });
+
+    if (await submitButton.isVisible()) {
+      logger.info('Clicking Submit button');
+      await submitButton.click();
+
+      const successToast = page.getByText(successMessage);
+      await expect(successToast).toBeVisible();
+
+      logger.pass(`"${successMessage}" message is visible after submission`);
+    } else {
+      logger.warn('Submit button not visible');
+    }
+  } catch (error) {
+    logger.error(`Error submitting permission changes: ${error}`);
+    throw error;
+  }
+}
+
+export async function recheckPermissionDuringRoleEdit(
+  page,
+  editButtonIndex = 4,
+  permissionLabel = 'Cpt Dictonary'
+) {
+  logger.info(`Waiting to click Edit button at index ${editButtonIndex}`);
+  await page.waitForTimeout(2000);
+
+  const editButton = page.locator(`(//button[@class='p-1 text-blue-600 hover:text-blue-800'])[${editButtonIndex}]`);
+
+  try {
+    if (await editButton.isVisible()) {
+      await editButton.click();
+      logger.pass(`Edit button at index ${editButtonIndex} clicked`);
+    } else {
+      logger.warn(`Edit button at index ${editButtonIndex} not found`);
+      return;
+    }
+  } catch (error) {
+    logger.error(`Failed to click Edit button: ${error}`);
+    throw error;
+  }
+
+  await page.waitForTimeout(2000);
+
+  const permissionCheckbox = page
+    .locator('div')
+    .filter({ hasText: new RegExp(`^${permissionLabel}$`, 'i') })
+    .getByRole('checkbox');
+
+  try {
+    if (await permissionCheckbox.isVisible()) {
+      await permissionCheckbox.check();
+      logger.pass(`Checked "${permissionLabel}" permission checkbox`);
+    } else {
+      logger.warn(`"${permissionLabel}" checkbox not visible`);
+    }
+  } catch (error) {
+    logger.error(`Error checking "${permissionLabel}" checkbox: ${error}`);
+    throw error;
+  }
+
+  await page.waitForTimeout(2000);
+}
+
+export async function submitPermissionChanges(
+  page,
+  submitButtonName = 'Submit',
+  successMessage = 'Permissions Updated'
+) {
+  logger.info(`Attempting to submit changes using button: "${submitButtonName}"`);
+
+  const submitButton = page.getByRole('button', { name: submitButtonName });
+
+  try {
+    if (await submitButton.isVisible()) {
+      await submitButton.click();
+      logger.pass(`Clicked "${submitButtonName}" button`);
+
+      const successToast = page.getByText(successMessage);
+      await expect(successToast).toBeVisible();
+      logger.pass(`Success message "${successMessage}" is visible`);
+    } else {
+      logger.warn(`"${submitButtonName}" button not visible`);
+    }
+  } catch (error) {
+    logger.error(`Failed to submit permission changes: ${error}`);
+    throw error;
+  }
+}
