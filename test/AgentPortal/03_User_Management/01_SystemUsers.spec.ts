@@ -1,72 +1,124 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
+import { userManagementNavigation, handleLinkByNameToBeVisible, clickAddNewSystemUsersButton, clickSaveButton, expectNameIsRequiredToastVisible, openAddNewSystemUserDrawer, fillNewUserForm, discardNewUserForm, verifyUserAddedToast, handleDuplicateUserError, clickEditButtonForUser, fillDesignationField, deleteUserByName, searchAndVerifyUserInTable, searchAndVerifyUserInTableByObject, searchUserByNameAndExpectNoRecords, verifyDeletedUserReAdd } from 'utils/AgentPortal_utils/UserManagement_utils/systemUsers_Utils';
 import logger from 'utils/logger';
 
-test('System User - Create, Edit and Delete', async ({ page }) => {
-  await test.step('Login and navigate to organizations', async () => {
-    logger.info('🔐 Logging in with Microsoft Account...');
-    await loginWithMicrosoftAccount(page);
+test.describe('User Management - System User tests', () => {
+
+  test.beforeEach(async ({ page }) => {
+
+    await test.step('Login into application', async () => {
+      logger.info('Logging in with Microsoft Account...');
+      await loginWithMicrosoftAccount(page);
+    });
+    await userManagementNavigation(page);
   });
 
-  // Navigate to User Management
-  if (await page.getByLabel('User Management').getByText('User Management').isVisible()) {
-    logger.info('✅ User Management menu is visible');
-    await page.getByLabel('User Management').click();
-  } else {
-    logger.info('❌ User Management menu not visible');
-  }
+  test('UM_TC_01: Verify user login via Microsoft SSO and successful navigation to the User Management from header.', async ({ page }) => {
 
-  // Add New System User
-  await page.waitForTimeout(2000)
-  if (await page.getByRole('button', { name: 'Add New System Users' }).isVisible()) {
-    logger.info('✅ Add New System Users button is visible');
-    await page.getByRole('button', { name: 'Add New System Users' }).click();
-  } else {
-    logger.info('❌ Add New System Users button not found');
-  }
-  await page.waitForTimeout(2000)
-  if (await page.getByRole('heading', { name: 'System Users' }).isVisible()) {
-    logger.info('✅ System Users form opened');
-    await page.getByRole('textbox').first().fill('Test User');
-    await page.getByRole('textbox').nth(1).fill('asprcmtesting11@twilightitsolutions.com');
-    await page.getByRole('textbox').nth(2).fill('E-21');
-    await page.getByRole('textbox').nth(3).fill('Testing');
-  } else {
-    logger.info('❌ System Users form not loaded');
-  }
-  await page.waitForTimeout(2000)
-  if (await page.getByRole('button', { name: 'Save' }).isVisible()) {
-    logger.info('💾 Saving new system user...');
-    await page.getByRole('button', { name: 'Save' }).click();
-    await expect(page.getByText('Success')).toBeVisible();
-    logger.info('✅ User added successfully');
-  } else {
-    logger.info('❌ Save button not visible');
-  }
+    await handleLinkByNameToBeVisible(page, 'systemUserIcon System Users');
 
-  // Edit System User
-  await page.waitForTimeout(2000)
-  if (await page.getByRole('row', { name: 'E-21 Test User' }).getByRole('button').first().isVisible()) {
-    logger.info('✏️ Editing created user...');
-    await page.getByRole('row', { name: 'E-21 Test User' }).getByRole('button').first().click();
-    await page.getByRole('textbox').nth(3).fill('Testing Supervisor');
-    await page.getByRole('button', { name: 'Save' }).click();
-    await expect(page.getByText('Success')).toBeVisible();
-    logger.info('✅ User updated successfully');
-  } else {
-    logger.info('❌ Could not find row for E-21 Test User');
-  }
+  })
 
-  // Delete System User
-  await page.waitForTimeout(2000)
-  if (await page.getByRole('row', { name: 'E-21 Test User' }).getByLabel('Delete undefined').isVisible()) {
-    logger.info('🗑️ Deleting user...');
-    await page.getByRole('row', { name: 'E-21 Test User' }).getByLabel('Delete undefined').click();
-    await expect(page.locator('div').filter({ hasText: /^Delete$/ })).toBeVisible();
-    await page.getByRole('button', { name: 'Delete' }).click();
-    await expect(page.getByText('System User deleted')).toBeVisible();
-    logger.info('✅ User deleted successfully');
-  } else {
-    logger.info('❌ Delete button not found for E-21 Test User');
-  }
-});
+  test('UM_TC_02: Verify Attempt to Add a System User with Empty Required Fields', async ({ page }) => {
+
+    await handleLinkByNameToBeVisible(page, 'systemUserIcon System Users');
+
+    await clickAddNewSystemUsersButton(page);
+    await clickSaveButton(page);
+    await expectNameIsRequiredToastVisible(page);
+
+  })
+
+  test('UM_TC_03: Add New System User "Drawer Discards Input and Closes"', async ({ page }) => {
+
+
+    await openAddNewSystemUserDrawer(page);
+    await fillNewUserForm(page, {
+      name: 'Testing',
+      email: 'testing@twilightitsolutions.com',
+      mobile: '9898',
+      designation: 'Testing'
+    });
+
+    await discardNewUserForm(page);
+
+  })
+
+  test('UM_TC_04, 05, 06, 07 : System User - Create, Edit and Delete, Attempt to Add a System User with Duplicate Credentials', async ({ page }) => {
+
+    // Add System User
+    await openAddNewSystemUserDrawer(page);
+    await fillNewUserForm(page, {
+      name: 'Test User',
+      email: 'testing@twilightitsolutions.com',
+      empid: 'E-21',
+      designation: 'Testing'
+    });
+    await clickSaveButton(page);
+    await verifyUserAddedToast(page);
+
+    //Attempt to Add a System User with Duplicate Credentials
+    await openAddNewSystemUserDrawer(page);
+    await fillNewUserForm(page, {
+      name: 'Test User',
+      email: 'testing@twilightitsolutions.com',
+      empid: 'E-21',
+      designation: 'Testing'
+    });
+    await clickSaveButton(page);
+    await handleDuplicateUserError(page);
+
+    // Edit System User
+    await clickEditButtonForUser(page, 'E-21 Test User');
+    await fillDesignationField(page, 'Testing Supervisor');
+    await clickSaveButton(page);
+
+    // Delete System User
+    await deleteUserByName(page, 'E-21 Test User');
+  });
+
+  test('UM_TC_08: Verify Search for System Users Using Various Search Criteria', async ({ page }) => {
+    await searchAndVerifyUserInTable(page, {
+      employeeId: 'E-03', // Can change per test
+      name: 'Agent',       // Can change per test
+      email: 'asprcmtesting5@twilightitsolutions.com', // Dynamic email
+      role: 'Agent',
+      status: 'Active'
+    });
+
+    //Multiple search
+    const user = {
+      name: 'Manager',
+      employeeId: 'E-06',
+      email: 'asprcmtesting6@twilightitsolutions.com',
+      role: 'QC Manager',
+      status: 'Active'
+    };
+
+    await searchAndVerifyUserInTableByObject(page, user);
+
+    //Negative search should result no record found
+    await searchUserByNameAndExpectNoRecords(page, ';-');
+
+
+  })
+
+  test('UM_TC_11: Verify deleted user can be re-added with same email address', async ({ page }) => {
+    await verifyDeletedUserReAdd(page) 
+    // Add System User
+    await openAddNewSystemUserDrawer(page);
+    await fillNewUserForm(page, {
+      name: 'Test User',
+      email: 'testing@twilightitsolutions.com',
+      empid: 'E-21',
+      designation: 'Testing'
+    });
+    await clickSaveButton(page);
+    await verifyUserAddedToast(page);
+
+    // Delete System User
+    await deleteUserByName(page, 'E-21 Test User');
+  })
+
+})

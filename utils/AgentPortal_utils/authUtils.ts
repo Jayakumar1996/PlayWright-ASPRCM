@@ -63,7 +63,7 @@ export async function approveSignInRequest(page: Page, organization: string,
 }
 
 export async function verifyTicketsModule(page: Page) {
-  logger.info('📝 Verifying Tickets module visibility...');
+  logger.info('Verifying Tickets module visibility...');
   try {
     await page.waitForTimeout(2000);
     await expect(page.getByRole('button', { name: 'All Tickets' })).toBeVisible();
@@ -98,7 +98,7 @@ export async function loginWithInvalidCredentials(page: Page, email: string, pas
 }
 
 export async function verifySignInFailure(page: Page) {
-  logger.info('🔍 Verifying sign-in failure message...');
+  logger.info('Verifying sign-in failure message...');
   try {
     await expect(page.getByText('Sorry, but we’re having')).toBeVisible();
     await expect(page.locator('#exceptionMessageContainer')).toBeVisible();
@@ -110,7 +110,7 @@ export async function verifySignInFailure(page: Page) {
 
 // Full positive flow wrapper
 export async function loginWithMicrosoftAccount(page: Page) {
-  logger.info('🚀 Starting login with Microsoft account flow...');
+  logger.info('Starting login with Microsoft account flow...');
   await navigateToLoginPage(page);
   await loginWithMicrosoft(page, authConfig.email, authConfig.password);
 await approveSignInRequest(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health Services', 'Provider Credentialing');
