@@ -106,4 +106,13 @@ test.describe('Organization Management', () => {
       checked: false,
     });
   });
+
+
+    test('Org_TC_06 - Validate that selecting different row-per-page options (10, 25, 50, 100) updates the number of displayed rows accordingly in the Organization grid.', async ({ page }) => {
+
+    })
+
+     test('Org_TC_06 - Full organization flow: visibility, add, edit, PoC update & delete', async ({ page }) => {
+
+    })
 });

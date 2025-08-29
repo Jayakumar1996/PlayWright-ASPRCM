@@ -67,7 +67,6 @@ test.describe('User Management - Roles and Management tests', () => {
   test('UM_TC_17: Verify negative search scenario with invalid/special characters', async ({ page }) => {
     await navigateToRolesPage(page);
     await searchUserByNameAndExpectNoRecords(page, ';-');
-
   })
 
   test('UM_TC_18: Verify updated role is reflected for corresponding user in Agent Portal', async ({ page }) => {
@@ -105,41 +104,121 @@ test.describe('User Management - Roles and Management tests', () => {
   })
 
   test('UM_TC_19: Verify the UI is displayed as per Figma', async ({ page }) => {
-
+    await navigateToRolesPage(page);
+await expect(page.getByText('Roles', { exact: true })).toBeVisible();
+await expect(page.getByText('Records Found')).toBeVisible();
+await expect(page.getByText('Name↑')).toBeVisible();
+await expect(page.getByText('Category↑')).toBeVisible();
+await expect(page.getByText('Created At↑')).toBeVisible();
+await expect(page.getByText('Updated At↑')).toBeVisible();
+await expect(page.getByText('Is Active↑')).toBeVisible();
+await expect(page.getByText('Action')).toBeVisible();
 
   })
   test('UM_TC_21: Verify disabling global/parent toggle sets child permissions to "No"', async ({ page }) => {
+    await navigateToRolesPage(page);
 
+    await page.getByRole('row', { name: 'QC Agent Audit 10-08-2025 28-' }).getByRole('button').click();
+    await expect(page.getByRole('button', { name: 'User Management' }).getByRole('checkbox')).toBeVisible();
+    await page.getByRole('button', { name: 'User Management' }).getByRole('checkbox').uncheck();
+    
+    await expect(page.locator('body')).toMatchAriaSnapshot(`
+      - paragraph: System Users
+      - checkbox
+      - paragraph: Add
+      - radiogroup:
+        - radio "Yes"
+        - text: "Yes"
+        - radio "No" [checked]
+        - text: "No"
+      - paragraph: Edit
+      - radiogroup:
+        - radio "Yes"
+        - text: "Yes"
+        - radio "No" [checked]
+        - text: "No"
+      - paragraph: Delete
+      - radiogroup:
+        - radio "Yes"
+        - text: "Yes"
+        - radio "No" [checked]
+        - text: "No"
+      - paragraph: Roles And Managements
+      - checkbox
+      - paragraph: Edit
+      - radiogroup:
+        - radio "Yes"
+        - text: "Yes"
+        - radio "No" [checked]
+        - text: "No"
+      - paragraph: Org Roles And Managements
+      - checkbox
+      - paragraph: Add
+      - radiogroup:
+        - radio "Yes"
+        - text: "Yes"
+        - radio "No" [checked]
+        - text: "No"
+      - paragraph: Edit
+      - radiogroup:
+        - radio "Yes"
+        - text: "Yes"
+        - radio "No" [checked]
+        - text: "No"
+      - paragraph: Delete
+      - radiogroup:
+        - radio "Yes"
+        - text: "Yes"
+        - radio "No" [checked]
+        - text: "No"
+      `);
+
+      //undoing changes and save
+
+      await page.getByRole('button', { name: 'User Management' }).getByRole('checkbox').check();
+      await page.getByRole('button', { name: 'Submit' }).click();
+      await expect(page.getByText('Permissions Updated')).toBeVisible();
 
   })
-  test('UM_TC_22: Verify module visibility when parent toggle is enabled', async ({ page }) => {
+  test('UM_TC_22: Verify parent module toggle turned off automaticaly visibility when sub parent toggle is is disabled', async ({ page }) => {
+    await navigateToRolesPage(page);
 
+    await page.getByRole('row', { name: 'QC Agent Audit 10-08-2025 29-' }).getByRole('button').click();
+    await page.locator('div').filter({ hasText: /^System Users$/ }).getByRole('checkbox').uncheck();
+    await page.locator('div').filter({ hasText: /^Roles And Managements$/ }).getByRole('checkbox').uncheck();
+    await page.locator('div').filter({ hasText: /^Org Roles And Managements$/ }).getByRole('checkbox').uncheck();
 
   })
   test('UM_TC_23: Verify parent toggle auto-enables if child permission is set to "Yes"', async ({ page }) => {
+    await navigateToRolesPage(page);
 
   })
 
   test('UM_TC_25: Verify drawer collapses when global parent toggle is turned off', async ({ page }) => {
+    await navigateToRolesPage(page);
 
   })
 
   test('UM_TC_27: Verify Import toggle exists for CPT, Action & Status, Exception modules', async ({ page }) => {
+    await navigateToRolesPage(page);
 
 
   })
 
   test('UM_TC_28: Enable "All Tickets" in Provider Credentials → Verify visibility in UI', async ({ page }) => {
+    await navigateToRolesPage(page);
 
 
   })
 
   test('UM_TC_30: Verify module visibility with at least one sub-permission set to "Yes" and parent toggle is on', async ({ page }) => {
+    await navigateToRolesPage(page);
 
 
   })
 
   test('UM_TC_31: Verify module invisibility if all sub-permissions are set to "No" and parent toggle is off', async ({ page }) => {
+    await navigateToRolesPage(page);
 
 
   })

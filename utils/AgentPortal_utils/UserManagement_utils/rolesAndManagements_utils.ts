@@ -191,6 +191,7 @@ export async function submitPermissionChanges(
 
 export async function clickEditButtonForRow(page, rowName) {
   logger.info(`Attempting to click action button in row with name: "${rowName}"`);
+  await page.waitForTimeout(2000);
 
   try {
     const row = page.getByRole('row', { name: rowName });
