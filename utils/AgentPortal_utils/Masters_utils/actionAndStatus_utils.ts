@@ -23,7 +23,7 @@ export async function clickIfVisible(page, label: string) {
 
 export async function clickLinkIfVisible(page, linkName: string) {
   logger.info(`Checking visibility for link: "${linkName}"`);
-
+  await page.waitForTimeout(2000);
   try {
     const link = page.getByRole('link', { name: linkName });
 
@@ -38,23 +38,44 @@ export async function clickLinkIfVisible(page, linkName: string) {
   }
 }
 
-// Reusable helper for dropdown selection
-export async function selectDropdownOption(page, comboLabel: string, optionName: string) {
-  logger.info(`Selecting "${optionName}" from "${comboLabel}" dropdown`);
-
+export async function clickButtonByRole(page, buttonName: string) {
   try {
-    const comboBox = page.getByRole('combobox', { name: comboLabel });
-    await comboBox.click();
+    logger.info(`Checking visibility for button: "${buttonName}"`);
 
-    const option = page.getByRole('option', { name: optionName, exact: true });
-    await option.click();
+    const button = page.getByRole('button', { name: buttonName });
+    await expect(button).toBeVisible();
+    await button.click();
 
-    logger.pass(`Selected "${optionName}" from "${comboLabel}" dropdown`);
+    logger.pass(`Button "${buttonName}" is visible and clicked successfully`);
   } catch (error) {
-    logger.error(`Failed to select "${optionName}" from "${comboLabel}" dropdown. Error: ${error}`);
+    logger.error(`Failed to click button "${buttonName}": ${error}`);
     throw error;
   }
 }
+
+export async function fillForm(page) {
+  await page.getByRole('combobox', { name: 'Select Process' }).click();
+  await page.getByRole('option', { name: 'Payment Posting' }).click();
+
+  await page.getByRole('combobox', { name: 'Select Status Code' }).click();
+  await page.getByRole('option', { name: 'PPS -' }).click();
+
+  await page.getByRole('combobox', { name: 'Select Action Code' }).click();
+  await page.getByRole('option', { name: 'PDS -' }).click();
+
+  await page.getByRole('combobox', { name: 'Select Documents Required' }).click();
+  await page.getByRole('option', { name: 'Yes' }).click();
+
+  await page.getByPlaceholder('Follow Up (In Days)').fill('15');
+
+  await page.getByRole('combobox', { name: 'Active' }).click();
+  await page.getByRole('option', { name: 'Active', exact: true }).click();
+
+  await clickButtonIfVisible(page, 'Save & Close');
+}
+
+
+
 
 export async function clickButtonIfVisible(page, buttonName: string, timeout: number = 2000) {
   logger.info(`Checking visibility for button: "${buttonName}"`);
@@ -78,7 +99,7 @@ export async function clickButtonIfVisible(page, buttonName: string, timeout: nu
 
 export async function verifyGridValues(page, expectedValues: string[]) {
   logger.info(`Verifying grid contains expected values: ${expectedValues.join(', ')}`);
-
+  await page.waitForTimeout(3000);
   try {
     const tableBody = page.locator('tbody');
 
@@ -153,6 +174,8 @@ export async function verifyNoRecordsFound(page, expectedMessage: string = 'NO R
   }
 }
 export async function editRowAndFillFollowUp(page, followUpDays: string) {
+  await page.getByRole('link', { name: 'provider Action and Status' }).click();
+  await page.waitForTimeout(2000);
   try {
     const editButton = page.locator("(//button[@class='p-1 text-blue-600 hover:text-blue-800'])[1]");
 
@@ -180,5 +203,36 @@ export async function editRowAndFillFollowUp(page, followUpDays: string) {
   }
 }
 
+export async function deleteFirstActionStatus(page) {
+      await page.waitForTimeout(3000);
+
+  try {
+    const deleteRowButton = page.locator("(//button[@aria-label='Delete undefined'])[1]");
+
+    if (await deleteRowButton.isVisible()) {
+      logger.pass('Delete button in first row is visible');
+      await deleteRowButton.click();
+      logger.info('Clicked Delete button for first row');
+    } else {
+      logger.warn('Delete button in first row is not visible');
+      return;
+    }
+
+    const confirmDeleteButton = page.getByRole('button', { name: 'Delete' });
+    await expect(confirmDeleteButton).toBeVisible();
+    await confirmDeleteButton.click();
+    logger.info('Confirmed deletion by clicking Delete button');
+
+    try {
+      await expect(page.getByText('Action and Status deleted')).toBeVisible();
+      logger.pass('Action and Status deletion successfully confirmed');
+    } catch {
+      logger.warn('Action and Status deletion confirmation not visible');
+    }
+  } catch (error) {
+    logger.error(`Failed to delete Action and Status: ${error}`);
+    throw error;
+  }
+}
 
 
