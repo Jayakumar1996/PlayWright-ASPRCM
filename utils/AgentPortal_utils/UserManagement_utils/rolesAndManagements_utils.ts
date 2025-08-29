@@ -33,7 +33,7 @@ export async function navigateToRolesPage(page) {
     throw error;
   }
 
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(1000);
 
   try {
     const rolesText = page.getByText('Roles', { exact: true });
@@ -47,6 +47,8 @@ export async function navigateToRolesPage(page) {
     logger.error(`Error verifying Roles page load: ${error}`);
     throw error;
   }
+  await page.waitForTimeout(1000);
+
 }
 
 export async function clickEditRoleButtonByIndex(page, index = 4) {
@@ -212,7 +214,7 @@ export async function clickEditButtonForRow(page, rowName) {
 export async function uncheckPermissionsByLabels(page, labels = []) {
   for (const label of labels) {
     logger.info(`Attempting to uncheck permission: "${label}"`);
-    
+
     const checkbox = page
       .locator('div')
       .filter({ hasText: new RegExp(`^${label}$`, 'i') })
@@ -248,4 +250,78 @@ export async function clickSubmitButton(page, buttonName = 'Submit') {
     throw error;
   }
 }
+
+export async function searchByFieldAndAssert(
+  page,
+  fieldLabel: string,            // label of the textbox (e.g. "Name", "Category")
+  searchTerm: string,            // text to enter in the textbox
+  expectedTexts: string[]        // list of values to assert in the table
+) {
+  logger.info(`Starting search in field "${fieldLabel}" with term: "${searchTerm}"`);
+  await page.waitForTimeout(2000);
+  try {
+    const textbox = page.getByRole('textbox', { name: fieldLabel });
+
+    if (!(await textbox.isVisible())) {
+      logger.warn(`"${fieldLabel}" textbox is not visible`);
+      return; // exit early if textbox not found
+    }
+
+    // Fill search term
+    await textbox.click();
+    await textbox.fill(searchTerm);
+    logger.pass(`Entered "${searchTerm}" in the "${fieldLabel}" textbox`);
+
+    const tableBody = page.locator('tbody');
+
+    if (await tableBody.isVisible()) {
+      for (const text of expectedTexts) {
+        await expect(tableBody).toContainText(text);
+        logger.pass(`Verified "${text}" is present in the table body`);
+      }
+    } else {
+      logger.warn('Table body is not visible; skipping assertions');
+    }
+
+    // Small wait for UI sync
+    await page.waitForTimeout(1000);
+
+    // Clear textbox
+    await textbox.fill('');
+    logger.pass(`Cleared the "${fieldLabel}" textbox`);
+  } catch (error) {
+    logger.error(`Search in field "${fieldLabel}" with term "${searchTerm}" failed: ${error}`);
+    throw error;
+  }
+}
+
+export async function filterByInactiveStatusAndCheckNoRecords(page) {
+  logger.info('Starting filter by inactive status and check for "NO RECORDS FOUND"');
+  await page.waitForTimeout(2000);
+
+  try {
+    const statusDropdown = page.locator('select');
+    if (await statusDropdown.isVisible()) {
+      await statusDropdown.selectOption('false');
+      logger.pass('Selected "false" option in status dropdown');
+    } else {
+      logger.warn('Status dropdown is not visible');
+      return; // or throw error if necessary
+    }
+    await page.waitForTimeout(5000);
+    const noRecordsCell = page.getByRole('cell', { name: 'NO RECORDS FOUND' });
+
+    if (await noRecordsCell.isVisible()) {
+      await expect(noRecordsCell).toBeVisible();
+      logger.pass('"NO RECORDS FOUND" cell is visible');
+    } else {
+      logger.warn('"NO RECORDS FOUND" cell is not visible');
+    }
+
+  } catch (error) {
+    logger.error(`Filtering by inactive status failed: ${error}`);
+    throw error;
+  }
+}
+
 

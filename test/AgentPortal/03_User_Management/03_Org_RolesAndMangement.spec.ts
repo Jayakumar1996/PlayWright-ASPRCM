@@ -1,17 +1,21 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
+import { userManagementNavigation } from 'utils/AgentPortal_utils/UserManagement_utils/systemUsers_Utils';
 import logger from 'utils/logger';
 
 test.describe('User Management - Org Roles and Managements', () => {
 
-  test('UM_TC_32: Verify user login via Microsoft SSO and successful navigation to the User Management- Org Roles and Managements', async ({ page }) => {
+  test.beforeEach(async ({ page }) => {
+
   await test.step('Login into application', async () => {
-    logger.info('🔐 Logging in with Microsoft Account...');
+    logger.info('Logging in with Microsoft Account...');
     await loginWithMicrosoftAccount(page);
   });
+  await userManagementNavigation(page);
+});
 
-  await expect(page.getByLabel('User Management')).toBeVisible();
-  await page.getByLabel('User Management').click();
+  test('UM_TC_32: Verify user login via Microsoft SSO and successful navigation to the User Management- Org Roles and Managements', async ({ page }) => {
+
 
 })
 
@@ -115,61 +119,29 @@ test('UM_TC_33, 35, 36, 39: Org Roles and Managements,Navigate to User Managemen
 });
 
   test('UM_TC_34: Validate Mandatory Fields in Add New Org Roles and Management Form', async ({ page }) => {
-  await test.step('Login into application', async () => {
-    logger.info('🔐 Logging in with Microsoft Account...');
-    await loginWithMicrosoftAccount(page);
-  });
-
-  await expect(page.getByLabel('User Management')).toBeVisible();
-  await page.getByLabel('User Management').click();
 
 })
 
   test('UM_TC_37: Verify disabling global/parent toggle sets child permissions to "No"', async ({ page }) => {
-  await test.step('Login into application', async () => {
-    logger.info('🔐 Logging in with Microsoft Account...');
-    await loginWithMicrosoftAccount(page);
-  });
-
-  await expect(page.getByLabel('User Management')).toBeVisible();
-  await page.getByLabel('User Management').click();
 
 })
-  test('UM_TC_38: Verify parent toggle auto-enables if child permission is set to "Yes"', async ({ page }) => {
 
+  test('UM_TC_38: Verify parent toggle auto-enables if child permission is set to "Yes"', async ({ page }) => {
 
 })
 
   test('UM_TC_42: Verify positive search and filter functionality', async ({ page }) => {
-  await test.step('Login into application', async () => {
-    logger.info('🔐 Logging in with Microsoft Account...');
-    await loginWithMicrosoftAccount(page);
-  });
 
-  await expect(page.getByLabel('User Management')).toBeVisible();
-  await page.getByLabel('User Management').click();
 
 })
 
   test('UM_TC_43: Verify negative search scenario with invalid/special characters', async ({ page }) => {
-  await test.step('Login into application', async () => {
-    logger.info('🔐 Logging in with Microsoft Account...');
-    await loginWithMicrosoftAccount(page);
-  });
 
-  await expect(page.getByLabel('User Management')).toBeVisible();
-  await page.getByLabel('User Management').click();
 
 })
 
   test('UM_TC_44: Verify updated org role is reflected for corresponding user in Client Portal', async ({ page }) => {
-  await test.step('Login into application', async () => {
-    logger.info('🔐 Logging in with Microsoft Account...');
-    await loginWithMicrosoftAccount(page);
-  });
 
-  await expect(page.getByLabel('User Management')).toBeVisible();
-  await page.getByLabel('User Management').click();
 
 })
 
