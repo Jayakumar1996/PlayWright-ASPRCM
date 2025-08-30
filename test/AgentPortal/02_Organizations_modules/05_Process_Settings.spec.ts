@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { loginAndNavigateToProcessSettings } from 'utils/AgentPortal_utils/organization-utils';
 import { navigateToLoginPage } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
+import { loginAndNavigateToProcessSettings } from 'utils/AgentPortal_utils/Organization_utils/processSettings_utils';
 
 test.describe('Process Settings', () => {
 

@@ -107,6 +107,30 @@ export async function verifySignInFailure(page: Page) {
     logger.error('Sign-in failure verification failed');
   }
 }
+export async function handleAccessDeniedAlert(page: Page, toasterMessage: string = "You are not registered in", alertMessage: string = "AlertYou are not registered") {
+  logger.info("Handling 'Stay signed in?' alert");
+
+  try {
+    const heading = page.getByRole('heading', { name: 'Stay signed in?' });
+    await expect(heading).toBeVisible();
+    logger.pass("'Stay signed in?' heading is visible");
+
+    const noBtn = page.getByRole('button', { name: 'No' });
+    await noBtn.click();
+    logger.pass("Clicked 'No' button");
+
+    const toaster = page.locator('[id="_rht_toaster"]').getByText(toasterMessage);
+    await expect(toaster).toBeVisible();
+    logger.pass(`Verified toaster message: "${toasterMessage}"`);
+
+    await expect(page.getByText(alertMessage)).toBeVisible();
+    logger.pass(`Verified alert message: "${alertMessage}"`);
+
+  } catch (error: any) {
+    logger.error(`Error handling 'Stay signed in?' alert: ${error.message}`);
+    throw error;
+  }
+}
 
 // Full positive flow wrapper
 export async function loginWithMicrosoftAccount(page: Page) {
@@ -116,6 +140,7 @@ export async function loginWithMicrosoftAccount(page: Page) {
 await approveSignInRequest(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health Services', 'Provider Credentialing');
   await verifyTicketsModule(page);
   logger.info('Microsoft account login flow completed successfully');
+      await page.waitForTimeout(1000);
 }
 
 export async function logoutUser(page, userEmail) {

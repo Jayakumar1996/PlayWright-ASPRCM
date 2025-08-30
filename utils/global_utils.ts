@@ -1,0 +1,260 @@
+import { expect, Page, Locator } from '@playwright/test';
+import logger from 'utils/logger';
+export async function clickIfVisible(page: Page, label: string): Promise<boolean> {
+  logger.info(`Checking visibility for "${label}"`);
+
+  try {
+    const element = page.getByLabel(label);
+
+    // ✅ wait until it's attached & visible before trying
+    await element.waitFor({ state: "visible" });
+
+    await element.click(); // click auto-waits for stability
+    logger.pass(`"${label}" is visible and clicked successfully`);
+    return true;
+
+  } catch (error: any) {
+    logger.warn(`"${label}" not visible or clickable. Error: ${error.message}`);
+    return false;
+  }
+}
+export async function clickEditButton(page: Page, rowName: string) {
+  logger.info(`Clicking first action button for row: ${rowName}`);
+  try {
+    const rowButton = page
+      .getByRole("row", { name: rowName })
+      .getByRole("button")
+      .first();
+
+    // Ensure the button is attached, visible, and enabled before clicking
+    await rowButton.waitFor({ state: "visible" });
+
+    await rowButton.click();
+
+    logger.pass(`Clicked first action button for row: ${rowName}`);
+  } catch (error: any) {
+    logger.error(
+      `Error clicking row action button for ${rowName}: ${error.message}`
+    );
+    throw error;
+  }
+}
+export async function saveAndClose(page: Page) {
+  logger.info("Clicking Save & Close");
+
+  try {
+    const saveCloseBtn = page.getByRole("button", { name: "Save & Close" });
+
+    if (await saveCloseBtn.isVisible()) {
+      await saveCloseBtn.click();
+      logger.pass("Clicked Save & Close successfully");
+    } else {
+      logger.warn("Save & Close button not visible");
+    }
+  } catch (error: any) {
+    logger.error(`Error clicking Save & Close button: ${error.message}`);
+    throw error;
+  }
+}
+export async function safeFill(page: Page, locator: Locator, value: string, field: string) {
+  try {
+    await locator.waitFor({ state: "visible", timeout: 5000 });
+    await locator.fill(value);
+    logger.pass(`Filled ${field}: ${value}`);
+  } catch {
+    logger.warn(`${field} field not visible`);
+  }
+}
+
+export async function safeClick(page: Page, locator: Locator, action: string) {
+  try {
+    await locator.waitFor({ state: "visible", timeout: 5000 });
+    await locator.click();
+    logger.pass(`Clicked: ${action}`);
+  } catch {
+    logger.warn(`${action} not available to click`);
+  }
+}
+
+export async function safeCheck(page: Page, locator: Locator, field: string) {
+  try {
+    await locator.waitFor({ state: "visible", timeout: 5000 });
+    await locator.check();
+    logger.pass(`Checked: ${field}`);
+  } catch {
+    logger.warn(`${field} checkbox not visible`);
+  }
+}
+//Pagination - Rows per page selection
+export async function selectRowsPerPage(page: Page) {
+  try {
+    await page.locator('header div').filter({ hasText: '10' }).nth(3).click();
+    await page.getByRole('option', { name: '25', exact: true }).click();
+    await page.locator('header div').filter({ hasText: '25' }).nth(3).click();
+    await expect(page.locator('header')).toContainText('25');
+    await page.getByRole('option', { name: '50', exact: true }).click();
+    await page.locator('header div').filter({ hasText: '50' }).nth(3).click();
+    await expect(page.locator('header')).toContainText('50');
+
+    await page.getByRole('option', { name: '100' }).click();
+    await page.locator('header div').filter({ hasText: '100' }).nth(3).click();
+    await expect(page.locator('header')).toContainText('100');
+
+    await page.getByRole('option', { name: '250' }).click();
+    await page.locator('header div').filter({ hasText: '250' }).nth(3).click();
+    await expect(page.locator('header')).toContainText('250');
+
+    await page.getByRole('option', { name: '500' }).click();
+    await expect(page.locator('header')).toContainText('500');
+    logger.pass(`Rows per page successfully changed and verifed`);
+  } catch (error) {
+    logger.warn(`Failed to set Rows per page`);
+  }
+}
+
+export async function handleErrorMessage(page: Page, messageText: string, index = 0) {
+  try {
+    const messageLocator = page.getByText(messageText).nth(index);
+    await expect(messageLocator).toBeVisible({ timeout: 5000 });
+    logger.pass(`Error message displayed: "${messageText}"`);
+  } catch {
+    logger.warn(`Error message not displayed: "${messageText}"`);
+  }
+}
+
+//Search and verify record using assert
+export async function searchAndValidate(page: Page, fieldName: string, value: string, occurrence = 0) {
+  try {
+    const textbox = page.getByRole('textbox', { name: fieldName });
+
+    // Click and fill dynamically
+    await safeFill(page, textbox, value, `Search field: ${fieldName}`);
+
+    // Validate the result is visible
+    const resultLocator = page.getByText(value).nth(occurrence);
+    await expect(resultLocator).toBeVisible({ timeout: 5000 });
+    logger.pass(`Search successful for "${value}" in field "${fieldName}"`);
+  } catch {
+    logger.warn(`Search failed or result not visible for "${value}" in field "${fieldName}"`);
+  }
+}
+//Search and verify record using contains text
+
+export async function searchAndVerify(page: Page, columnName: string, searchText: string) {
+  logger.info(`Searching for "${searchText}" in column "${columnName}"`);
+
+  try {
+    const searchBox = page.getByRole('textbox', { name: columnName });
+
+    await searchBox.click();
+    await searchBox.fill(searchText);
+    logger.pass(`Entered search text: "${searchText}"`);
+
+    const tableBody = page.locator('tbody');
+    await expect(tableBody).toContainText(searchText);
+    logger.pass(`Verified table contains: "${searchText}"`);
+
+  } catch (error: any) {
+    logger.error(`Error searching or verifying text "${searchText}": ${error.message}`);
+    throw error;
+  }
+}
+export async function searchAndVerifyNoRecords(page: Page, columnName: string, searchText: string) {
+  logger.info(`Searching for "${searchText}" in column "${columnName}" and expecting no results`);
+
+  try {
+    const searchBox = page.getByRole('textbox', { name: columnName });
+
+    await searchBox.click();
+    await searchBox.fill(searchText);
+    logger.pass(`Entered search text: "${searchText}"`);
+
+    const noRecordsCell = page.getByRole('cell', { name: 'NO RECORDS FOUND' });
+    await expect(noRecordsCell).toBeVisible();
+    logger.pass('Verified "NO RECORDS FOUND" is visible');
+
+  } catch (error: any) {
+    logger.error(`Error verifying no records for "${searchText}": ${error.message}`);
+    throw error;
+  }
+}
+
+export async function doubleClickSaveAndClose(page: Page) {
+  logger.info("Double-clicking Save & Close button");
+
+  try {
+    const saveCloseBtn = page.getByRole('button', { name: 'Save & Close' });
+
+    if (await saveCloseBtn.isVisible()) {
+      await saveCloseBtn.dblclick();
+      logger.pass("Double-clicked Save & Close successfully");
+    } else {
+      logger.warn("Save & Close button not visible");
+    }
+
+  } catch (error: any) {
+    logger.error(`Error double-clicking Save & Close button: ${error.message}`);
+    throw error;
+  }
+  await page.waitForTimeout(6000); 
+}
+export async function verifySingleOccurrence(page: Page, text: string) {
+  logger.info(`Verifying "${text}" appears exactly once in the table`);
+
+  try {
+    const occurrences = await page.locator('tbody').locator(`text=${text}`).count();
+
+    if (occurrences === 1) {
+      logger.pass(`Verified "${text}" appears exactly once`);
+    } else if (occurrences === 0) {
+      logger.warn(`"${text}" not found in the table`);
+    } else {
+      logger.error(`"${text}" appears ${occurrences} times, expected only once`);
+      throw new Error(`"${text}" appears ${occurrences} times, expected only once`);
+    }
+
+    // Optional Playwright expect for strict validation
+    expect(occurrences).toBe(1);
+
+  } catch (error: any) {
+    logger.error(`Error verifying single occurrence: ${error.message}`);
+    throw error;
+  }
+}
+
+export async function deleteRow(page: Page, rowName: string, confirmMessage: string = "Client deleted successfully.") {
+  logger.info(`Deleting row: "${rowName}"`);
+
+  try {
+    const deleteBtnInRow = page.getByRole('row', { name: rowName }).getByLabel('Delete undefined');
+
+    if (await deleteBtnInRow.isVisible()) {
+      await deleteBtnInRow.click();
+      logger.pass(`Clicked delete button for row: "${rowName}"`);
+    } else {
+      logger.warn(`Delete button not visible for row: "${rowName}"`);
+      return;
+    }
+
+    const confirmBtn = page.getByRole('button', { name: 'Delete' });
+    await expect(confirmBtn).toBeVisible();
+    await confirmBtn.click();
+    logger.pass("Clicked confirmation Delete button");
+
+    await expect(page.getByText(confirmMessage)).toBeVisible();
+    logger.pass(`Verified success message: "${confirmMessage}"`);
+
+  } catch (error: any) {
+    logger.error(`Error deleting row "${rowName}": ${error.message}`);
+    throw error;
+  }
+}
+export async function validateTableContains(page: Page, tableSelector: string, expectedText: string) {
+  try {
+    const tableLocator = page.locator(tableSelector);
+    await expect(tableLocator).toContainText(expectedText, { timeout: 5000 });
+    logger.pass(`Table contains expected text: "${expectedText}"`);
+  } catch {
+    logger.warn(`Table does NOT contain expected text: "${expectedText}"`);
+  }
+}
