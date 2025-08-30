@@ -1,25 +1,7 @@
 import { expect, Page } from '@playwright/test';
 import logger from 'utils/logger';
 
-export async function clickIfVisible(page, label: string) {
-  logger.info(`Checking visibility for "${label}"`);
 
-  try {
-    const element = page.getByLabel(label);
-
-    if (await element.isVisible()) {
-      await element.click();
-      logger.pass(`"${label}" is visible and clicked successfully`);
-      return true;
-    } else {
-      logger.warn(`"${label}" is not visible on the page`);
-      return false;
-    }
-  } catch (error) {
-    logger.error(`Failed to click "${label}". Error: ${error}`);
-    throw error;
-  }
-}
 
 export async function clickLinkIfVisible(page, linkName: string) {
   logger.info(`Checking visibility for link: "${linkName}"`);
