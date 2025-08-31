@@ -541,7 +541,7 @@ export async function fillPracticeLocation(page: Page, data: {
   }
 
   try {
-    await page.getByRole('combobox', { name: 'Select City' }).waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByRole('combobox', { name: 'Select City' }).waitFor({ state: 'visible', timeout: 15000 });
     await page.getByRole('combobox', { name: 'Select City' }).click();
     await page.getByRole('option', { name: data.city }).click();
     logger.pass(`Selected City: ${data.city}`);

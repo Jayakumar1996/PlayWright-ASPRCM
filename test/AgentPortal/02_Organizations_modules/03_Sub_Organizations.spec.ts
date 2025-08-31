@@ -4,7 +4,7 @@ import logger from '../../../utils/logger';
 import { clickEditButton, clickIfVisible, deleteRow, doubleClickSaveAndClose, handleErrorMessage, saveAndClose, searchAndValidate, searchAndVerify, searchAndVerifyNoRecords, selectRowsPerPage, validateTableContains, verifySingleOccurrence } from 'utils/global_utils';
 import { fillAutomationMapping, fillBasicInformation, fillContactInformation, fillCredentialingContact, fillDocumentUpload, fillLicensureAccreditation, fillNpiDetails, fillOperatingHours, fillOtherLoginDetails, fillOwnershipDetails, fillPointOfContact, fillPracticeLocation, fillTaxonomyDetails, handleSuccessMessage, openAddSubOrganizationForm, openSubOrganizationList, selectCheckboxes, verifyDashboardLinks } from 'utils/AgentPortal_utils/Organization_utils/sub_organization_utils';
 
-test.describe('Organization Management', () => {
+test.describe('Sub Organization Management', () => {
 
   test.beforeEach(async ({ page }) => {
     console.log('Logging in with Microsoft Account');

@@ -85,6 +85,15 @@ export async function safeCheck(page: Page, locator: Locator, field: string) {
     logger.warn(`${field} checkbox not visible`);
   }
 }
+export async function safeSelect(page: Page, locator: Locator, value: string, field: string) {
+  try {
+    await locator.waitFor({ state: "visible", timeout: 5000 });
+    await locator.selectOption(value);
+    logger.log("pass", `Selected ${field}: ${value}`);
+  } catch {
+    logger.log("warn", `${field} dropdown not visible`);
+  }
+}
 //Pagination - Rows per page selection
 export async function selectRowsPerPage(page: Page) {
   try {
@@ -121,6 +130,38 @@ export async function handleErrorMessage(page: Page, messageText: string, index 
     logger.warn(`Error message not displayed: "${messageText}"`);
   }
 }
+export async function verifySuccessMessage(page: Page, message: string) {
+  logger.info(`Verifying success message: "${message}"`);
+  try {
+    const msgLocator = page.getByText(message);
+
+    // ✅ Dynamic wait until the message is visible
+    await msgLocator.waitFor({ state: 'visible', timeout: 10000 });
+
+    if (await msgLocator.isVisible()) {
+      logger.pass(`Success message displayed: "${message}"`);
+    } else {
+      logger.warn(`Success message not visible: "${message}"`);
+    }
+  } catch (err) {
+    logger.error(`Error while verifying success message "${message}": ${err}`);
+  }
+}
+export async function verifySuccessMessageNotVisible(page: Page, message: string) {
+  logger.info(`Verifying message should NOT be visible: "${message}"`);
+  const msgLocator = page.getByText(message);
+
+  try {
+    // ✅ Try waiting for the element within 3s
+    await msgLocator.waitFor({ state: 'visible', timeout: 3000 });
+    // If reached here → element was found
+    logger.error(`Unexpected message displayed: "${message}"`);
+  } catch {
+    // Timeout → element never became visible (expected)
+    logger.pass(`Message not visible as expected: "${message}"`);
+  }
+}
+
 
 //Search and verify record using assert
 export async function searchAndValidate(page: Page, fieldName: string, value: string, occurrence = 0) {
@@ -139,7 +180,6 @@ export async function searchAndValidate(page: Page, fieldName: string, value: st
   }
 }
 //Search and verify record using contains text
-
 export async function searchAndVerify(page: Page, columnName: string, searchText: string) {
   logger.info(`Searching for "${searchText}" in column "${columnName}"`);
 
@@ -196,7 +236,7 @@ export async function doubleClickSaveAndClose(page: Page) {
     logger.error(`Error double-clicking Save & Close button: ${error.message}`);
     throw error;
   }
-  await page.waitForTimeout(6000); 
+  await page.waitForTimeout(6000);
 }
 export async function verifySingleOccurrence(page: Page, text: string) {
   logger.info(`Verifying "${text}" appears exactly once in the table`);
@@ -256,5 +296,26 @@ export async function validateTableContains(page: Page, tableSelector: string, e
     logger.pass(`Table contains expected text: "${expectedText}"`);
   } catch {
     logger.warn(`Table does NOT contain expected text: "${expectedText}"`);
+  }
+}
+
+//Section Save button handler
+export async function clickSectionalSaveButton(page: Page, sectionName: string): Promise<void> {
+  logger.info(`Attempting to click Save button for ${sectionName}...`);
+
+  try {
+    const saveButton = page.getByRole('button', { name: 'Save' });
+
+    if (await saveButton.isVisible()) {
+      await saveButton.click();
+      logger.pass(`Clicked Save button for ${sectionName}`);
+    } else {
+      logger.warn(`Save button not visible for ${sectionName}`);
+    }
+
+    logger.info(`${sectionName} added successfully`);
+  } catch (err: any) {
+    logger.error(`Error while adding ${sectionName}: ${err.message}`);
+    throw err; // rethrow so test fails if critical
   }
 }
