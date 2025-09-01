@@ -1,7 +1,6 @@
-import { test, expect } from '@playwright/test';
-import { navigateToLoginPage, loginWithMicrosoft, approveSignInRequest, verifyTicketsModule, loginWithMicrosoftAccount } from '../../../utils/AgentPortal_utils/authUtils';
+import { test, expect, Page } from '@playwright/test';
+import { navigateToLoginPage, loginWithMicrosoftAccount } from '../../../utils/AgentPortal_utils/authUtils';
 import { clientBaseURL } from 'playwright.config';
-import { authConfig } from '../../../utils/AgentPortal_utils/config';
 import { verifyInitialPageElements, performLoginViaAuthenticatorApp, enterTOTPInTwoFactorAuthentication } from 'utils/ClientPortal_utils/clientAuthUtils';
 import logger from '../../../utils/logger';
  
@@ -53,25 +52,25 @@ test('TC_CLIENT_002_Verify that Admin/SubAdmin can create a new ticket from the 
  
   await test.step('Fill out ticket details', async () => {
     logger.info('✍️ Filling out ticket details...');
-    await page.getByRole('combobox', { name: 'Select Select' }).first().click();
-    await page.getByRole('option', { name: 'Provider Credentialing' }).click();
- 
-    await page.locator('form div').filter({ hasText: 'Basic FieldsTicket Type *' }).getByLabel('Select Select').click();
-    await page.getByRole('option', { name: 'Medium' }).click();
- 
-    await page.locator('form div').filter({ hasText: 'Basic FieldsTicket Type *' }).getByPlaceholder('Enter Text', { exact: true }).fill('Billing Discrepancy in Claim #12345');
- 
-    await page.getByRole('textbox', { name: 'Enter Text Area' }).fill('Claim #12345 shows incorrect billed amount of $450 instead of $400.');
- 
-    await page.getByRole('combobox', { name: 'Select Select' }).click();
-    await page.getByRole('option', { name: 'Individual' }).click();
- 
-    await page.getByRole('textbox', { name: 'Enter Text' }).nth(2).fill('Revalidate NPI for existing provider');
-    await page.getByRole('textbox', { name: 'Enter Text' }).nth(3).fill('1789654321');
-    await page.getByRole('textbox', { name: 'Enter Text' }).nth(4).fill('Blue Cross Blue Shield');
- 
-    await page.getByRole('combobox', { name: 'Select State' }).click();
-    await page.getByRole('option', { name: 'California' }).click();
+
+  await page.getByRole('combobox', { name: 'Select Ticket Type' }).click();
+  await page.getByRole('option', { name: 'Provider Credentialing' }).click();
+
+  await page.getByRole('combobox', { name: 'Select Priority' }).click();
+  await page.getByRole('option', { name: 'Medium' }).click();
+
+  await page.getByRole('textbox', { name: 'Enter Subject' }).fill('Billing Discrepancy in Claim #12345');
+  await page.getByRole('textbox', { name: 'Enter Text Area' }).fill('Claim #12345 shows incorrect billed amount of $450 instead of $400.');
+
+  await page.getByRole('combobox', { name: 'Select Enrollement Type' }).click();
+  await page.getByRole('option', { name: 'Individual' }).click();
+
+  await page.getByRole('textbox', { name: 'Enter Job Request' }).fill('Revalidate NPI for existing provider');
+  await page.getByRole('textbox', { name: 'Enter Provider NPI' }).fill('1789654321');
+  await page.getByRole('textbox', { name: 'Enter Payor Name' }).fill('Blue Cross Blue Shield');
+  
+  await page.getByRole('combobox', { name: 'Select State' }).click();
+  await page.getByRole('option', { name: 'Arizona' }).click();
  
     logger.info('✅ Ticket details filled successfully');
   });
@@ -175,10 +174,7 @@ test('TC_CLIENT_003_Verify that Manager and Supervisor receive email and system 
  
   await test.step('Login and navigate to Tickets module', async () => {
     logger.info('🔐 Logging in and navigating to Tickets module...');
-    await navigateToLoginPage(page);
-    await loginWithMicrosoft(page, authConfig.email, authConfig.password);
-    await approveSignInRequest(page);
-    await verifyTicketsModule(page);
+    await loginWithMicrosoftAccount(page);
     await page.waitForTimeout(3000);
   });
  
@@ -239,9 +235,7 @@ test('TC_CLIENT_003_Verify that Manager and Supervisor receive email and system 
   await test.step('Login and navigate to Tickets module', async () => {
     logger.info('🔐 Logging in and navigating to Tickets module...');
     await navigateToLoginPage(page);
-    await loginWithMicrosoft(page, authConfig.email, authConfig.password);
-    await approveSignInRequest(page);
-    await verifyTicketsModule(page);
+    await loginWithMicrosoftAccount(page);
     await page.waitForTimeout(3000);
     logger.info('✅ Logged in and Tickets module loaded');
   });
@@ -339,3 +333,4 @@ test('TC_CLIENT_003_Verify that Manager and Supervisor receive email and system 
 });
  
 });
+
