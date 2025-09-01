@@ -6,7 +6,8 @@ import {
   approveSignInRequest,
   verifyTicketsModule,
   loginWithInvalidCredentials,
-  verifySignInFailure
+  verifySignInFailure,
+  handleAccessDeniedAlert
 } from 'utils/AgentPortal_utils/authUtils';
 
 test.describe('Login Tests', () => {
@@ -23,7 +24,7 @@ test.describe('Login Tests', () => {
     });
 
     await test.step('Approve sign-in request and select organization details', async () => {
-await approveSignInRequest(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health Services', 'Provider Credentialing');
+      await approveSignInRequest(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health Services', 'Provider Credentialing');
     });
 
     await test.step('Verify Tickets module is visible', async () => {
@@ -49,14 +50,18 @@ await approveSignInRequest(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health 
 
   });
 
-    test('Login_TC_03 Login attempts using an unassigned role user are blocked', async ({ page }) => {
+  test('Login_TC_03 Login attempts using an unassigned role user are blocked', async ({ page }) => {
 
     await test.step('Navigate to login page', async () => {
       await navigateToLoginPage(page);
     });
-    
-    await loginWithMicrosoft(page, 'rajeshkhanna.p@twilightitsolutions.com', 'SmartWork@123');
 
+    await test.step('Login using valid Microsoft credentials', async () => {
+      await loginWithMicrosoft(page, 'asprcmtesting9@twilightitsolutions.com', 'SmartWork@123');
+    })
+    await test.step("Handle Access Denied alert and verify messages", async () => {
+      await handleAccessDeniedAlert(page);
+    });
 
   });
 

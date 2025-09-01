@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
+<<<<<<< HEAD
 import { clickIfVisible, fillInput, selectDropdown, addPointOfContact, editPointOfContact } from 'utils/AgentPortal_utils/organization-utils';
  
 export const orgData = {
@@ -95,20 +96,120 @@ test.describe('Organization Management', () => {
  
  
     // Delete Point of Contact
-    await test.step('Delete Point of Contact', async () => {
-      await page.waitForTimeout(2000);
-      await clickIfVisible(page, page.getByRole('row', { name: orgData.basic.clientName + ' Sunrise' }).getByRole('button').first(), 'Organization edit reopened');
-      await page.waitForTimeout(4000);
-      await clickIfVisible(page, page.getByRole('row', { name: orgData.contacts[1].name + ' j.collins@' }).getByRole('button').nth(1), 'Contact deleted', 'Contact row not found');
-      await clickIfVisible(page, page.getByRole('button', { name: 'Save & Close' }), 'Changes saved after deleting contact');
+=======
+import { clickEditButton, clickIfVisible, deleteRow, doubleClickSaveAndClose, saveAndClose, searchAndVerify, searchAndVerifyNoRecords, verifySingleOccurrence } from 'utils/global_utils';
+import { openAddOrganizationForm, fillOrganizationForm, addPointOfContact, verifyOrganizationDetails, editOrganizationForm, verifyPointOfContact, deletePointOfContact, editPointOfContact, verifyErrorMessage, } from 'utils/AgentPortal_utils/Organization_utils/organization-utils';
+
+
+test.describe('Organization Management', () => {
+
+  test.beforeEach(async ({ page }) => {
+    logger.info('Logging in with Microsoft Account');
+    await loginWithMicrosoftAccount(page);
+  });
+
+  test('Org_TC_01,02,03,08,09 - Full organization flow: visibility, add, edit, PoC update & delete', async ({ page }) => {
+
+
+    await test.step('Navigate to Organizations and open Add New form', async () => {
+      await clickIfVisible(page, 'Organizations');
+      await openAddOrganizationForm(page);
     });
+
+    await test.step('Fill Basic Information and save organization', async () => {
+      const addData = {
+        clientName: "Sunrise Dental Care",
+        legalBusinessName: "Sunrise Dental Professionals, Inc.",
+        uniqueClientId: "SDC-0825-003",
+        email: "contactsunrisedental@yopmail.com",
+        phone: "+1 (305) 555-6732",
+        addressLine1: "780 Ocean Drive",
+        country: "USA",
+        state: "Florida",
+        city: "Middleburg",
+        zip: "33139",
+        date: "31"
+      };
+      await fillOrganizationForm(page, addData);
+
+      //Add Point of Contact
+      const contactData = {
+        name: "Michael Ramirez",
+        email: "m.ramirez@sunrisedental.com",
+        mobile: "1234567890",
+        checked: true
+      };
+      await addPointOfContact(page, contactData);
+      await saveAndClose(page);
+
+      // Verify added Organization
+      const verifyData = {
+        clientName: "Sunrise Dental Care",
+        legalBusinessName: "Sunrise Dental Professionals",
+        uniqueClientId: "SDC-0825-"
+      };
+      await verifyOrganizationDetails(page, verifyData);
+    });
+
+    await test.step('Edit organization details', async () => {
+      await clickEditButton(page, "Sunrise Dental Care Sunrise");
+
+      const editData = {
+        clientName: "Sunrise Dental Care",
+        legalBusinessName: "Sunrise Dental Professionals, LLC",
+        uniqueClientId: "GVH-2025-001",
+        addressLine1: "1450 Oak Street",
+        addressLine2: "Suite 200",
+        state: "Texas",
+        city: "Astor",
+        zip: "78701",
+        previousState: "Florida",
+        previousCity: "Middleburg"
+      };
+      await editOrganizationForm(page, editData);
+
+      // Add Point of Contact
+      const contactData = {
+        name: "Jennifer Collins",
+        email: "j.collins@greenvalleymed.com",
+        mobile: "546434354354",
+        checked: true
+      };
+      // Verify added Point of Contact
+      await addPointOfContact(page, contactData);
+      const verifyContactData = {
+        name: "Jennifer Collins",
+        email: "j.collins@greenvalleymed.com",
+        mobile: "546434354354"
+      };
+      await verifyPointOfContact(page, verifyContactData);
+      await saveAndClose(page);
+      // Verify edited Organization
+      const verifyData = {
+        clientName: "Sunrise Dental Care",
+        legalBusinessName: "Sunrise Dental Professionals",
+        uniqueClientId: "SDC-0825-"
+      };
+      await verifyOrganizationDetails(page, verifyData);
+    });
+
+>>>>>>> 9f9cb8e425fcf606217b8533de34edd97126bcdf
+    await test.step('Delete Point of Contact', async () => {
+      await deletePointOfContact(page, "Jennifer Collins j.collins@", 1);
+      await saveAndClose(page);
+    });
+<<<<<<< HEAD
  
+=======
+
+>>>>>>> 9f9cb8e425fcf606217b8533de34edd97126bcdf
     await editPointOfContact(page, 'Michael Ramirez m.ramirez@', {
       name: 'Andrew Tye',
       email: 'andrew@yopmail.com',
       mobile: '12345678901',
       checked: false,
     });
+<<<<<<< HEAD
  
  
     test('Org_TC_06 - Validate that selecting different row-per-page options (10, 25, 50, 100) updates the number of displayed rows accordingly in the Organization grid.', async ({ page }) => {
@@ -197,5 +298,60 @@ test.describe('Organization Management', () => {
     await page.getByRole('option', { name: 'Atka', exact: true }).click();
     await page.getByRole('textbox', { name: 'Enter ZIP or postal code' }).fill('605012');
     await page.getByRole('button', { name: 'Save & Close' }).dblclick();
+=======
+  })
+
+  test('Org_TC_10 - Ensure the system shows required field errors when mandatory fields are left blank', async ({ page }) => {
+    await clickIfVisible(page, 'Organizations');
+    await openAddOrganizationForm(page);
+    await saveAndClose(page);
+  })
+
+  test('Org_TC_11 - Ensure duplicate Email IDs are not allowed across organizations (if uniqueness required)', async ({ page }) => {
+    await clickIfVisible(page, 'Organizations');
+    await openAddOrganizationForm(page);
+    const addEmailData = {
+      clientName: "Sunrise Dental Care",
+      email: "contactsunrisedental@yopmail.com",
+    };
+    await fillOrganizationForm(page, addEmailData);
+    await saveAndClose(page);
+    await verifyErrorMessage(page, "Email already registered", 2);
+  });
+
+  test('Org_TC_13 - Ensure search and filters return correct results', async ({ page }) => {
+    await clickIfVisible(page, 'Organizations');
+    await searchAndVerify(page, "Client Name", "Sunrise Dental Care");
+
+  })
+
+  test('Org_TC_14 - Ensure invalid search does not break the system', async ({ page }) => {
+    await clickIfVisible(page, 'Organizations');
+    await searchAndVerifyNoRecords(page, "Client Name", ";-");
+
+  })
+
+  test('Org_TC_17 - Ensure system handles rapid multiple Save clicks safely', async ({ page }) => {
+    await clickIfVisible(page, 'Organizations');
+    await openAddOrganizationForm(page);
+
+    const addData = {
+      clientName: "Gabby Klasen",
+      legalBusinessName: "Bank of netherland",
+      uniqueClientId: "1250654",
+      email: "gabby23@yopmail.com",
+      phone: "+1 (305) 555-6732",
+      addressLine1: "780 Ocean Drive",
+      country: "USA",
+      state: "Florida",
+      city: "Middleburg",
+      zip: "33139",
+      date: "31"
+    };
+    await fillOrganizationForm(page, addData);
+    await doubleClickSaveAndClose(page);
+    await verifySingleOccurrence(page, "gabby23@yopmail.com");
+    await deleteRow(page, "Gabby Klasen Bank of");
+>>>>>>> 9f9cb8e425fcf606217b8533de34edd97126bcdf
   })
 });
