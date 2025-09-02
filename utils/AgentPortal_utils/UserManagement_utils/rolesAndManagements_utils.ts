@@ -324,4 +324,16 @@ export async function filterByInactiveStatusAndCheckNoRecords(page) {
   }
 }
 
+export async function verifyPageTextsVisible(page: Page, texts: string[]) {
+  for (const text of texts) {
+    try {
+      await expect(page.getByText(text, { exact: true })).toBeVisible({ timeout: 5000 });
+      logger.pass(`Verified: "${text}" is visible`);
+    } catch (error: any) {
+      logger.error(`Missing text: "${text}". Error: ${error.message}`);
+      throw error;
+    }
+  }
+}
+
 

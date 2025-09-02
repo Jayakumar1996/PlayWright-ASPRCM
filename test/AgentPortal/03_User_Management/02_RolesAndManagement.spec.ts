@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount, loginWithMicrosoftAnotherAccount, logoutUser, navigateToLoginPage, selectOrgSubOrgProcess } from 'utils/AgentPortal_utils/authUtils';
-import { clickEditButtonForRow, clickEditRoleButtonByIndex, clickSubmitButton, filterByInactiveStatusAndCheckNoRecords, navigateToRolesPage, recheckPermissionDuringRoleEdit, searchByFieldAndAssert, submitPermissionChanges, uncheckPermissionAndSubmit, uncheckPermissionsByLabels, verifyRolesLinkVisible } from 'utils/AgentPortal_utils/UserManagement_utils/rolesAndManagements_utils';
+import { clickEditButtonForRow, clickEditRoleButtonByIndex, clickSubmitButton, filterByInactiveStatusAndCheckNoRecords, navigateToRolesPage, recheckPermissionDuringRoleEdit, searchByFieldAndAssert, submitPermissionChanges, uncheckPermissionAndSubmit, uncheckPermissionsByLabels, verifyPageTextsVisible, verifyRolesLinkVisible } from 'utils/AgentPortal_utils/UserManagement_utils/rolesAndManagements_utils';
 import { searchUserByNameAndExpectNoRecords, userManagementNavigation } from 'utils/AgentPortal_utils/UserManagement_utils/systemUsers_Utils';
 import logger from 'utils/logger';
 
@@ -85,14 +85,16 @@ test.describe('User Management - Roles and Management tests', () => {
 
   test('UM_TC_19: Verify the UI is displayed as per Figma', async ({ page }) => {
     await navigateToRolesPage(page);
-    await expect(page.getByText('Roles', { exact: true })).toBeVisible();
-    await expect(page.getByText('Records Found')).toBeVisible();
-    await expect(page.getByText('Name↑')).toBeVisible();
-    await expect(page.getByText('Category↑')).toBeVisible();
-    await expect(page.getByText('Created At↑')).toBeVisible();
-    await expect(page.getByText('Updated At↑')).toBeVisible();
-    await expect(page.getByText('Is Active↑')).toBeVisible();
-    await expect(page.getByText('Action')).toBeVisible();
+   await verifyPageTextsVisible(page, [
+  'Roles',
+  'Records Found',
+  'Name↑',
+  'Category↑',
+  'Created At↑',
+  'Updated At↑',
+  'Is Active↑',
+  'Action'
+]);
 
   })
   test('UM_TC_21: Verify disabling global/parent toggle sets child permissions to "No"', async ({ page }) => {

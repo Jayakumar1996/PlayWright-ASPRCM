@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
-import { clickEditButton, clickIfVisible, clickSectionalSaveButton, deleteRow, doubleClickSaveAndClose, saveAndClose, searchAndVerify, searchAndVerifyNoRecords, verifySingleOccurrence, verifySuccessMessage, verifySuccessMessageNotVisible } from 'utils/global_utils';
+import { clickEditButton, clickIfVisible, clickSectionalSaveButton, deleteRow, doubleClickSaveAndClose, saveAndClose, searchAndVerify, searchAndVerifyNoRecords, selectRowsPerPage, verifySingleOccurrence, verifySuccessMessage, verifySuccessMessageNotVisible } from 'utils/global_utils';
 import { openSubOrganizationList } from 'utils/AgentPortal_utils/Organization_utils/sub_organization_utils';
 import { addAffiliation, addEducation, addLocation, addOtherLegalAndLicense, addResidency, addSpecialty, addTaxonomyDetails, clickAndValidate, clickProviderEditButton, deleteRowByName, deleteWithCancelFlow, deleteWithConfirmFlow, fillAddressAndContact, fillBirthInformation, fillChecklist, fillLegalAndChecklist, fillLegalHistory, fillNpiAndCaqh, fillProviderInformation, navigateAndValidate, uploadDocuments } from 'utils/AgentPortal_utils/Organization_utils/provider_utils';
 import { clickSaveButton } from 'utils/AgentPortal_utils/UserManagement_utils/systemUsers_Utils';
@@ -301,6 +301,8 @@ test.describe('Provider tests', () => {
   })
   test('Provider_TC_13: Ensure that the Provider grid displays the correct number of rows when different values (10, 25, 50, 100) are selected in the "Rows per page" dropdown.', async ({ page }) => {
     await navigateAndValidate(page, 'Provider', 'Provider Add New Provider');
+    await selectRowsPerPage(page);
+
   })
 
 
