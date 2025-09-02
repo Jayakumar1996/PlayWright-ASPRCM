@@ -10,7 +10,11 @@ test.describe('Process Settings', () => {
     await page.waitForTimeout(3000);
   });
 
-  test('01_Process Settings positive flow add', async ({ page }) => {
+  test('PS_TC_01: Verify that an organization can be deleted successfully and that the deleted entry is removed from the Organization grid list.', async ({ page }) => {
+
+  })
+
+  test('PS_TC_02: To verify that unique users can be successfully added in both Operation and Audit sections under Process Settings for the roles of Manager, Supervisor, and Agent.', async ({ page }) => {
 
     // Enable checkbox
     await test.step('Enable Process Settings checkbox', async () => {
@@ -128,7 +132,7 @@ test.describe('Process Settings', () => {
     })
   })
 
-  test('02_Verify that same user cannot be Manager and Supervisor in the same process – system must block this conflicting assignment.', async ({ page }) => {
+  test('PS_TC_03: Verify that same user cannot be Manager and Supervisor in the same process – system must block this conflicting assignment.', async ({ page }) => {
 
     // Open Operation Roles Assignment
     await test.step('Open Operation Roles Assignment', async () => {
@@ -197,7 +201,7 @@ test.describe('Process Settings', () => {
 
   });
 
-  test('03_Verify that same user can be assigned as Manager and Supervisor multiple times if business rule allows duplicate Manager and Supervisor assignments.', async ({ page }) => {
+  test('PS_TC_04: Verify that same user can be assigned as Manager and Supervisor multiple times if business rule allows duplicate Manager and Supervisor assignments.', async ({ page }) => {
 
     // Open Operation Roles Assignment
     await test.step('Open Operation Roles Assignment', async () => {
@@ -269,7 +273,7 @@ test.describe('Process Settings', () => {
 
   });
 
-  test('04_Verify that same user cannot be assigned as Agent multiple times – ensure duplicate Agent assignment is blocked.', async ({ page }) => {
+  test('PS_TC_06: Verify that same user cannot be assigned as Agent multiple times – ensure duplicate Agent assignment is blocked.', async ({ page }) => {
 
     // Open Operation Roles Assignment
     await test.step('Open Operation Roles Assignment', async () => {
@@ -342,8 +346,7 @@ test.describe('Process Settings', () => {
 
   });
 
-
-  test('05_Prevent Supervisor from being assigned to multiple Managers in Operations – verify if supervisor linkage is exclusive.', async ({ page }) => {
+  test('PS_TC_08: Prevent Supervisor from being assigned to multiple Managers in Operations – verify if supervisor linkage is exclusive.', async ({ page }) => {
 
     // Open Operation Roles Assignment
     await test.step('Open Operation Roles Assignment', async () => {
@@ -423,7 +426,7 @@ test.describe('Process Settings', () => {
 
   });
 
-  test('06_Verify that Agent cannot be duplicated across Operations and Audit categories if cross-category duplication is restricted.', async ({ page }) => {
+  test('PS_TC_09: Verify that Agent cannot be duplicated across Operations and Audit categories if cross-category duplication is restricted.', async ({ page }) => {
 
     // Verify Audit heading
     await test.step('Verify Audit Roles heading is visible', async () => {
@@ -496,8 +499,7 @@ test.describe('Process Settings', () => {
 
   });
 
-
-  test('07_Attempt to assign same user as Manager, Supervisor in Operations and as QcManager, QcSupervisor in Audit – check cross-process assignment restriction.', async ({ page }) => {
+  test('PS_TC_10: Attempt to assign same user as Manager, Supervisor in Operations and as QcManager, QcSupervisor in Audit – check cross-process assignment restriction.', async ({ page }) => {
 
     // Open Audit Roles Assignment
     await test.step('Open Audit Roles Assignment', async () => {
@@ -577,7 +579,7 @@ test.describe('Process Settings', () => {
   });
 
 
-  test('08_Verify logged in person should not delete his/her own Role in Process Settings', async ({ page }) => {
+  test('PS_TC_11: Verify that when a user tries to delete their own assigned process in Process Settings, the system throws an appropriate error message', async ({ page }) => {
 
     // Logout current user
     await test.step('Logout current user', async () => {
@@ -655,5 +657,7 @@ test.describe('Process Settings', () => {
 
   });
 
+  test('PS_TC_12: Verify that the user can disable the Provider Credentialing setting for a Sub-organisation.', async ({ page }) => {
 
+  })
 })

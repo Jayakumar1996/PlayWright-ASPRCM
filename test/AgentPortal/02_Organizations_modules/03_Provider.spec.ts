@@ -301,7 +301,6 @@ test.describe('Provider tests', () => {
   })
   test('Provider_TC_13: Ensure that the Provider grid displays the correct number of rows when different values (10, 25, 50, 100) are selected in the "Rows per page" dropdown.', async ({ page }) => {
     await navigateAndValidate(page, 'Provider', 'Provider Add New Provider');
-
   })
 
 

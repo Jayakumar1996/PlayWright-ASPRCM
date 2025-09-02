@@ -5,7 +5,7 @@ import logger from '../../../utils/logger';
 
 test.describe('All Tickets', () => {
 
-  test('Tickets | Grid Column Verification | All columns displayed and aligned as per Figma design', async ({ page }) => {
+  test('TC_ATO_002 | Verify the UI of All Ticket Operations page matches the approved Figma design.', async ({ page }) => {
 
     // 🔐 Login
     await test.step('Login and navigate to Tickets List', async () => {
@@ -68,7 +68,7 @@ test.describe('All Tickets', () => {
   });
 
 
-  test('Tickets | Grid Column Functionality | Verify sorting, filtering, and dropdowns as per Figma design', async ({ page }) => {
+  test('TC_ATO_005 | Verify that clicking a column header sorts data ascending and descending correctly.', async ({ page }) => {
 
     // 🔐 Login
     await test.step('Login and navigate to Tickets List', async () => {
