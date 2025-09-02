@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
+import { clickLinkIfVisible } from 'utils/AgentPortal_utils/Masters_utils/actionAndStatus_utils';
 import { openSubOrganizationList } from 'utils/AgentPortal_utils/Organization_utils/sub_organization_utils';
 import { clickIfVisible, clickEditButton } from 'utils/global_utils';
 
@@ -12,6 +13,7 @@ test.describe('Organization Settings tests', () => {
     await clickEditButton(page, "Sunrise Dental Care Sunrise");
     await openSubOrganizationList(page);
     await clickEditButton(page, "Horizon Family Clinic, LLC");
+    await page.getByRole('link', { name: 'Settings', exact: true }).click();
   });
 
     test('TC_ORGSET_001, 05: Verify adding new Org/Sub-Org user', async ({ page }) => {

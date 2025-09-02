@@ -7,7 +7,20 @@ import logger from '../../../utils/logger';
  
 test.describe('Login Tests- Client Portal', () => {
  
-test('TC_CLIENT_002_Verify that Admin/SubAdmin can create a new ticket from the Tickets module.', async ({ page }) => {
+  test('TC_CLIENT_001: Verify that Admin/SubAdmin users created in Organization/Sub-Organization settings with Agent portal access can log in successfully to the Client Portal.', async ({ page }) => {
+ 
+  await test.step('Navigate to client portal and login', async () => {
+    logger.info('🌐 Navigating to client portal and performing login...');
+    await page.goto(clientBaseURL);
+    await verifyInitialPageElements(page);
+    await performLoginViaAuthenticatorApp(page, 'jk@yopmail.com');
+    await enterTOTPInTwoFactorAuthentication(page, 'LNXGSH36E4NGCSTS');
+    logger.info('✅ Login successful and initial page verified');
+  });
+ 
+});
+
+test('TC_CLIENT_001, 002: Verify that Admin/SubAdmin can create a new ticket from the Tickets module.', async ({ page }) => {
  
   await test.step('Navigate to client portal and login', async () => {
     logger.info('🌐 Navigating to client portal and performing login...');
@@ -170,7 +183,7 @@ test('TC_CLIENT_002_Verify that SubAdmin can create a new ticket from the Ticket
  
 });
  
-test('TC_CLIENT_003_Verify that Manager and Supervisor receive email and system notifications when a new ticket is created by Admin/SubAdmin.', async ({ page }) => {
+test('TC_CLIENT_003: Verify that Manager and Supervisor receive email and system notifications when a new ticket is created by Admin/SubAdmin.', async ({ page }) => {
  
   await test.step('Login and navigate to Tickets module', async () => {
     logger.info('🔐 Logging in and navigating to Tickets module...');
@@ -230,7 +243,7 @@ test('TC_CLIENT_003_Verify that Manager and Supervisor receive email and system 
  
 });
  
-  test('TC_CLIENT_004_Verify that when Manager or Supervisor replies to a ticket, an email notification is sent to the client.', async ({ page }) => {
+  test('TC_CLIENT_004: Verify that when Manager or Supervisor replies to a ticket, an email notification is sent to the client.', async ({ page }) => {
  
   await test.step('Login and navigate to Tickets module', async () => {
     logger.info('🔐 Logging in and navigating to Tickets module...');
@@ -291,7 +304,7 @@ test('TC_CLIENT_003_Verify that Manager and Supervisor receive email and system 
  
 });
  
-  test('05_To verify Notification', async ({ page }) => {
+  test('TC_CLIENT_005: Verify client reply triggers notification to original responder', async ({ page }) => {
  
   await test.step('Login to client portal', async () => {
     logger.info('🌐 Navigating to client portal and performing login...');
@@ -330,6 +343,10 @@ test('TC_CLIENT_003_Verify that Manager and Supervisor receive email and system 
     }
   });
  
+});
+
+ test('TC_CLIENT_007: Verify Ticket Module UI against Figma', async ({ page }) => {
+
 });
  
 });
