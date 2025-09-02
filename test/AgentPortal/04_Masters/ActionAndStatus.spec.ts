@@ -21,7 +21,7 @@ test.describe('Action and Status Tests', () => {
     await clickIfVisible(page, 'Masters');
   })
 
-  test('ASC_TC_01, 02 , 03, 04, 08, 09, 12 : Action and Status code CRUD operations', async ({ page }) => {
+  test('ASC_TC_02 , 03, 04, 08, 09, 12 : Action and Status code CRUD operations', async ({ page }) => {
     await clickIfVisible(page, 'Masters');
     await clickLinkIfVisible(page, 'provider Action and Status');
     await clickButtonByRole(page, 'Add New Action and Status');
