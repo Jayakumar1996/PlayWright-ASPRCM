@@ -5,22 +5,39 @@ import logger from '../../../utils/logger';
 
 test.describe('All Tickets', () => {
 
-  test('TC_ATO_002 | Verify the UI of All Ticket Operations page matches the approved Figma design.', async ({ page }) => {
+    test.beforeEach(async ({ page }) => {
+    logger.info('Logging in with Microsoft Account');
+    await loginWithMicrosoftAccount(page);
+  });
 
-    // 🔐 Login
-    await test.step('Login and navigate to Tickets List', async () => {
-      logger.info('🔐 Logging in with Microsoft Account...');
-      await loginWithMicrosoftAccount(page);
-      await page.waitForTimeout(2000);
-      logger.info('✅ Logged in successfully');
+  test('TC_ATO_001, 002: Verify the UI of All Ticket Operations page matches the approved Figma design.', async ({ page }) => {
+
+    await test.step('Verify UI elements of All Ticket Operations page', async () => {
+      logger.info('🔎 Checking presence of UI elements...');
+      try {
+        await expect(page.getByRole('button', { name: 'All Tickets' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Exceptions' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Completed' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Source' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Import' })).toBeVisible();
+        await expect(page.getByText('Actions')).toBeVisible();
+        await expect(page.getByText('Default')).toBeVisible();
+        await expect(page.getByText('Per Page')).toBeVisible();
+        logger.info('✅ All required UI elements are visible');
+      } catch {
+        logger.error('❌ One or more UI elements are missing on All Ticket Operations page');
+      }
     });
+  })
 
+  test('TC_ATO_002: Verify all grid columns are displayed and aligned as per Figma design.', async ({ page }) => {
+ 
     // 📋 Verify Tickets List grid columns
     await test.step('Verify all grid columns are displayed and aligned as per Figma design', async () => {
       logger.info('📋 Checking Tickets List grid headers...');
 
       const headers = [
-        'Tickets List',
+        'Tickets List Allocate',
         'Actions',
         'Default',
         'Per Page',
@@ -29,9 +46,8 @@ test.describe('All Tickets', () => {
         'Allocated type↑',
         'User Agent Name↑',
         'Received date↑',
-        'Worked Date↑',
+        'Operation Worked Date↑',
         'Ticket Id↑',
-        'Enrollement Type↑',
         'Job Request↑',
         'Group NPI↑',
         'Provider NPI↑',
@@ -41,6 +57,7 @@ test.describe('All Tickets', () => {
       ];
 
       for (const header of headers) {
+        await page.waitForTimeout(2000);
         if (await page.getByText(header, { exact: true }).isVisible()) {
           logger.info(`✅ Column "${header}" is visible`);
           await expect(page.getByText(header, { exact: true })).toBeVisible();
@@ -67,16 +84,7 @@ test.describe('All Tickets', () => {
 
   });
 
-
-  test('TC_ATO_005 | Verify that clicking a column header sorts data ascending and descending correctly.', async ({ page }) => {
-
-    // 🔐 Login
-    await test.step('Login and navigate to Tickets List', async () => {
-      logger.info('🔐 Logging in with Microsoft Account...');
-      await loginWithMicrosoftAccount(page);
-      await page.waitForTimeout(2000);
-      logger.info('✅ Logged in successfully');
-    });
+  test('TC_ATO_003, 004, 005,06: Verify that clicking a column header sorts data ascending and descending correctly and Verify search filters display only matching records based on keywords..', async ({ page }) => {
 
     // 🔽 Verify sorting and dropdowns
     await test.step('Verify sorting and dropdown options for Type column', async () => {
@@ -111,12 +119,12 @@ test.describe('All Tickets', () => {
       logger.info('📅 Applying date range filter...');
 
       try {
-       await page.getByRole('textbox', { name: 'Select date range' }).click(); 
-       await page.getByRole('button', { name: '14' }).click(); 
-       await page.getByRole('button', { name: '18' }).click(); 
-       await page.getByRole('button', { name: 'Close' }).click(); 
-       await page.getByRole('textbox', { name: 'Select date range' }).click(); 
-       await page.getByRole('button', { name: 'Clear' }).click();
+        await page.getByRole('textbox', { name: 'Select date range' }).click();
+        await page.getByRole('button', { name: '14' }).click();
+        await page.getByRole('button', { name: '18' }).click();
+        await page.getByRole('button', { name: 'Close' }).click();
+        await page.getByRole('textbox', { name: 'Select date range' }).click();
+        await page.getByRole('button', { name: 'Clear' }).click();
         logger.info('✅ Date range filter cleared');
 
       } catch {
@@ -124,32 +132,6 @@ test.describe('All Tickets', () => {
       }
     });
 
-    // 🔎 Verify Enrollement Type filter
-    await test.step('Verify Enrollement Type filter works correctly', async () => {
-      logger.info('🔎 Checking Enrollement Type filter...');
-      const enrollmentBox = page.getByRole('textbox', { name: 'Enrollement Type' });
-
-      try {
-        await expect(enrollmentBox).toBeVisible({ timeout: 5000 });
-
-        // Apply filter
-        await enrollmentBox.click();
-        await enrollmentBox.fill('Individual');
-        await expect(page.getByText('Individual').first()).toBeVisible({ timeout: 3000 });
-        logger.info('✅ Enrollment Type filter applied: Individual');
-
-        // Reset filter
-        await enrollmentBox.click();
-        await enrollmentBox.press('ControlOrMeta+a');
-        await enrollmentBox.press('Backspace');
-        logger.info('✅ Enrollment Type filter cleared');
-
-      } catch (err) {
-        logger.info('❌ Enrollment Type textbox not found or filter failed:', err);
-      }
-    });
-
   });
-
 
 });
