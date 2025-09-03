@@ -1,4 +1,5 @@
 import { Page, expect } from '@playwright/test';
+import logger from 'utils/logger';
 const OTPAuth = require('otpauth');
 
 export async function verifyInitialPageElements(page: Page) {
@@ -7,9 +8,9 @@ export async function verifyInitialPageElements(page: Page) {
     await expect(page.getByRole('heading', { name: 'Welcome to RCM Genie' })).toBeVisible();
     await expect(page.getByText('Transforming Revenue Cycles')).toBeVisible();
     await expect(page.getByText('Email Address')).toBeVisible();
-    console.log('✅ Initial page elements are visible');
+    logger.info('Initial page elements are visible');
   } catch {
-    console.error('❌ Initial page elements verification failed');
+    logger.error('Initial page elements verification failed');
   }
 }
 
@@ -22,9 +23,9 @@ export async function performLoginViaAuthenticatorApp(page: Page, email: string)
     await emailTextbox.fill(email);
     await expect(authorizeButton).toBeVisible();
     await authorizeButton.click();
-    console.log('✅ Login initiated via Authenticator App');
+    logger.info('Login initiated via Authenticator App');
   } catch {
-    console.error('❌ Authenticator App login failed');
+    logger.error('Authenticator App login failed');
   }
 }
 
@@ -46,9 +47,9 @@ export async function setupTwoFactorAuthentication(page: Page) {
     await submitButton.click();
 
     await expect(page.getByText('Login successfully.')).toBeVisible();
-    console.log('✅ Two-factor authentication setup completed');
+    logger.pass('Two-factor authentication setup completed');
   } catch {
-    console.error('❌ Two-factor authentication setup failed');
+    logger.error('Two-factor authentication setup failed');
   }
 }
 
@@ -63,7 +64,7 @@ export function generateTOTP(secret: string): string {
   });
 
   const code = totp.generate();
-  console.log('Generated TOTP code:', code);
+  logger.info('Generated TOTP code:', code);
   return code;
 }
 
@@ -83,9 +84,9 @@ export async function enterTOTPInTwoFactorAuthentication(page: Page, secret: str
 
     await page.getByRole('button', { name: 'Submit' }).click();
     await expect(page.getByText('Login successfully.')).toBeVisible();
-    console.log('✅ TOTP entered successfully and login completed');
+    logger.pass('TOTP entered successfully and login completed');
   } catch {
-    console.error('❌ TOTP entry or login failed');
+    logger.error('TOTP entry or login failed');
   }
 }
 
@@ -95,9 +96,9 @@ export async function verifyDashboardElements(page: Page) {
     await expect(page.getByText('Tickets')).toBeVisible();
     await expect(page.getByText('Organizations')).toBeVisible();
     await expect(page.getByText('Settings', { exact: true })).toBeVisible();
-    console.log('✅ Dashboard elements verified');
+    logger.pass('Dashboard elements verified');
   } catch {
-    console.error('❌ Dashboard elements verification failed');
+    logger.error('Dashboard elements verification failed');
   }
 }
 
@@ -108,9 +109,9 @@ export async function logout(page: Page) {
     await expect(logoutButton).toBeVisible();
     await logoutButton.click();
     await expect(page.getByText('Logout successfully.')).toBeVisible();
-    console.log('✅ Logout successful');
+    logger.info('Logout successful');
   } catch {
-    console.error('❌ Logout failed');
+    logger.error('Logout failed');
   }
 }
 
@@ -120,8 +121,8 @@ export async function fillOtp(page: Page, otp: string) {
       await page.getByRole('textbox', { name: `Please enter OTP character ${i + 1}` }).fill(otp[i]);
     }
     await page.getByRole('button', { name: 'Verify' }).click();
-    console.log('✅ OTP entered and verified');
+    logger.pass('OTP entered and verified');
   } catch {
-    console.error('❌ OTP entry or verification failed');
+    logger.error('OTP entry or verification failed');
   }
 }

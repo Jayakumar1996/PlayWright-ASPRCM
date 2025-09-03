@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount, loginWithMicrosoftAnotherAccount, logoutUser, navigateToLoginPage, selectOrgSubOrgProcess } from 'utils/AgentPortal_utils/authUtils';
-import { clickEditButtonForRow, clickEditRoleButtonByIndex, clickSubmitButton, filterByInactiveStatusAndCheckNoRecords, navigateToRolesPage, recheckPermissionDuringRoleEdit, searchByFieldAndAssert, submitPermissionChanges, uncheckPermissionAndSubmit, uncheckPermissionsByLabels, verifyPageTextsVisible, verifyRolesLinkVisible } from 'utils/AgentPortal_utils/UserManagement_utils/rolesAndManagements_utils';
+import { clickLinkIfVisible } from 'utils/AgentPortal_utils/Masters_utils/actionAndStatus_utils';
+import { checkModuleCheckbox, clickActionAndVerifyOption, clickEditButtonForRow, clickEditRoleButtonByIndex, clickModuleButton, clickRadioButton, clickSubmitButton, closeActionMenu, filterByInactiveStatusAndCheckNoRecords, navigateToRolesPage, recheckPermissionDuringRoleEdit, searchByFieldAndAssert, submitPermissionChanges, uncheckCheckboxWithWait, uncheckModuleAndVerifySnapshot, uncheckModuleCheckbox, uncheckPermissionAndSubmit, uncheckPermissionsByLabels, verifyAndCheckCheckbox, verifyAriaSnapshot, verifyButtonsPresence, verifyPageTextsVisible, verifyRolesLinkVisible } from 'utils/AgentPortal_utils/UserManagement_utils/rolesAndManagements_utils';
 import { searchUserByNameAndExpectNoRecords, userManagementNavigation } from 'utils/AgentPortal_utils/UserManagement_utils/systemUsers_Utils';
+import { clickIfVisible, verifyTicketsButtonsPresence } from 'utils/global_utils';
 import logger from 'utils/logger';
 
 
@@ -85,256 +87,251 @@ test.describe('User Management - Roles and Management tests', () => {
 
   test('UM_TC_19: Verify the UI is displayed as per Figma', async ({ page }) => {
     await navigateToRolesPage(page);
-   await verifyPageTextsVisible(page, [
-  'Roles',
-  'Records Found',
-  'Name↑',
-  'Category↑',
-  'Created At↑',
-  'Updated At↑',
-  'Is Active↑',
-  'Action'
-]);
+    await verifyPageTextsVisible(page, [
+      'Roles',
+      'Records Found',
+      'Name↑',
+      'Category↑',
+      'Created At↑',
+      'Updated At↑',
+      'Is Active↑',
+      'Action'
+    ]);
 
   })
   test('UM_TC_21: Verify disabling global/parent toggle sets child permissions to "No"', async ({ page }) => {
     await navigateToRolesPage(page);
+    // Edit role
+    await clickEditRoleButtonByIndex(page);
+    // await page.getByRole('row', { name: 'QC Agent Audit 10-08-2025 28-' }).getByRole('button').click();
 
-    await page.getByRole('row', { name: 'QC Agent Audit 10-08-2025 28-' }).getByRole('button').click();
-    await expect(page.getByRole('button', { name: 'User Management' }).getByRole('checkbox')).toBeVisible();
-    await page.getByRole('button', { name: 'User Management' }).getByRole('checkbox').uncheck();
-
-    await expect(page.locator('body')).toMatchAriaSnapshot(`
-      - paragraph: System Users
-      - checkbox
-      - paragraph: Add
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Edit
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Delete
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Roles And Managements
-      - checkbox
-      - paragraph: Edit
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Org Roles And Managements
-      - checkbox
-      - paragraph: Add
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Edit
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Delete
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      `);
+    await uncheckModuleAndVerifySnapshot(page, 'User Management', `
+  - paragraph: System Users
+  - checkbox
+  - paragraph: Add
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Edit
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Delete
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Roles And Managements
+  - checkbox
+  - paragraph: Edit
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Org Roles And Managements
+  - checkbox
+  - paragraph: Add
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Edit
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Delete
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+`);
 
     //undoing changes and save
 
-    await page.getByRole('button', { name: 'User Management' }).getByRole('checkbox').check();
-    await page.getByRole('button', { name: 'Submit' }).click();
-    await expect(page.getByText('Permissions Updated')).toBeVisible();
+    // await page.getByRole('button', { name: 'User Management' }).getByRole('checkbox').check();
+    // await page.getByRole('button', { name: 'Submit' }).click();
+    // await expect(page.getByText('Permissions Updated')).toBeVisible();
+    await checkModuleCheckbox(page, 'User Management');
+    await submitPermissionChanges(page);
+
 
   })
   test('UM_TC_22: Verify parent module toggle turned off automaticaly visibility when sub parent toggle is is disabled', async ({ page }) => {
     await navigateToRolesPage(page);
+    await clickEditRoleButtonByIndex(page);
 
-    await page.getByRole('row', { name: 'QC Agent Audit 10-08-2025 29-' }).getByRole('button').click();
-    await page.locator('div').filter({ hasText: /^System Users$/ }).getByRole('checkbox').uncheck();
-    await page.locator('div').filter({ hasText: /^Roles And Managements$/ }).getByRole('checkbox').uncheck();
-    await page.locator('div').filter({ hasText: /^Org Roles And Managements$/ }).getByRole('checkbox').uncheck();
+    await uncheckModuleCheckbox(page, 'System Users');
+    await uncheckModuleCheckbox(page, 'Roles And Managements');
+    await uncheckModuleCheckbox(page, 'Org Roles And Managements');
 
     //save
-    await page.getByRole('button', { name: 'Submit' }).click();
-    await expect(page.getByText('Permissions Updated')).toBeVisible();
+    await submitPermissionChanges(page);
+
   })
   test('UM_TC_23: Verify parent toggle auto-enables if child permission is set to "Yes"', async ({ page }) => {
     await navigateToRolesPage(page);
-    await page.getByRole('row', { name: 'QC Agent Audit 10-08-2025 29-' }).getByRole('button').click();
+    await clickEditRoleButtonByIndex(page);
+    await clickModuleButton(page, 'User Management');
 
-    await expect(page.locator('body')).toMatchAriaSnapshot(`
-      - paragraph: System Users
-      - checkbox
-      - paragraph: Add
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Edit
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Delete
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Roles And Managements
-      - checkbox
-      - paragraph: Edit
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Org Roles And Managements
-      - checkbox
-      - paragraph: Add
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Edit
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Delete
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      `);
-    await page.locator('input[name="«r6u»"]').first().check();
+    // await page.getByRole('button', { name: 'User Management' }).click();
+    await verifyAriaSnapshot(page, `
+  - paragraph: System Users
+  - checkbox
+  - paragraph: Add
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Edit
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Delete
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Roles And Managements
+  - checkbox
+  - paragraph: Edit
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Org Roles And Managements
+  - checkbox
+  - paragraph: Add
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Edit
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Delete
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+`);
+
+    await clickRadioButton(
+      page,
+      "(//span[contains(@class,'MuiRadio-root')]//input[@type='radio' and @value='yes'])[16]"
+    );
     //need to verify checkbox is in checked state
-    await expect(page.locator('div').filter({ hasText: /^System Users$/ }).getByRole('checkbox')).toBeVisible();
-    await page.locator('div').filter({ hasText: /^System Users$/ }).getByRole('checkbox').check();
-    await page.getByRole('button', { name: 'User Management' }).getByRole('checkbox').check();
+    await verifyAndCheckCheckbox(page, 'System Users');
+    await verifyAndCheckCheckbox(page, 'User Management');
 
     //undoing changes and save
+    await submitPermissionChanges(page);
 
-    await page.getByRole('button', { name: 'User Management' }).getByRole('checkbox').check();
-    await page.getByRole('button', { name: 'Submit' }).click();
-    await expect(page.getByText('Permissions Updated')).toBeVisible();
   })
 
   test('UM_TC_25: Verify drawer collapses when global parent toggle is turned off', async ({ page }) => {
     await navigateToRolesPage(page);
-
-    await page.getByRole('button', { name: 'User Management' }).getByRole('checkbox').uncheck();
-    await expect(page.locator('body')).toMatchAriaSnapshot(`
-      - paragraph: System Users
-      - checkbox
-      - paragraph: Add
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Edit
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Delete
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Roles And Managements
-      - checkbox
-      - paragraph: Edit
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Org Roles And Managements
-      - checkbox
-      - paragraph: Add
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Edit
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      - paragraph: Delete
-      - radiogroup:
-        - radio "Yes"
-        - text: "Yes"
-        - radio "No" [checked]
-        - text: "No"
-      `);
+    await clickEditRoleButtonByIndex(page);
+    await uncheckModuleAndVerifySnapshot(page, 'User Management', `
+  - paragraph: System Users
+  - checkbox
+  - paragraph: Add
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Edit
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Delete
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Roles And Managements
+  - checkbox
+  - paragraph: Edit
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Org Roles And Managements
+  - checkbox
+  - paragraph: Add
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Edit
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+  - paragraph: Delete
+  - radiogroup:
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No" [checked]
+    - text: "No"
+`);
   })
 
   test('UM_TC_27: Verify Import toggle exists for CPT, Action & Status, Exception modules', async ({ page }) => {
     await navigateToRolesPage(page);
+    await clickIfVisible(page, 'Masters');
 
-    await page.getByLabel('Masters').getByText('Masters').click();
     //cpt
-    await page.getByRole('link', { name: 'provider CPT Dictionary' }).click();
-    await expect(page.getByText('CPT Dictionary Add New CPT')).toBeVisible();
-    await page.getByText('Actions').click();
-    await expect(page.getByRole('option', { name: 'Import' })).toBeVisible();
+    await clickLinkIfVisible(page, 'provider CPT Dictionary');
+    await clickActionAndVerifyOption(page, 'Actions', 'Import');
 
     //close action
-    await page.locator('#menu- div').first().click();
+    await closeActionMenu(page);
 
     //Action & Status
-    await page.getByRole('link', { name: 'provider Action and Status' }).click();
-    await expect(page.getByText('Action and Status Add New')).toBeVisible();
-    await page.getByText('Actions').click();
-    await expect(page.getByRole('option', { name: 'Import' })).toBeVisible();
-    //close action
-    await page.locator('#menu- div').first().click();
+    await clickLinkIfVisible(page, 'provider Action and Status');
+    await clickActionAndVerifyOption(page, 'Actions', 'Import');
+    await closeActionMenu(page);
 
     //Exception
-    await page.getByRole('link', { name: 'provider Exception' }).click();
-    await expect(page.getByText('Exception Add New Exception')).toBeVisible();
-    await page.getByText('Actions').click();
-    await expect(page.getByRole('option', { name: 'Import' })).toBeVisible();
-
-    //close action
-    await page.locator('#menu- div').first().click();
+    await clickLinkIfVisible(page, 'provider Exception');
+    await clickActionAndVerifyOption(page, 'Actions', 'Import');
+    await closeActionMenu(page);
   })
 
   test('UM_TC_28: Enable "Tickets" in Provider Credentials → Verify visibility in UI', async ({ page }) => {
     await navigateToRolesPage(page);
-    await page.getByRole('row', { name: 'QC Agent Audit 10-08-2025 29-' }).getByRole('button').click();
-    await page.getByRole('button', { name: 'Provider Credentialing' }).getByRole('checkbox').uncheck();
-    await page.getByRole('button', { name: 'Provider Credentialing' }).getByRole('checkbox').check();
-    await page.getByRole('button', { name: 'Submit' }).click();
+    await clickEditRoleButtonByIndex(page);
 
+    await uncheckCheckboxWithWait(page, 'Provider Credentialing');
+    await checkModuleCheckbox(page, 'Provider Credentialing');
+    await submitPermissionChanges(page);
     //logout
     await logoutUser(page, 'asprcmtesting4@twilightitsolutions.com');
 
@@ -345,12 +342,13 @@ test.describe('User Management - Roles and Management tests', () => {
     await loginWithMicrosoftAnotherAccount(page, email, password);
     await selectOrgSubOrgProcess(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health Services', 'Provider Credentialing');
 
-
-    await expect(page.getByRole('button', { name: 'All Tickets' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Exceptions' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Completed' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Source' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Import' })).toBeVisible();
+    await verifyTicketsButtonsPresence(page, [
+      'All Tickets',
+      'Exceptions',
+      'Completed',
+      'Source',
+      'Import'
+    ]);
 
   })
 

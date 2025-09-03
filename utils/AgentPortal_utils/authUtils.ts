@@ -27,47 +27,80 @@ export async function loginWithMicrosoft(page: Page, email: string, password: st
     await page.getByRole('textbox', { name: 'Enter the password for' }).fill(password);
     await page.getByRole('button', { name: 'Sign in' }).click();
 
-    logger.info('Login attempt submitted');
+    logger.pass('Login attempt submitted');
   } catch {
     logger.error('Microsoft login failed');
   }
 }
 
-export async function approveSignInRequest(page: Page, organization: string, 
-  subOrganization: string, 
-  process: string ) {
-  logger.info('Approving sign-in request...');
+export async function approveSignInRequest(
+  page: Page,
+  organization: string,
+  subOrganization: string,
+  process: string
+) {
+  logger.info('Starting approval of sign-in request...');
+
   try {
-        // Print the values to console
-    
-    await expect(page.getByRole('heading', { name: 'Stay signed in?' })).toBeVisible();
-    await page.getByRole('button', { name: 'No' }).click();
-    logger.info('Sign-in request approved');
-    // Selecting Organization, Sub-Organization, and Process
-    await page.getByRole('combobox', { name: 'Organization', exact: true }).click();
-    await page.getByRole('option', { name: organization }).click();
-    logger.info('Selected Organization:', organization);
+    // Wait for heading to appear and click 'No'
+    const staySignedInHeading = page.getByRole('heading', { name: 'Stay signed in?' });
+    await staySignedInHeading.waitFor({ state: 'visible', timeout: 5000 });
 
-    await page.getByRole('combobox', { name: 'Sub-Organization' }).click();
-    await page.getByRole('option', { name: subOrganization }).click();
-    logger.info('Selected Sub-Organization:', subOrganization);
+    const noButton = page.getByRole('button', { name: 'No' });
+    await noButton.waitFor({ state: 'visible', timeout: 5000 });
+    if (await noButton.isEnabled()) {
+      await noButton.click();
+      logger.pass('Clicked "No" to stay signed in');
+    } else {
+      logger.warn('"No" button not enabled');
+    }
 
-    await page.getByRole('combobox', { name: 'Process' }).click();
-    await page.getByRole('option', { name: process }).click();
-    logger.info('Selected Process:', process);
+    // Select Organization
+    const orgCombo = page.getByRole('combobox', { name: 'Organization', exact: true });
+    await orgCombo.waitFor({ state: 'visible', timeout: 5000 });
+    await orgCombo.click();
 
-    logger.info('Finally Organization, Sub-Organization, and Process selected successfully');
-  } catch {
-    logger.error('Sign-in request approval or selection failed');
+    const orgOption = page.getByRole('option', { name: organization });
+    await orgOption.waitFor({ state: 'visible', timeout: 5000 });
+    await orgOption.click();
+    logger.pass(`Organization selected: ${organization}`);
+
+    // Select Sub-Organization
+    const subOrgCombo = page.getByRole('combobox', { name: 'Sub-Organization' });
+    await subOrgCombo.waitFor({ state: 'visible', timeout: 5000 });
+    await subOrgCombo.click();
+
+    const subOrgOption = page.getByRole('option', { name: subOrganization });
+    await subOrgOption.waitFor({ state: 'visible', timeout: 5000 });
+    await subOrgOption.click();
+    logger.pass(`Sub-Organization selected: ${subOrganization}`);
+
+    // Select Process
+    const processCombo = page.getByRole('combobox', { name: 'Process' });
+    await processCombo.waitFor({ state: 'visible', timeout: 5000 });
+    await processCombo.click();
+
+    const processOption = page.getByRole('option', { name: process });
+    await processOption.waitFor({ state: 'visible', timeout: 5000 });
+    await processOption.click();
+    logger.pass(`Process selected: ${process}`);
+
+    logger.info('Organization, Sub-Organization, and Process selection completed successfully');
+
+  } catch (error) {
+    logger.error(`Sign-in request approval failed: ${error}`);
+    throw error;
   }
 }
+
+
 
 export async function verifyTicketsModule(page: Page) {
   logger.info('Verifying Tickets module visibility...');
   try {
     await page.waitForTimeout(2000);
     await expect(page.getByRole('button', { name: 'All Tickets' })).toBeVisible();
-    logger.info('Tickets module verified successfully');
+    logger.pass('Tickets module verified successfully');
   } catch {
     logger.error('Tickets module verification failed');
   }
@@ -137,10 +170,10 @@ export async function loginWithMicrosoftAccount(page: Page) {
   logger.info('Starting login with Microsoft account flow...');
   await navigateToLoginPage(page);
   await loginWithMicrosoft(page, authConfig.email, authConfig.password);
-await approveSignInRequest(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health Services', 'Provider Credentialing');
+  await approveSignInRequest(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health Services', 'Provider Credentialing');
   await verifyTicketsModule(page);
   logger.info('Microsoft account login flow completed successfully');
-      await page.waitForTimeout(1000);
+  await page.waitForTimeout(1000);
 }
 
 export async function logoutUser(page, userEmail) {
@@ -153,18 +186,19 @@ export async function logoutUser(page, userEmail) {
     await page.getByRole('button', { name: 'Logout' }).click();
     logger.pass('Clicked Logout button');
 
+    // Wait for the user email option to appear instead of fixed timeout
     const emailOption = page.locator(`[data-test-id="${userEmail}"]`);
-    if (await emailOption.isVisible()) {
-      await emailOption.click();
-      logger.pass(`Clicked on user email: ${userEmail}`);
-    } else {
-      logger.warn(`User email "${userEmail}" not visible after logout`);
-    }
+    await emailOption.waitFor({ state: 'visible', timeout: 5000 }); // waits up to 5 seconds
+
+    await emailOption.click();
+    logger.pass(`Clicked on user email: ${userEmail}`);
+    
   } catch (error) {
     logger.error(`Logout process failed: ${error}`);
     throw error;
   }
 }
+
 
 export async function loginWithMicrosoftAnotherAccount(
   page,

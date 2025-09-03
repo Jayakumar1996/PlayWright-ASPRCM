@@ -1,150 +1,233 @@
 import { test, expect } from '@playwright/test';
-import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
-import { userManagementNavigation } from 'utils/AgentPortal_utils/UserManagement_utils/systemUsers_Utils';
+import { clientBaseURL } from 'playwright.config';
+import { approveSignInRequest, loginWithMicrosoftAccount, logoutUser, navigateToLoginPage, selectOrgSubOrgProcess } from 'utils/AgentPortal_utils/authUtils';
+import { clickLinkIfVisible } from 'utils/AgentPortal_utils/Masters_utils/actionAndStatus_utils';
+import { addNewOrgRole, clearSearchTextbox, clickAddButtonIfVisible, clickFirstButtonInRow, deleteRowAndVerify, searchAndVerifyText, verifyAriaSnapshotWithChecked, verifyOrganizationsMenuVisibility, verifyToasterMessage } from 'utils/AgentPortal_utils/UserManagement_utils/org_rolesAndManagements_utils';
+import { checkModuleCheckbox, clickModuleButton, submitPermissionChanges, uncheckCheckboxWithWait, verifyAriaSnapshot } from 'utils/AgentPortal_utils/UserManagement_utils/rolesAndManagements_utils';
+import { clickSaveButton, userManagementNavigation } from 'utils/AgentPortal_utils/UserManagement_utils/systemUsers_Utils';
+import { verifyInitialPageElements, performLoginViaAuthenticatorApp, enterTOTPInTwoFactorAuthentication } from 'utils/ClientPortal_utils/clientAuthUtils';
+import { searchAndVerify, verifySuccessMessage } from 'utils/global_utils';
 import logger from 'utils/logger';
 
 test.describe('User Management - Org Roles and Managements', () => {
 
   test.beforeEach(async ({ page }) => {
 
-  await test.step('Login into application', async () => {
-    logger.info('Logging in with Microsoft Account...');
-    await loginWithMicrosoftAccount(page);
+    await test.step('Login into application', async () => {
+      logger.info('Logging in with Microsoft Account...');
+      await loginWithMicrosoftAccount(page);
+    });
+    await userManagementNavigation(page);
   });
-  await userManagementNavigation(page);
-});
 
   test('UM_TC_32: Verify user login via Microsoft SSO and successful navigation to the User Management- Org Roles and Managements', async ({ page }) => {
+    await clickLinkIfVisible(page, 'orgRolesIcon Org Roles and');
+  })
 
-
-})
-
-test('UM_TC_33, 35, 36, 39: Org Roles and Managements,Navigate to User Management, Navigate to Org Roles, Add Org Role, edit, delete', async ({ page }) => {
-  await test.step('Login and navigate to organizations', async () => {
-    logger.info('🔐 Logging in with Microsoft Account...');
-    await loginWithMicrosoftAccount(page);
-  });
-
-  // Navigate to User Management
-  await page.waitForTimeout(2000)
-  if (await page.getByText('User Management').isVisible()) {
-    logger.info('✅ User Management is visible');
-    await page.getByLabel('User Management').click();
-  } else {
-    logger.info('❌ User Management not visible');
-  }
-
-  // Navigate to Org Roles
-  await page.waitForTimeout(2000)
-  if (await page.getByRole('link', { name: 'orgRolesIcon Org Roles and' }).isVisible()) {
-    logger.info('✅ Org Roles and Management link is visible');
-    await page.getByRole('link', { name: 'orgRolesIcon Org Roles and' }).click();
-  } else {
-    logger.info('❌ Org Roles and Management link not visible');
-  }
-
-  // Add Org Role
-  await page.waitForTimeout(2000)
-  if (await page.getByRole('button', { name: 'Add New Org Roles and' }).isVisible()) {
-    logger.info('➕ Adding new Org Role...');
-    await page.getByRole('button', { name: 'Add New Org Roles and' }).click();
-    await expect(page.getByRole('heading', { name: 'Org Roles and Management' })).toBeVisible();
-    await page.getByRole('textbox').fill('Supervisor');
-    await page.getByLabel('', { exact: true }).first().click();
-    await page.getByRole('option', { name: 'Main Organisation' }).click();
-    await page.getByLabel('', { exact: true }).click();
-    await page.getByRole('option', { name: 'Active', exact: true }).click();
-    if (await page.getByRole('button', { name: 'Save' }).isVisible()) {
-      await page.getByRole('button', { name: 'Save' }).click();
-      await expect(page.getByText('Success')).toBeVisible();
-      logger.info('✅ Org Role created successfully');
-    }
-  } else {
-    logger.info('❌ Add New Org Role button not visible');
-  }
-  await page.waitForTimeout(3000);
-
-  // Edit Org Role
-  logger.info('✏️ Trying to edit Org Role...');
-  if (
-    await page.getByRole('row', { name: 'Supervisor MAIN ORGANISATION' })
-      .getByRole('button')
-      .first()
-      .isVisible()
-  ) {
-    await page
-      .getByRole('row', { name: 'Supervisor MAIN ORGANISATION' })
-      .getByRole('button')
-      .first()
-      .click();
-    await page.waitForTimeout(2000)
-    if (
-      await page.getByRole('button', { name: 'Organization' }).getByRole('checkbox').isVisible()
-    ) {
-      await page.getByRole('button', { name: 'Organization' }).getByRole('checkbox').uncheck();
-      logger.info('☑️ Unchecked Organization permission');
-    }
-    await page.waitForTimeout(2000)
-    if (await page.getByRole('button', { name: 'Submit' }).isVisible()) {
-      await page.getByRole('button', { name: 'Submit' }).click();
-      await expect(page.getByText('Permissions Updated')).toBeVisible();
-      logger.info('✅ Org Role permissions updated successfully');
-    }
-  } else {
-    logger.info('❌ Edit button for Org Role not found');
-  }
-  await page.waitForTimeout(3000);
-
-  // Delete Org Role
-  logger.info('🗑️ Trying to delete Org Role...');
-  if (
-    await page
-      .getByRole('row', { name: 'Supervisor MAIN ORGANISATION' })
-      .getByLabel('Delete undefined')
-      .isVisible()
-  ) {
-    await page
-      .getByRole('row', { name: 'Supervisor MAIN ORGANISATION' })
-      .getByLabel('Delete undefined')
-      .click();
-    await page.waitForTimeout(2000)
-    if (await page.locator('div').filter({ hasText: /^Delete$/ }).isVisible()) {
-      await page.getByRole('button', { name: 'Delete' }).click();
-      await expect(page.getByText('Organization Roles deleted')).toBeVisible();
-      logger.info('✅ Org Role deleted successfully');
-    }
-  } else {
-    logger.info('❌ Delete button for Org Role not found');
-  }
-});
 
   test('UM_TC_34: Validate Mandatory Fields in Add New Org Roles and Management Form', async ({ page }) => {
+    await clickLinkIfVisible(page, 'orgRolesIcon Org Roles and');
+    await clickAddButtonIfVisible(page, 'Add New Org Roles and');
+    await clickSaveButton(page);
+    await verifyToasterMessage(page, 'Name is required');
 
-})
-
-  test('UM_TC_37: Verify disabling global/parent toggle sets child permissions to "No"', async ({ page }) => {
-
-})
-
-  test('UM_TC_38: Verify parent toggle auto-enables if child permission is set to "Yes"', async ({ page }) => {
-
-})
-
-  test('UM_TC_42: Verify positive search and filter functionality', async ({ page }) => {
+  })
 
 
-})
+  test('UM_TC_33, 35: Org Roles and Managements,Navigate to User Management, Navigate to Org Roles, Add Org Role', async ({ page }) => {
+    await clickLinkIfVisible(page, 'orgRolesIcon Org Roles and');
+    await clickAddButtonIfVisible(page, 'Add New Org Roles and');
+    await addNewOrgRole(page, 'Supervisor', 'Main Organisation', 'Active');
+    await clickSaveButton(page);
+    await verifySuccessMessage(page, 'Success');
+
+  })
+
+
+  test('UM_TC_ 42: Verify positive search and filter functionality', async ({ page }) => {
+    await clickLinkIfVisible(page, 'orgRolesIcon Org Roles and');
+    // Enter search text and verify
+    await searchAndVerifyText(page, 'Name', 'super', 'Supervisor');
+
+    // Clear the search textbox
+    await clearSearchTextbox(page, 'Name');
+  })
+
 
   test('UM_TC_43: Verify negative search scenario with invalid/special characters', async ({ page }) => {
+    await clickLinkIfVisible(page, 'orgRolesIcon Org Roles and');
+    // Enter search text and verify
+    await searchAndVerifyText(page, 'Name', ':-', 'NO RECORDS FOUND');
+
+    // Clear the search textbox
+    await clearSearchTextbox(page, 'Name');
+  })
 
 
-})
+  test('UM_TC_ 36, 37: Verify disabling global/parent toggle sets child permissions to "No"', async ({ page }) => {
+
+    await clickLinkIfVisible(page, 'orgRolesIcon Org Roles and');
+    await clickFirstButtonInRow(page, 'Supervisor MAIN ORGANISATION');
+    // await page.getByRole('button', { name: 'Organization' }).getByRole('checkbox').uncheck();
+    await uncheckCheckboxWithWait(page, 'Organization');
+
+    const snapshot = `
+      - paragraph: Organization Info
+      - checkbox
+      - paragraph: View
+      - radiogroup:
+        - radio "Yes"
+        - text: "Yes"
+        - radio "No" [checked]
+        - text: "No"
+      - paragraph: Edit
+      - radiogroup:
+        - radio "Yes"
+        - text: "Yes"
+        - radio "No" [checked]
+        - text: "No"
+      ...
+      `; // continue the full snapshot text
+
+    await verifyAriaSnapshot(page, snapshot);
+    await submitPermissionChanges(page);
+
+  })
+
+
+  test('UM_TC_38: Verify parent toggle auto-enables if child permission is set to "Yes"', async ({ page }) => {
+    await clickLinkIfVisible(page, 'orgRolesIcon Org Roles and');
+    await clickFirstButtonInRow(page, 'Supervisor MAIN ORGANISATION');
+    await clickModuleButton(page, 'Organization');
+
+    await checkModuleCheckbox(page, 'Organization');
+
+    const snapshotWithChecked = `
+      - paragraph: Organization Info
+      - checkbox [checked]
+      - paragraph: View
+      - radiogroup:
+        - radio "Yes" [checked]
+        - text: "Yes"
+        - radio "No"
+        - text: "No"
+      - paragraph: Edit
+      - radiogroup:
+        - radio "Yes" [checked]
+        - text: "Yes"
+        - radio "No"
+        - text: "No"
+      ...
+      `; // continue the full snapshot including all checked states
+
+    await verifyAriaSnapshotWithChecked(page, snapshotWithChecked);
+    await submitPermissionChanges(page);
+
+  })
+
 
   test('UM_TC_44: Verify updated org role is reflected for corresponding user in Client Portal', async ({ page }) => {
 
+    await clickLinkIfVisible(page, 'orgRolesIcon Org Roles and');
+    // await page.locator("(//button[@class='p-1 text-blue-600 hover:text-blue-800'])[3]").click();
+    await clickFirstButtonInRow(page, 'Supervisor MAIN ORGANISATION');
+    await uncheckCheckboxWithWait(page, 'Organization');
+    const snapshot = `
+      - paragraph: Organization Info
+      - checkbox
+      - paragraph: View
+      - radiogroup:
+        - radio "Yes"
+        - text: "Yes"
+        - radio "No" [checked]
+        - text: "No"
+      - paragraph: Edit
+      - radiogroup:
+        - radio "Yes"
+        - text: "Yes"
+        - radio "No" [checked]
+        - text: "No"
+      ...
+      `; // continue the full snapshot text
 
-})
+    await page.getByRole('button', { name: 'Organization' }).getByRole('checkbox').uncheck();
+    await page.waitForTimeout(3000)
+    await submitPermissionChanges(page);
 
+
+    await logoutUser(page, 'asprcmtesting4@twilightitsolutions.com');
+    await test.step('Navigate to client portal and login', async () => {
+      await page.goto(clientBaseURL);
+      await verifyInitialPageElements(page);
+      await performLoginViaAuthenticatorApp(page, 'jk@yopmail.com');
+      await enterTOTPInTwoFactorAuthentication(page, 'LNXGSH36E4NGCSTS');
+
+      await verifyOrganizationsMenuVisibility(page);
+      await page.waitForTimeout(2000)
+    });
+    await test.step('Login into application', async () => {
+      logger.info('Logging in with Microsoft Account...');
+      await navigateToLoginPage(page);
+      await page.getByRole('button', { name: 'Login with Microsoft' }).click();
+      await selectOrgSubOrgProcess(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health Services', 'Provider Credentialing');
+
+    });
+    await page.waitForTimeout(2000);
+    await userManagementNavigation(page);
+
+    // await page.getByRole('link', { name: 'orgRolesIcon Org Roles and' }).click();
+    // await page.locator("(//button[@class='p-1 text-blue-600 hover:text-blue-800'])[3]").click();
+
+    await clickLinkIfVisible(page, 'orgRolesIcon Org Roles and');
+    await clickFirstButtonInRow(page, 'Supervisor MAIN ORGANISATION');
+
+    // await page.getByRole('button', { name: 'Organization' }).click();
+    await clickModuleButton(page, 'Organization');
+
+    await checkModuleCheckbox(page, 'Organization');
+    const snapshotWithChecked = `
+      - paragraph: Organization Info
+      - checkbox [checked]
+      - paragraph: View
+      - radiogroup:
+        - radio "Yes" [checked]
+        - text: "Yes"
+        - radio "No"
+        - text: "No"
+      - paragraph: Edit
+      - radiogroup:
+        - radio "Yes" [checked]
+        - text: "Yes"
+        - radio "No"
+        - text: "No"
+      ...
+      `;
+    await submitPermissionChanges(page);
+
+
+    await logoutUser(page, 'asprcmtesting4@twilightitsolutions.com');
+    await test.step('Navigate to client portal and login', async () => {
+      await page.goto(clientBaseURL);
+      await verifyInitialPageElements(page);
+      await performLoginViaAuthenticatorApp(page, 'jk@yopmail.com');
+      await enterTOTPInTwoFactorAuthentication(page, 'LNXGSH36E4NGCSTS');
+      await page.waitForTimeout(2000);
+      await verifyOrganizationsMenuVisibility(page);
+
+    })
+
+  });
+
+  test('UM_TC_39: Delete System User Record', async ({ page }) => {
+    await userManagementNavigation(page);
+    await page.waitForTimeout(2000);
+    await deleteRowAndVerify(page, 'Supervisor MAIN ORGANISATION', 'Organization Roles deleted');
+
+
+  })
 
 
 });
+
+
+

@@ -336,4 +336,179 @@ export async function verifyPageTextsVisible(page: Page, texts: string[]) {
   }
 }
 
+export async function uncheckModuleAndVerifySnapshot(
+  page: Page,
+  moduleName: string,
+  snapshot: string
+) {
+  logger.info(`Starting to uncheck "${moduleName}" module and verify its ARIA snapshot`);
 
+  const checkbox = page.getByRole('button', { name: moduleName }).getByRole('checkbox');
+
+  // Verify checkbox exists
+  if (await checkbox.isVisible()) {
+    logger.info(`Checkbox for "${moduleName}" is visible`);
+  } else {
+    logger.error(`Checkbox for "${moduleName}" is not visible`);
+    throw new Error(`Checkbox for "${moduleName}" not found`);
+  }
+
+  // Uncheck it
+  await checkbox.uncheck();
+  logger.pass(`Unchecked "${moduleName}" checkbox`);
+
+  // Verify snapshot
+  try {
+    await expect(page.locator('body')).toMatchAriaSnapshot(snapshot);
+    logger.pass(`Snapshot verified successfully for "${moduleName}"`);
+  } catch (error: any) {
+    logger.error(`Snapshot verification failed for "${moduleName}". Error: ${error.message}`);
+    throw error;
+  }
+}
+
+export async function checkModuleCheckbox(page: Page, moduleName: string) {
+  logger.info(`Starting to check "${moduleName}" module checkbox`);
+
+  const checkbox = page.getByRole('button', { name: moduleName }).getByRole('checkbox');
+
+  if (await checkbox.isVisible()) {
+    await checkbox.check();
+    logger.pass(`Checked "${moduleName}" module checkbox`);
+  } else {
+    logger.error(`Checkbox for "${moduleName}" is not visible`);
+    throw new Error(`Checkbox for "${moduleName}" not found`);
+  }
+}
+
+export async function uncheckCheckboxWithWait(page: Page, moduleName: string) {
+  logger.info(`Starting to uncheck checkbox for "${moduleName}"`);
+
+  const checkbox = page.getByRole('button', { name: moduleName }).getByRole('checkbox');
+
+  if (await checkbox.isVisible()) {
+    await checkbox.uncheck();
+    logger.pass(`Checkbox for "${moduleName}" is now unchecked`);
+    await page.waitForTimeout(1000); // hard wait for 1 second
+    logger.info('Waited 1 second after unchecking');
+  } else {
+    logger.error(`Checkbox for "${moduleName}" is not visible`);
+    throw new Error(`Checkbox for "${moduleName}" not found`);
+  }
+}
+export async function uncheckModuleCheckbox(page: Page, moduleName: string) {
+  logger.info(`Starting to uncheck "${moduleName}" module checkbox`);
+
+  const checkbox = page.locator('div').filter({ hasText: new RegExp(`^${moduleName}$`) }).getByRole('checkbox');
+
+  if (await checkbox.isVisible()) {
+    await checkbox.uncheck();
+    logger.pass(`Unchecked "${moduleName}" module checkbox`);
+  } else {
+    logger.error(`Checkbox for "${moduleName}" is not visible`);
+    throw new Error(`Checkbox for "${moduleName}" not found`);
+  }
+}
+export async function clickModuleButton(page: Page, moduleName: string) {
+  logger.info(`Starting to click "${moduleName}" button`);
+
+  const button = page.getByRole('button', { name: moduleName });
+
+  if (await button.isVisible()) {
+    await button.click();
+    logger.pass(`Clicked "${moduleName}" button`);
+  } else {
+    logger.error(`Button "${moduleName}" is not visible`);
+    throw new Error(`Button "${moduleName}" not found`);
+  }
+}
+export async function verifyAriaSnapshot(page: Page, snapshot: string) {
+  logger.info('Starting ARIA snapshot verification for the page');
+
+  try {
+    await expect(page.locator('body')).toMatchAriaSnapshot(snapshot);
+    logger.pass('ARIA snapshot verified successfully');
+  } catch (error: any) {
+    logger.error(`ARIA snapshot verification failed. Error: ${error.message}`);
+    throw error;
+  }
+}
+export async function clickRadioButton(page: Page, xpath: string) {
+  logger.info(`Starting to click radio button with xpath: ${xpath}`);
+
+  const radio = page.locator(xpath).first();
+
+  if (await radio.isVisible()) {
+    await radio.check();
+    logger.pass(`Radio button clicked successfully`);
+  } else {
+    logger.error(`Radio button not visible for xpath: ${xpath}`);
+    throw new Error(`Radio button not found for xpath: ${xpath}`);
+  }
+}
+export async function verifyAndCheckCheckbox(page: Page, label: string) {
+  logger.info(`Verifying checkbox for "${label}"`);
+
+  const checkbox = page.locator('div').filter({ hasText: new RegExp(`^${label}$`) }).getByRole('checkbox');
+
+  if (await checkbox.isVisible()) {
+    const isChecked = await checkbox.isChecked();
+    if (isChecked) {
+      logger.pass(`Checkbox for "${label}" is already checked`);
+    } else {
+      await checkbox.check();
+      logger.pass(`Checkbox for "${label}" was unchecked and is now checked`);
+    }
+  } else {
+    logger.error(`Checkbox for "${label}" is not visible`);
+    throw new Error(`Checkbox for "${label}" not found`);
+  }
+}
+
+export async function clickActionAndVerifyOption(page: Page, actionText: string, optionName: string) {
+  logger.info(`Clicking on "${actionText}" and verifying "${optionName}" option`);
+
+  const actionElement = page.getByText(actionText);
+  if (await actionElement.isVisible()) {
+    await actionElement.click();
+    logger.pass(`Clicked "${actionText}" successfully`);
+  } else {
+    logger.error(`Action element "${actionText}" is not visible`);
+    throw new Error(`Action element "${actionText}" not found`);
+  }
+
+  const optionElement = page.getByRole('option', { name: optionName });
+  if (await optionElement.isVisible()) {
+    logger.pass(`Option "${optionName}" is visible`);
+  } else {
+    logger.error(`Option "${optionName}" is not visible`);
+    throw new Error(`Option "${optionName}" not found`);
+  }
+}
+export async function closeActionMenu(page: Page) {
+  logger.info('Closing the action menu');
+
+  const menu = page.locator('#menu- div').first();
+
+  if (await menu.isVisible()) {
+    await menu.click();
+    logger.pass('Action menu closed successfully');
+  } else {
+    logger.error('Action menu is not visible and cannot be closed');
+    throw new Error('Action menu not found');
+  }
+}
+
+export async function verifyButtonsPresence(page: Page, buttonNames: string[]) {
+  logger.info('Starting verification of buttons presence');
+
+  for (const name of buttonNames) {
+    const button = page.getByRole('button', { name });
+    if (await button.isVisible()) {
+      logger.pass(`Button "${name}" is visible`);
+    } else {
+      logger.error(`Button "${name}" is not visible`);
+      throw new Error(`Button "${name}" not found`);
+    }
+  }
+}

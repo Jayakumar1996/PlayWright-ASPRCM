@@ -40,19 +40,22 @@ export async function clickEditButton(page: Page, rowName: string) {
   }
 }
 export async function saveAndClose(page: Page) {
-  logger.info("Clicking Save & Close");
+  logger.info("Attempting to click 'Save & Close'");
 
   try {
-    const saveCloseBtn = page.getByRole("button", { name: "Save & Close" });
+    const saveCloseBtn = page.getByRole('button', { name: 'Save & Close' });
 
-    if (await saveCloseBtn.isVisible()) {
+    // Wait dynamically for the button to appear
+    await saveCloseBtn.waitFor({ state: 'visible', timeout: 5000 });
+
+    if (await saveCloseBtn.isEnabled()) {
       await saveCloseBtn.click();
-      logger.pass("Clicked Save & Close successfully");
+      logger.pass("Clicked 'Save & Close' successfully");
     } else {
-      logger.warn("Save & Close button not visible");
+      logger.warn("'Save & Close' button is visible but disabled");
     }
   } catch (error: any) {
-    logger.error(`Error clicking Save & Close button: ${error.message}`);
+    logger.error(`Error clicking 'Save & Close' button: ${error.message}`);
     throw error;
   }
 }
@@ -162,7 +165,21 @@ export async function verifySuccessMessageNotVisible(page: Page, message: string
   }
 }
 
+export async function verifyErrorMessage(page: Page, message: string) {
+  logger.info(`Verifying error message: "${message}"`);
 
+  const errorMessage = page.getByText(message);
+
+  // Wait up to 5s for the error message to become visible
+  await errorMessage.waitFor({ state: 'visible', timeout: 2000 });
+
+  if (await errorMessage.isVisible()) {
+    logger.pass(`Error message "${message}" is visible`);
+  } else {
+    logger.error(`Error message "${message}" is not visible`);
+    throw new Error(`Error message "${message}" not found`);
+  }
+}
 //Search and verify record using assert
 export async function searchAndValidate(page: Page, fieldName: string, value: string, occurrence = 0) {
   try {
@@ -317,5 +334,22 @@ export async function clickSectionalSaveButton(page: Page, sectionName: string):
   } catch (err: any) {
     logger.error(`Error while adding ${sectionName}: ${err.message}`);
     throw err; // rethrow so test fails if critical
+  }
+}
+
+export async function verifyTicketsButtonsPresence(page: Page, buttonNames: string[]) {
+  logger.info('Starting verification of buttons presence');
+
+  for (const name of buttonNames) {
+    const button = page.getByRole('button', { name });
+
+    try {
+      // Wait up to 5 seconds for the button to be visible
+      await button.waitFor({ state: 'visible', timeout: 5000 });
+      logger.pass(`Button "${name}" is visible`);
+    } catch {
+      logger.error(`Button "${name}" is not visible`);
+      throw new Error(`Button "${name}" not found`);
+    }
   }
 }
