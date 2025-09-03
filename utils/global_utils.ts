@@ -32,6 +32,7 @@ export async function clickEditButton(page: Page, rowName: string) {
     await rowButton.click();
 
     logger.pass(`Clicked first action button for row: ${rowName}`);
+    await page.waitForTimeout(2000); // Wait for any resulting UI changes
   } catch (error: any) {
     logger.error(
       `Error clicking row action button for ${rowName}: ${error.message}`
@@ -351,5 +352,40 @@ export async function verifyTicketsButtonsPresence(page: Page, buttonNames: stri
       logger.error(`Button "${name}" is not visible`);
       throw new Error(`Button "${name}" not found`);
     }
+  }
+}
+
+// Function to select today's date
+export async function selectTodayDate(page: Page): Promise<void> {
+  logger.info("Selecting today's date from date picker");
+  await page.waitForTimeout(2000);
+  // Open date picker
+  await page.getByRole('button', { name: /choose date/i }).click();
+
+  const today = new Date();
+  const day = today.getDate().toString();
+
+  // Find today's date in the CURRENT month only
+  const todayCell = page
+    .getByRole('gridcell', { name: new RegExp(`^${day}$`) })
+    .filter({ hasNot: page.locator('[aria-hidden="true"], [aria-disabled="true"]') });
+
+  await todayCell.first().click();
+
+  logger.pass(`Selected today's date: ${today.toDateString()}`);
+}
+
+export async function clickAddButton(page: Page, buttonName: string) {
+  logger.info(`Attempting to click the button "${buttonName}"`);
+  await page.waitForTimeout(2000);
+  try {
+    const button = page.getByRole('button', { name: buttonName });
+    await button.waitFor({ state: 'visible', timeout: 5000 });
+    await expect(button).toBeVisible();
+    await button.click();
+    logger.pass(`Button "${buttonName}" clicked successfully`);
+  } catch (error: any) {
+    logger.error(`Failed to click button "${buttonName}". Error: ${error.message}`);
+    throw error;
   }
 }

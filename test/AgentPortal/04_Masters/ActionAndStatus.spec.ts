@@ -2,7 +2,7 @@ import { test, expect, Page } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
 import { clickButtonByRole, clickButtonIfVisible, clickLinkIfVisible, deleteFirstActionStatus, editRowAndFillFollowUp, fillForm, fillProcessTextbox, searchProcessAndVerifyGrid, verifyGridValues, verifyNoRecordsFound } from 'utils/AgentPortal_utils/Masters_utils/actionAndStatus_utils';
-import { clickIfVisible } from 'utils/global_utils';
+import { clickIfVisible, saveAndClose } from 'utils/global_utils';
 
 
 
@@ -59,17 +59,17 @@ test.describe('Action and Status Tests', () => {
     //Verify Save & Create behavior with partial  mandatory fields
     await clickLinkIfVisible(page, 'provider Action and Status');
 
-
-    await expect(page.getByRole('button', { name: 'Add New Action and Status' })).toBeVisible();
-    await page.getByRole('button', { name: 'Add New Action and Status' }).click();
+    await clickButtonByRole(page, 'Add New Action and Status');
     await page.getByRole('combobox', { name: 'Select Process' }).click();
     await page.getByRole('option', { name: 'Medical Coding' }).click();
     await page.getByRole('combobox', { name: 'Select Status Code' }).click();
     await page.getByRole('option', { name: '742' }).click();
-    await expect(page.getByRole('button', { name: 'Save & Close' })).toBeVisible();
-    await page.getByRole('button', { name: 'Save & Close' }).click();
+    await saveAndClose(page);
+    // await expect(page.getByRole('button', { name: 'Save & Close' })).toBeVisible();
+    // await page.getByRole('button', { name: 'Save & Close' }).click();
     await page.waitForTimeout(2000)
-    await page.getByRole('link', { name: 'provider Action and Status' }).click();
+
+    await clickLinkIfVisible(page, 'provider Action and Status');
 
 
 
