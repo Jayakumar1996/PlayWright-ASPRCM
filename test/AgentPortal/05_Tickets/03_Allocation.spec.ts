@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
-import { openAgentsAllocationModal, allocateTicket, navigateToProviderCredentialStepper1, selectEnrollmentTypeAndVerifyProviderInfo, selectEnrollmentTypeAndVerifyProviderInfoVisibility, handleGroupEnrollmentDetails, fillProviderInformation, selectPayorState } from 'utils/AgentPortal_utils/tickets_utils';
+import { openAgentsAllocationModal, allocateTicket, navigateToProviderCredentialStepper1, selectEnrollmentTypeAndVerifyProviderInfo, selectEnrollmentTypeAndVerifyProviderInfoVisibility, handleGroupEnrollmentDetails, fillProviderInformation, selectPayorState } from 'utils/AgentPortal_utils/Tickets_utils/tickets_utils';
 
 test.describe('Allocations', () => {
 

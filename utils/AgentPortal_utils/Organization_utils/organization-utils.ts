@@ -391,5 +391,103 @@ export async function verifyErrorMessage(page: Page, message: string, occurrence
   }
 }
 
+export async function deleteClientErrorMessage(page, clientName: string) {
+  logger.info(`===== DELETE CLIENT START: ${clientName} =====`);
 
+  await page.getByRole('row', { name: clientName }).getByLabel('Delete undefined').click();
+  logger.info(`Delete button clicked for client: ${clientName}`);
+
+  await page.getByRole('button', { name: 'Delete' }).click();
+  logger.info("Delete confirmation clicked");
+
+  await expect(page.locator('[id="_rht_toaster"]')).toContainText(
+    'Cannot delete main client with existing sub-clients. Please delete sub-clients first.'
+  );
+  logger.info("Validation message displayed: Cannot delete main client with existing sub-clients");
+
+}
+
+export async function deleteSubClient(page: Page, clientName: string): Promise<void> {
+  try {
+    logger.info(`Attempting to delete client: ${clientName}`);
+
+    // Click the delete button in the row for the given client
+    const deleteRowButton = page.getByRole('button', { name: `Delete ${clientName}` });
+    await expect(deleteRowButton).toBeVisible({ timeout: 5000 });
+    await deleteRowButton.click();
+    logger.pass(`Delete button for "${clientName}" clicked`);
+
+    // Confirm the deletion in modal
+    const confirmDeleteButton = page.getByRole('button', { name: 'Delete' });
+    await expect(confirmDeleteButton).toBeVisible({ timeout: 5000 });
+    await confirmDeleteButton.click();
+    logger.pass('Confirmed delete action');
+
+    // Verify success toaster
+    const toaster = page.locator('[id="_rht_toaster"]');
+    await expect(toaster).toContainText('Client deleted successfully', { timeout: 5000 });
+    logger.pass(`Client "${clientName}" deleted successfully`);
+
+  } catch (error: any) {
+    logger.error(`Error while deleting client "${clientName}": ${error.message}`);
+    throw error;
+  }
+}
+// Reusable function to delete a client
+export async function deleteClient(page: Page, clientName: string, logger: any) {
+  logger.info(`===== DELETE CLIENT START: ${clientName} =====`);
+
+  // Click Delete button for the given client row
+  await page.getByRole('row', { name: clientName }).getByRole('button', { name: 'Delete undefined' }).click();
+  logger.info(`Delete button clicked for client: ${clientName}`);
+
+  // Handle confirmation popup
+  try {
+    await expect(page.getByRole('button', { name: 'Delete' })).toBeVisible({ timeout: 5000 });
+    logger.info("Delete confirmation popup visible");
+    await page.getByRole('button', { name: 'Delete' }).click();
+    logger.info("Delete confirmation clicked");
+  } catch {
+    logger.error("Delete confirmation popup not visible!");
+    return;
+  }
+
+  // Verify toaster messages
+  try {
+    const toaster = page.locator('[id="_rht_toaster"]');
+    const text = await toaster.textContent();
+    if (text?.includes('Client deleted successfully.')) {
+      logger.info("Validation message displayed: Client deleted successfully");
+    } else if (text?.includes('Cannot delete main client with existing sub-clients')) {
+      logger.warn("Validation message displayed: Cannot delete main client with existing sub-clients");
+    } else {
+      logger.error("Unexpected toaster message: " + text);
+    }
+  } catch {
+    logger.error("Toaster message not found after delete action");
+  }
+
+  logger.info(`===== DELETE CLIENT END: ${clientName} =====`);
+}
+
+export async function verifyDeletedClient(page: Page, clientName: string): Promise<void> {
+  try {
+    logger.info(`Verifying that deleted client "${clientName}" is no longer in the grid`);
+
+    // Enter client name in the search textbox
+    const searchBox = page.getByRole('textbox', { name: 'Client Name' });
+    await expect(searchBox).toBeVisible({ timeout: 5000 });
+    await searchBox.fill(clientName);
+    logger.pass(`Entered client name "${clientName}" in search box`);
+
+    // Verify "NO RECORDS FOUND" appears
+    const noRecordsCell = page.getByRole('cell', { name: 'NO RECORDS FOUND' });
+    await expect(noRecordsCell).toBeVisible({ timeout: 5000 });
+    logger.pass(`Confirmed deleted client "${clientName}" is no longer present`);
+
+  } catch (error: any) {
+    logger.error(`Deleted client "${clientName}" still appears in grid: ${error.message}`);
+    throw error;
+  }
+}
 

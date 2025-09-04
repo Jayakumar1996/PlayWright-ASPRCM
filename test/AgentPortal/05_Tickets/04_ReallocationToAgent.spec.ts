@@ -4,7 +4,7 @@ import { clientBaseURL } from 'playwright.config';
 import { authConfig } from '../../../utils/AgentPortal_utils/config';
 import { verifyInitialPageElements, performLoginViaAuthenticatorApp, enterTOTPInTwoFactorAuthentication } from 'utils/ClientPortal_utils/clientAuthUtils';
 import logger from '../../../utils/logger';
-import { reallocateTicket } from 'utils/AgentPortal_utils/tickets_utils';
+import { reallocateTicket } from 'utils/AgentPortal_utils/Tickets_utils/tickets_utils';
 
 
 test.describe('ReAllocation Tests', () => {

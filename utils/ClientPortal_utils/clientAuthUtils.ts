@@ -55,7 +55,7 @@ export async function setupTwoFactorAuthentication(page: Page) {
 
 export function generateTOTP(secret: string): string {
   const totp = new OTPAuth.TOTP({
-    issuer: 'aimx-backend-app',
+    issuer: 'ASP-RCM',
     label: 'jayakumar@yopmail.com',
     algorithm: 'SHA1',
     digits: 6,

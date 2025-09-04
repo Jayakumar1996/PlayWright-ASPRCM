@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
 import { verifyTicketsButtonsPresence } from 'utils/global_utils';
-import { verifyTableHeaders, verifyKeyTableElements, verifyDropdownFilter, applyAndClearDateRange } from 'utils/AgentPortal_utils/tickets_utils';
+import { verifyTableHeaders, verifyKeyTableElements, verifyDropdownFilter, applyAndClearDateRange } from 'utils/AgentPortal_utils/Tickets_utils/tickets_utils';
 
 
 test.describe('All Tickets', () => {
