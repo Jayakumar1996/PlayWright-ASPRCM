@@ -1,8 +1,8 @@
 import { test, expect, Page } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
-import { clickButtonByRole, clickButtonIfVisible, clickLinkIfVisible, deleteFirstActionStatus, editRowAndFillFollowUp, fillForm, fillProcessTextbox, searchProcessAndVerifyGrid, verifyGridValues, verifyNoRecordsFound } from 'utils/AgentPortal_utils/Masters_utils/actionAndStatus_utils';
-import { clickIfVisible, saveAndClose } from 'utils/global_utils';
+import { clickButtonByRole, clickButtonIfVisible, clickLinkIfVisible, deleteFirstActionStatus, editRowAndFillFollowUp, fillForm, fillProcessTextbox, searchProcessAndVerifyGrid, selectDropdownOption, verifyGridValues, verifyNoRecordsFound } from 'utils/AgentPortal_utils/Masters_utils/actionAndStatus_utils';
+import { clickIfVisible, saveAndClose, verifySuccessMessage } from 'utils/global_utils';
 
 
 
@@ -60,73 +60,30 @@ test.describe('Action and Status Tests', () => {
     await clickLinkIfVisible(page, 'provider Action and Status');
 
     await clickButtonByRole(page, 'Add New Action and Status');
-    await page.getByRole('combobox', { name: 'Select Process' }).click();
-    await page.getByRole('option', { name: 'Medical Coding' }).click();
-    await page.getByRole('combobox', { name: 'Select Status Code' }).click();
-    await page.getByRole('option', { name: '742' }).click();
+    // Select Process -> Medical Coding
+    await selectDropdownOption(page, 'Select Process', 'Medical Coding');
+    // Select Status Code -> 742
+    await selectDropdownOption(page, 'Select Status Code', '742');
     await saveAndClose(page);
-    // await expect(page.getByRole('button', { name: 'Save & Close' })).toBeVisible();
-    // await page.getByRole('button', { name: 'Save & Close' }).click();
     await page.waitForTimeout(2000)
 
     await clickLinkIfVisible(page, 'provider Action and Status');
 
-
-
     //Verify Save & Create behavior without mandatory fields
-
-    await expect(page.getByRole('button', { name: 'Add New Action and Status' })).toBeVisible();
-    await page.getByRole('button', { name: 'Add New Action and Status' }).click();
-    await expect(page.getByRole('button', { name: 'Save & Close' })).toBeVisible();
-    await page.getByRole('button', { name: 'Save & Close' }).click();
+    await clickButtonByRole(page, 'Add New Action and Status');
+    await saveAndClose(page);
     await page.waitForTimeout(2000)
     await page.getByRole('link', { name: 'provider Action and Status' }).click();
 
 
     //Verify system prevents duplicate submissions on quick double Save click
-
     await test.step('Add a new Action and Status', async () => {
-      try {
-        await expect(page.getByRole('button', { name: 'Add New Action and Status' })).toBeVisible();
-        await page.getByRole('button', { name: 'Add New Action and Status' }).click();
-        logger.info('✅ Add New Action and Status button is visible');
+      await clickButtonByRole(page, 'Add New Action and Status');
+         await fillForm(page);
 
-      } catch {
-        logger.info('❌ Add New Action and Status button not visible');
-      }
-
-      await page.getByRole('combobox', { name: 'Select Process' }).click();
-      await page.getByRole('option', { name: 'Payment Posting' }).click();
-
-      await page.getByRole('combobox', { name: 'Select Status Code' }).click();
-      await page.getByRole('option', { name: 'PPS -' }).click();
-
-      await page.getByRole('combobox', { name: 'Select Action Code' }).click();
-      await page.getByRole('option', { name: 'PDS -' }).click();
-
-      await page.getByRole('combobox', { name: 'Select Documents Required' }).click();
-      await page.getByRole('option', { name: 'Yes' }).click();
-
-      await page.getByPlaceholder('Follow Up (In Days)').fill('15');
-
-      await page.getByRole('combobox', { name: 'Active' }).click();
-      await page.getByRole('option', { name: 'Active', exact: true }).click();
-
-      try {
-        await expect(page.getByRole('button', { name: 'Save & Close' })).toBeVisible();
-        await page.getByRole('button', { name: 'Save & Close' }).dblclick();
-
-        logger.info('✅ Save & Close button is visible');
-
-      } catch {
-        logger.info('❌ Save & Close button not visible');
-      }
-
-      await page.waitForTimeout(3000);
-
-
-
-
+      await saveAndClose(page);
+      // await expect(page.getByText('A map with these parameters')).toBeVisible();
+      await verifySuccessMessage(page, 'A map with these parameters');
     });
   });
 

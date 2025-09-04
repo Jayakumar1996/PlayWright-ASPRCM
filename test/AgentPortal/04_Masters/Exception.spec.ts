@@ -3,7 +3,7 @@ import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import { clickLinkIfVisible } from 'utils/AgentPortal_utils/Masters_utils/actionAndStatus_utils';
 import { editExceptionButton, fillExceptionForm, verifyExceptionPageHeaders } from 'utils/AgentPortal_utils/Masters_utils/exception_utils';
 import { clickAddButtonIfVisible } from 'utils/AgentPortal_utils/UserManagement_utils/org_rolesAndManagements_utils';
-import { clickIfVisible, saveAndClose, verifyErrorMessage, verifySuccessMessage } from 'utils/global_utils';
+import { assertTextVisible, clickIfVisible, saveAndClose, searchAndVerify, searchAndVerifyNoRecords, searchAndVerifyNoRecordsByCell, verifyErrorMessage, verifyErrorMessagehasTextNthOccurrence, verifySuccessMessage } from 'utils/global_utils';
 import logger from 'utils/logger';
 
 
@@ -18,7 +18,7 @@ test.describe('Action and Status Tests', () => {
 
   });
 
-  test('EXC_TC_01, 02: Exception', async ({ page }) => {
+  test('EXC_TC_01, 02: Validate adding, editing a new exception by accessing the exception screen through the Masters menu and filling out the required details, including dynamic sections', async ({ page }) => {
     await clickIfVisible(page, 'Masters');
     await clickLinkIfVisible(page, 'provider Exception');
     // Add Exception
@@ -65,45 +65,57 @@ test.describe('Action and Status Tests', () => {
   });
 
   test('EXC_TC_06 - Ensure search and filters return correct results', async ({ page }) => {
+    await clickIfVisible(page, 'Masters');
+    await clickLinkIfVisible(page, 'provider Exception');
+    await searchAndVerify(page, "Exception", "Medical Emergency Exception");
 
-    await page.getByRole('textbox', { name: 'Exception' }).click();
-    await page.getByRole('textbox', { name: 'Exception' }).fill('Medical Emergency Exception');
-    await expect(page.getByText('Medical Emergency Exception')).toBeVisible();
+    // await page.getByRole('textbox', { name: 'Exception' }).click();
+    // await page.getByRole('textbox', { name: 'Exception' }).fill('Medical Emergency Exception');
+    // await assertTextVisible(page, 'Medical Emergency Exception');
   });
 
   test('EXC_TC_07 - Verify negative search scenario with invalid/special characters', async ({ page }) => {
-    await page.getByRole('textbox', { name: 'Process' }).click();
-    await page.getByRole('textbox', { name: 'Process' }).fill('Stanley Health Care');
-    await expect(page.getByRole('cell', { name: 'NO RECORDS FOUND' })).toBeVisible();
+    await searchAndVerifyNoRecordsByCell(page, 'Exception', ':-');
+
   });
 
   test('EXC_TC_08 - Verify Save & Create behavior without mandatory fields', async ({ page }) => {
-    await page.getByRole('link', { name: 'provider Exception' }).click();
-    await page.getByRole('button', { name: 'Add New Exception' }).click();
-    await page.getByRole('combobox', { name: 'select Select' }).click();
-    await page.getByRole('option', { name: 'Account Receivable and Denial' }).click();
-    await page.getByRole('combobox', { name: 'Select Document Required' }).click();
-    await page.getByRole('option', { name: 'Yes' }).click();
-    await page.getByRole('combobox', { name: 'Active' }).click();
-    await page.getByRole('option', { name: 'Inactive' }).click();
-    await page.getByRole('button', { name: 'Save & Close' }).click();
-    await page.locator('div').filter({ hasText: 'ErrorFailed to create' }).nth(2).click();
-    await expect(page.locator('div').filter({ hasText: 'ErrorFailed to create' }).nth(2)).toBeVisible();
+    await clickLinkIfVisible(page, 'provider Exception');
+    await clickAddButtonIfVisible(page, 'Add New Exception');
+
+    // await page.getByRole('combobox', { name: 'select Select' }).click();
+    // await page.getByRole('option', { name: 'Account Receivable and Denial' }).click();
+    // await page.getByRole('combobox', { name: 'Select Document Required' }).click();
+    // await page.getByRole('option', { name: 'Yes' }).click();
+    // await page.getByRole('combobox', { name: 'Active' }).click();
+    // await page.getByRole('option', { name: 'Inactive' }).click();
+    await fillExceptionForm(
+      page,
+      'Account Receivable and Denial',  // Process
+      undefined,
+      'Yes',              // Document Required
+      '25'                // Follow Up days
+    );
+
+    await saveAndClose(page);
+    // await expect(page.locator('div').filter({ hasText: 'ErrorFailed to create' }).nth(2)).toBeVisible();
+    await verifyErrorMessagehasTextNthOccurrence(page, 'ErrorFailed to create', 2);
+
   });
 
 
   test('EXC_TC_09 - Verify system prevents duplicate submissions on quick double Save click', async ({ page }) => {
-    await page.getByRole('link', { name: 'provider Exception' }).click();
-    await page.getByRole('button', { name: 'Add New Exception' }).click();
-    await page.getByRole('combobox', { name: 'select Select' }).click();
-    await page.getByRole('option', { name: 'Medical Coding' }).click();
-    await page.getByRole('textbox', { name: 'Exception' }).click();
-    await page.getByRole('textbox', { name: 'Exception' }).fill('Test');
-    await page.getByRole('combobox', { name: 'Select Document Required' }).click();
-    await page.getByRole('option', { name: 'Yes' }).click();
-    await page.getByPlaceholder('Follow Up (In Days)').fill('5');
-    await page.getByRole('combobox', { name: 'Active' }).click();
-    await page.getByRole('option', { name: 'Active', exact: true }).click();
+     await clickLinkIfVisible(page, 'provider Exception');
+    await clickAddButtonIfVisible(page, 'Add New Exception');
+       await fillExceptionForm(
+      page,
+      'Medical Coding',  // Process
+      'Test Coding',     // Exception text
+      'Yes',              // Document Required
+      '5'                // Follow Up days
+    );
+    await saveAndClose(page);
+ 
     await page.getByRole('button', { name: 'Save & Close' }).dblclick();
   });
 
