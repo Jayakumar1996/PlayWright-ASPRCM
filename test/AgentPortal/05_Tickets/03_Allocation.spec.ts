@@ -5,7 +5,7 @@ import { openAgentsAllocationModal, allocateTicket, navigateToProviderCredential
 
 test.describe('Allocations', () => {
 
-  test('01_Verify Manager can allocate tickets to himself/supervisors/agents; Supervisor can allocate tickets to himself/agents under him.', async ({ page }) => {
+  test('TC_ATO_007: Verify Manager can allocate tickets to himself/supervisors/agents; Supervisor can allocate tickets to himself/agents under him.', async ({ page }) => {
 
     await test.step('Login and navigate to organizations', async () => {
       logger.info('Logging in with Microsoft account...');
@@ -18,7 +18,7 @@ test.describe('Allocations', () => {
   });
 
 
-  test('02_Verify user can navigate to Provider Credential Stepper 1 screen from allocated tickets.', async ({ page }) => {
+  test('TC_Provid_Cred_001,002,003: Verify user can navigate to Provider Credential Stepper 1 screen from allocated tickets.', async ({ page }) => {
 
     await test.step('Login and navigate to organizations', async () => {
       logger.info('Logging in with Microsoft account...');
@@ -30,7 +30,7 @@ test.describe('Allocations', () => {
 
   });
 
-  test('03_Verify Provider Information section is visible when Enrollment Type = Individual.', async ({ page }) => {
+  test('TC_Provid_Cred_004: Verify Provider Information section is visible when Enrollment Type = Individual.', async ({ page }) => {
 
     await test.step('Login and navigate to allocated ticket Process', async () => {
       logger.info('Logging in with Microsoft account and opening Process...');
@@ -44,7 +44,7 @@ test.describe('Allocations', () => {
   });
 
 
-  test('04_Verify Provider Information section is hidden when Enrollment Type = Group.', async ({ page }) => {
+  test('TC_Provid_Cred_005, 006: Verify Provider Information section is hidden when Enrollment Type = Group.', async ({ page }) => {
 
     await test.step('Login and navigate to allocated ticket Process', async () => {
       logger.info('🔐 Logging in with Microsoft account and opening Process...');
@@ -56,7 +56,7 @@ test.describe('Allocations', () => {
   });
 
 
-  test('05_Verify Group Name is auto-filled after selecting Group NPI.', async ({ page }) => {
+  test('TC_Provid_Cred_007, 008, 009: Verify Group Name is auto-filled after selecting Group NPI.', async ({ page }) => {
 
     await test.step('Login and navigate to allocated ticket Process', async () => {
       logger.info('🔐 Logging in with Microsoft account and opening Process...');
@@ -71,7 +71,7 @@ test.describe('Allocations', () => {
   });
 
 
-  test('06_Verify provider details are auto-filled after selecting Provider NPI.', async ({ page }) => {
+  test('TC_Provid_Cred_010, 011, 012: Verify provider details are auto-filled after selecting Provider NPI.', async ({ page }) => {
 
     await test.step('Login and navigate to allocated ticket Process', async () => {
       logger.info('🔐 Logging in with Microsoft account and opening Process...');
@@ -82,7 +82,7 @@ test.describe('Allocations', () => {
     await fillProviderInformation(page, '64565465', '6464', 'Texas');
   });
 
-  test('07_Verify Payor Name autocomplete lists payors from Payor Master and verify Payor State dropdown lists all states after Payor selection.', async ({ page }) => {
+  test('TC_Provid_Cred_013, 014:Verify Payor Name autocomplete lists payors from Payor Master and verify Payor State dropdown lists all states after Payor selection.', async ({ page }) => {
 
     await test.step('Login and navigate to allocated ticket Process', async () => {
       logger.info('🔐 Logging in with Microsoft account and opening Process...');
@@ -92,6 +92,5 @@ test.describe('Allocations', () => {
     });
     await selectPayorState(page, 'Texas');
   });
-
 
 });
