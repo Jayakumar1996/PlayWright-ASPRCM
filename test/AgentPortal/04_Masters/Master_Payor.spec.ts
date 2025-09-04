@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
+import { clickButtonByRole, clickLinkIfVisible } from 'utils/AgentPortal_utils/Masters_utils/actionAndStatus_utils';
+import { addNewPayer1, createAndEditPayer, deletePayer, deletePayer1, fillPayorName, fillPayorType, updateContactNumber } from 'utils/AgentPortal_utils/Masters_utils/masterPayor_utils';
+import { clickIfVisible, saveAndClose } from 'utils/global_utils';
 import logger from 'utils/logger';
 
 test.describe('Action and Status Tests', () => {
@@ -13,246 +16,159 @@ test.describe('Action and Status Tests', () => {
 
   });
 
- 
-test('MP_TC_01, 02: Validate adding, editing a new Payer by accessing the Payer screen through the Masters menu and filling out the required details, including dynamic sections like Contacts or Addresses.', async ({ page }) => {
-  await test.step('Login', async () => {
-    logger.info('🔐 Logging in with Microsoft account...');
-    await loginWithMicrosoftAccount(page);
-    logger.info('✅ Login successful');
-  });
- 
-  logger.info('➡️ Navigating to Masters...');
-  if (await page.getByLabel('Masters').getByText('Masters').isVisible()) {
-    logger.info('✅ Masters menu is visible');
-    await page.getByLabel('Masters').click();
-  } else {
-    logger.info('❌ Masters menu not visible, stopping test');
-    return;
-  }
-  await page.waitForTimeout(2000)
-  if (await page.getByRole('link', { name: 'provider Payor' }).isVisible()) {
-    logger.info('✅ Provider Payor link is visible');
-  } else {
-    logger.info('❌ Provider Payor link not found');
-    return;
-  }
-  await page.waitForTimeout(2000)
-  if (await page.getByRole('button', { name: 'Add New Payer' }).isVisible()) {
-    logger.info('✅ Add New Payer button found, proceeding...');
-    await page.getByRole('button', { name: 'Add New Payer' }).click();
-  } else {
-    logger.info('❌ Add New Payer button not visible');
-    return;
-  }
- 
-  // -------------------- Add New Payor --------------------
-  logger.info('🟢 Adding New Payer...');
-  await page.waitForTimeout(2000)
-  if (await page.getByRole('heading', { name: 'Basic Information' }).isVisible()) {
-    logger.info('✅ Basic Information form opened');
-    await page.getByRole('textbox', { name: 'Payor Name' }).fill('Blue Cross Blue Shield');
-    await page.getByRole('textbox', { name: 'Payor Type' }).fill('Government');
-    logger.info('📌 Filled Payor basic details');
-  } else {
-    logger.info('❌ Basic Information form did not open');
-    return;
-  }
- 
-  await page.getByText('Select Claim Submission Method').click();
-  await page.getByRole('option', { name: 'EDI A' }).click();
-  logger.info('📌 Selected Claim Submission Method: EDI A');
- 
-  // Location
-  await page.locator('div').filter({ hasText: /^LocationAdd Row$/ }).getByRole('button').click();
-  logger.info('➕ Added Location row');
-  await page.getByRole('textbox').first().fill('Blue Cross Blue Shield');
-  await page.getByRole('combobox', { name: 'Select State' }).click();
-  await page.getByRole('option', { name: 'Alaska' }).click();
-  await page.getByRole('textbox').nth(1).fill('www.bcbsil.com');
-  await page.getByRole('textbox').nth(2).fill('1-800-654-9876');
-  await page.getByRole('combobox', { name: 'Select Process' }).click();
-  await page.getByRole('option', { name: 'Provider Credentialing' }).click();
-  await page.getByRole('textbox').nth(3).fill('claims@bcbsil.com');
-  logger.info('📌 Location details filled');
- 
-  await page.waitForTimeout(2000)
-  if (await page.getByRole('button', { name: 'Save' }).isVisible()) {
-    await page.getByRole('button', { name: 'Save' }).click();
-    logger.info('✅ Location saved');
-  } else {
-    logger.info('❌ Save button not visible in Location section');
-  }
- 
-  // -------------------- Appeal Timelines --------------------
-  logger.info('➕ Adding Appeal Timelines...');
-  await page.waitForTimeout(2000)
-  await page.locator('div').filter({ hasText: /^Appeal TimelinesAdd Row$/ }).getByRole('button').click();
-  await page.getByRole('textbox').first().fill('Prior Authorization');
-  await page.getByRole('textbox').nth(1).fill('45 days');
-  await page.getByRole('combobox', { name: 'Select State' }).click();
-  await page.getByRole('option', { name: 'Alaska' }).click();
-  await page.getByRole('button', { name: 'Save' }).click();
-  logger.info('✅ Appeal Timelines saved');
- 
-  // -------------------- Credentialing --------------------
-  logger.info('➕ Adding Credentialing...');
-  await page.waitForTimeout(2000)
-  await page.locator('div').filter({ hasText: /^CredentialingAdd Row$/ }).getByRole('button').click();
-  await page.getByRole('textbox').first().fill('Orthopedics');
-  await page.getByRole('combobox', { name: 'Select State' }).click();
-  await page.getByRole('option', { name: 'Alaska' }).click();
-  await page.getByRole('textbox').nth(1).fill('www.humana.com/credentialing');
-  await page.getByRole('button', { name: 'Save' }).click();
-  logger.info('✅ Credentialing saved');
- 
-  // -------------------- Manual Forms --------------------
-  logger.info('➕ Adding Manual Forms...');
-  await page.waitForTimeout(2000)
-  await page.locator('div').filter({ hasText: /^Manual FormsAdd Row$/ }).getByRole('button').click();
-  await page.getByRole('textbox', { name: 'Enter Type' }).fill('Medical Necessity Form');
-  await page.getByRole('textbox', { name: 'Enter Version', exact: true }).fill('2.0');
-  await page.waitForTimeout(1000);
-  await page.locator('.MuiSvgIcon-root.MuiSvgIcon-fontSizeMedium.text-gray-500').setInputFiles('./Upload/ASPRCM.pdf');
-  await page.waitForTimeout(6000);
-  await page.getByRole('textbox', { name: 'Enter Version History' }).fill('2.4');
-  await page.getByRole('textbox', { name: 'Enter Specialty' }).fill('Cardiology');
-  await page.getByRole('combobox', { name: 'Select State' }).click();
-  await page.getByRole('option', { name: 'Texas' }).click();
-  await page.getByRole('button', { name: 'Save' }).click();
-  logger.info('✅ Manual Forms saved');
- 
-  await page.getByRole('button', { name: 'Save & Close' }).click();
-  await expect(page.getByText('Created successfully.')).toBeVisible();
-  logger.info('🎉 Payer Created Successfully');
- 
-  // -------------------- Edit --------------------
-  logger.info('✏️ Editing Payer...');
-  await page.waitForTimeout(2000);
-  await page.getByRole('row', { name: 'Blue Cross Blue Shield' }).getByRole('button').first().click();
-  await page.getByRole('row', { name: 'Blue Cross Blue Shield Alaska' }).getByRole('button').first().click();
-  await page.getByRole('combobox', { name: 'Alaska' }).click();
-  await page.getByRole('option', { name: 'Texas' }).click();
-  await page.getByRole('textbox', { name: 'Enter Website' }).fill('www.bcbsil1.com');
-  await page.getByRole('button', { name: 'Save' }).click();
-  logger.info('✅ Location updated to Texas');
- 
-  await page.getByRole('row', { name: 'Prior Authorization 45 days' }).getByRole('button').first().click();
-  await page.getByRole('textbox', { name: 'Enter Typical Appeal Window' }).fill('30 days');
-  await page.getByRole('combobox', { name: 'Alaska' }).click();
-  await page.getByRole('option', { name: 'Texas' }).click();
-  await page.getByRole('button', { name: 'Save' }).click();
-  logger.info('✅ Appeal Timeline updated');
- 
-  await page.getByRole('button', { name: 'Save & Close' }).click();
-  await expect(page.getByText('Updated successfully.')).toBeVisible();
-  logger.info('🎉 Payer Updated Successfully');
-});
- 
-  test('MP_TC_06 - Verify positive search and filter functionality', async ({ page }) => {
-  await page.getByRole('textbox', { name: 'Payor Name' }).click();
-  await page.getByRole('textbox', { name: 'Payor Name' }).fill('United Healthcare');
-  await expect(page.getByText('United Healthcare')).toBeVisible();
-  });
- 
-  test('MP_TC_07 - Verify negative search scenario with invalid/special characters', async ({ page }) => {
-  await page.getByRole('textbox', { name: 'Payor Type' }).click();
-  await page.getByRole('textbox', { name: 'Payor Type' }).fill('Stanley Health Care 145#$%%');
-  await expect(page.getByRole('cell', { name: 'NO RECORDS FOUND' })).toBeVisible();
-  });
- 
-   test('MP_TC_09 - Verify system prevents duplicate submissions on quick double Save click', async ({ page }) => {
-  // -------------------- Add New Payor --------------------
-  logger.info('🟢 Adding New Payer...');
-  await page.waitForTimeout(2000)
-  if (await page.getByRole('heading', { name: 'Basic Information' }).isVisible()) {
-    logger.info('✅ Basic Information form opened');
-    await page.getByRole('textbox', { name: 'Payor Name' }).fill('Blue Cross Blue Shield');
-    await page.getByRole('textbox', { name: 'Payor Type' }).fill('Government');
-    logger.info('📌 Filled Payor basic details');
-  } else {
-    logger.info('❌ Basic Information form did not open');
-    return;
-  }
- 
-  await page.getByText('Select Claim Submission Method').click();
-  await page.getByRole('option', { name: 'EDI A' }).click();
-  logger.info('📌 Selected Claim Submission Method: EDI A');
- 
-  // Location
-  await page.locator('div').filter({ hasText: /^LocationAdd Row$/ }).getByRole('button').click();
-  logger.info('➕ Added Location row');
-  await page.getByRole('textbox').first().fill('Blue Cross Blue Shield');
-  await page.getByRole('combobox', { name: 'Select State' }).click();
-  await page.getByRole('option', { name: 'Alaska' }).click();
-  await page.getByRole('textbox').nth(1).fill('www.bcbsil.com');
-  await page.getByRole('textbox').nth(2).fill('1-800-654-9876');
-  await page.getByRole('combobox', { name: 'Select Process' }).click();
-  await page.getByRole('option', { name: 'Provider Credentialing' }).click();
-  await page.getByRole('textbox').nth(3).fill('claims@bcbsil.com');
-  logger.info('📌 Location details filled');
- 
-  await page.waitForTimeout(2000)
-  if (await page.getByRole('button', { name: 'Save' }).isVisible()) {
-    await page.getByRole('button', { name: 'Save' }).click();
-    logger.info('✅ Location saved');
-  } else {
-    logger.info('❌ Save button not visible in Location section');
-  }
-  // -------------------- Appeal Timelines --------------------
-  logger.info('➕ Adding Appeal Timelines...');
-  await page.waitForTimeout(2000)
-  await page.locator('div').filter({ hasText: /^Appeal TimelinesAdd Row$/ }).getByRole('button').click();
-  await page.getByRole('textbox').first().fill('Prior Authorization');
-  await page.getByRole('textbox').nth(1).fill('45 days');
-  await page.getByRole('combobox', { name: 'Select State' }).click();
-  await page.getByRole('option', { name: 'Alaska' }).click();
-  await page.getByRole('button', { name: 'Save' }).click();
-  logger.info('✅ Appeal Timelines saved');
- 
-  // -------------------- Credentialing --------------------
-  logger.info('➕ Adding Credentialing...');
-  await page.waitForTimeout(2000)
-  await page.locator('div').filter({ hasText: /^CredentialingAdd Row$/ }).getByRole('button').click();
-  await page.getByRole('textbox').first().fill('Orthopedics');
-  await page.getByRole('combobox', { name: 'Select State' }).click();
-  await page.getByRole('option', { name: 'Alaska' }).click();
-  await page.getByRole('textbox').nth(1).fill('www.humana.com/credentialing');
-  await page.getByRole('button', { name: 'Save' }).click();
-  logger.info('✅ Credentialing saved');
- 
-  // -------------------- Manual Forms --------------------
-  logger.info('➕ Adding Manual Forms...');
-  await page.waitForTimeout(2000)
-  await page.locator('div').filter({ hasText: /^Manual FormsAdd Row$/ }).getByRole('button').click();
-  await page.getByRole('textbox', { name: 'Enter Type' }).fill('Medical Necessity Form');
-  await page.getByRole('textbox', { name: 'Enter Version', exact: true }).fill('2.0');
-  await page.waitForTimeout(1000);
-  await page.locator('.MuiSvgIcon-root.MuiSvgIcon-fontSizeMedium.text-gray-500').setInputFiles('./Upload/ASPRCM.pdf');
-  await page.waitForTimeout(6000);
-  await page.getByRole('textbox', { name: 'Enter Version History' }).fill('2.4');
-  await page.getByRole('textbox', { name: 'Enter Specialty' }).fill('Cardiology');
-  await page.getByRole('combobox', { name: 'Select State' }).click();
-  await page.getByRole('option', { name: 'Texas' }).click();
-  await page.getByRole('button', { name: 'Save' }).click();
-  logger.info('✅ Manual Forms saved');
- 
-  await page.getByRole('button', { name: 'Save & Close' }).dblclick();
-  });
- 
-    test('MP_TC_03 - Validate deleting a Payer record from the main Payer grid with a confirmation popup and verify the record is removed from the table.', async ({ page }) => {
-  // -------------------- Delete --------------------
-  logger.info('🗑️ Deleting Payer...');
-  await page.waitForTimeout(2000)
-  if (await page.getByRole('row', { name: 'Blue Cross Blue Shield' }).getByLabel('Delete undefined').isVisible()) {
-    await page.getByRole('row', { name: 'Blue Cross Blue Shield' }).getByLabel('Delete undefined').click();
-    await page.getByRole('button', { name: 'Delete' }).click();
-    await expect(page.getByText('Payer deleted successfully.')).toBeVisible();
-    logger.info('✅ Payer Deleted Successfully');
-  } else {
-    logger.info('❌ Delete button not found for Blue Cross Blue Shield');
-  }
- 
-  });
- 
-});
+  test('MP_TC_05, 08 - Verify mandatory field validations while adding/editing payor, Verify Save & Create behavior without mandatory fields', async ({ page }) => {
 
+    await clickIfVisible(page, 'Masters');
+    await clickLinkIfVisible(page, 'provider Payor');
+    await clickButtonByRole(page, 'Add New Payer');
+    await saveAndClose(page);
+  })
+
+  test('MP_TC_01, 02: Validate adding, editing a new Payer by accessing the Payer screen through the Masters menu and filling out the required details, including dynamic sections like Contacts or Addresses.', async ({ page }) => {
+
+    await clickIfVisible(page, 'Masters');
+    await clickLinkIfVisible(page, 'provider Payor');
+    await clickButtonByRole(page, 'Add New Payer');
+
+    const testData = {
+      payorName: 'Blue Cross Blue Shield',
+      payorType: 'Government',
+      claimMethod: 'EDI A',
+
+      locationName: 'Blue Cross Blue Shield',
+      locationState: 'Alaska',
+      website: 'www.bcbsil.com',
+      phone: '1-800-654-9876',
+      process: 'Provider Credentialing',
+      email: 'claims@bcbsil.com',
+
+      appealType: 'Prior Authorization',
+      appealWindow: '45 days',
+      appealState: 'Alaska',
+
+      credentialingType: 'Orthopedics',
+      credentialingState: 'Alaska',
+      credentialingUrl: 'www.humana.com/credentialing',
+
+      formType: 'Medical Necessity Form',
+      formVersion: '2.0',
+      formFile: './Upload/ASPRCM.pdf',
+      formVersionHistory: '2.4',
+      formSpecialty: 'Cardiology',
+      formState: 'Texas',
+
+      updatedLocationState: 'Texas',
+      updatedWebsite: 'www.bcbsil1.com',
+      updatedAppealWindow: '30 days',
+      updatedAppealState: 'Texas'
+    };
+
+    await createAndEditPayer(page, testData);
+  });
+
+  test('MP_TC_06 - Verify positive search and filter functionality', async ({ page }) => {
+    await clickIfVisible(page, 'Masters');
+    await clickLinkIfVisible(page, 'provider Payor');
+    const testData = {
+      payorName: 'Blue Cross Blue Shield'
+    };
+
+    await fillPayorName(page, testData.payorName);
+  });
+
+  test('MP_TC_07 - Verify negative search scenario with invalid/special characters', async ({ page }) => {
+    await clickIfVisible(page, 'Masters');
+    await clickLinkIfVisible(page, 'provider Payor');
+    const testData = {
+      payorType: 'Stanley Health Care 145#$%%'
+    };
+
+    await fillPayorType(page, testData.payorType);
+  });
+
+  test('MP_TC_03 - Validate deleting a Payer record from the main Payer grid with a confirmation popup and verify the record is removed from the table.', async ({ page }) => {
+    // -------------------- Delete --------------------
+    await clickIfVisible(page, 'Masters');
+    await clickLinkIfVisible(page, 'provider Payor');
+
+    const testData = {
+      payerName: 'Blue Cross Blue Shield'
+    };
+
+    await deletePayer(page, testData.payerName);
+
+  });
+
+  test('MP_TC_09 - Verify system prevents duplicate submissions on quick double Save click', async ({ page }) => {
+    // -------------------- Add New Payor --------------------
+    await clickIfVisible(page, 'Masters');
+    await clickLinkIfVisible(page, 'provider Payor');
+    await page.waitForTimeout(2000)
+
+    const testData = {
+      name: 'Blue Cross Blue Shield',
+      type: 'Government',
+      claimSubmission: 'EDI A',
+      location: {
+        name: 'Blue Cross Blue Shield',
+        state: 'Alaska',
+        website: 'www.bcbsil.com',
+        phone: '1-800-654-9876',
+        process: 'Provider Credentialing',
+        email: 'claims@bcbsil.com'
+      },
+      appeal: {
+        type: 'Prior Authorization',
+        timeline: '45 days',
+        state: 'Alaska'
+      },
+      credentialing: {
+        specialty: 'Orthopedics',
+        state: 'Alaska',
+        url: 'www.humana.com/credentialing'
+      },
+      manualForms: {
+        type: 'Medical Necessity Form',
+        version: '2.0',
+        filePath: './Upload/ASPRCM.pdf',
+        versionHistory: '2.4',
+        specialty: 'Cardiology',
+        state: 'Texas'
+      }
+    };
+
+    await addNewPayer1(page, testData);
+  });
+
+
+  test('MP_TC_04 - Verify Edit Contact in Payer Subsection', async ({ page }) => {
+
+    await clickIfVisible(page, 'Masters');
+    await clickLinkIfVisible(page, 'provider Payor');
+    await page.waitForTimeout(2000)
+
+    const updateData = {
+      payerName: 'Blue Cross Blue Shield',
+      state: 'Alaska',
+      newContact: '1-7896-874-45'
+    };
+
+    await updateContactNumber(page, updateData);
+
+
+  })
+
+  test('MP_TC_10, Verify Delete the payor', async ({ page }) => {
+    // -------------------- Delete --------------------
+    await clickIfVisible(page, 'Masters');
+    await clickLinkIfVisible(page, 'provider Payor');
+
+    const payerData = {
+      payerName: 'Blue Cross Blue Shield'
+    };
+
+    await deletePayer1(page, payerData);
+
+  })
+
+});
