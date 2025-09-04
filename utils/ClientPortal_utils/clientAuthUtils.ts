@@ -55,7 +55,7 @@ export async function setupTwoFactorAuthentication(page: Page) {
 
 export function generateTOTP(secret: string): string {
   const totp = new OTPAuth.TOTP({
-    issuer: 'aimx-backend-app',
+    issuer: 'ASP-RCM',
     label: 'jayakumar@yopmail.com',
     algorithm: 'SHA1',
     digits: 6,
@@ -88,6 +88,7 @@ export async function enterTOTPInTwoFactorAuthentication(page: Page, secret: str
   } catch {
     logger.error('TOTP entry or login failed');
   }
+  await page.waitForTimeout(1000); // wait for any post-login redirects
 }
 
 export async function verifyDashboardElements(page: Page) {

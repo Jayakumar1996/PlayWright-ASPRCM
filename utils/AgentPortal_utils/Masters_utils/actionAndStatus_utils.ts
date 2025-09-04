@@ -36,6 +36,7 @@ export async function clickButtonByRole(page, buttonName: string) {
 }
 
 export async function fillForm(page) {
+  logger.info('Filling form with values');
   await page.getByRole('combobox', { name: 'Select Process' }).click();
   await page.getByRole('option', { name: 'Payment Posting' }).click();
 
@@ -81,7 +82,7 @@ export async function clickButtonIfVisible(page, buttonName: string, timeout: nu
 
 export async function verifyGridValues(page, expectedValues: string[]) {
   logger.info(`Verifying grid contains expected values: ${expectedValues.join(', ')}`);
-  await page.waitForTimeout(3000);
+  await page.waitForTimeout(6000);
   try {
     const tableBody = page.locator('tbody');
 
@@ -218,3 +219,22 @@ export async function deleteFirstActionStatus(page) {
 }
 
 
+export async function selectDropdownOption(page: Page, comboLabel: string, optionName: string) {
+  logger.info(`Selecting "${optionName}" from "${comboLabel}" dropdown`);
+
+  const comboBox = page.getByRole('combobox', { name: comboLabel });
+
+  try {
+    await comboBox.waitFor({ state: 'visible', timeout: 5000 });
+    await comboBox.click();
+
+    const option = page.getByRole('option', { name: optionName, exact: true });
+    await option.waitFor({ state: 'visible', timeout: 5000 });
+    await option.click();
+
+    logger.pass(`Selected "${optionName}" from "${comboLabel}" dropdown`);
+  } catch (error: any) {
+    logger.error(`Failed to select "${optionName}" from "${comboLabel}". Error: ${error.message}`);
+    throw error;
+  }
+}

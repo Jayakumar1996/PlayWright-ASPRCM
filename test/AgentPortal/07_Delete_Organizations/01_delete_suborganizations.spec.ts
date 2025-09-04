@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
-import { clickIfVisible } from 'utils/global_utils';
+import { clickEditButton, clickIfVisible } from 'utils/global_utils';
+import { openSubOrganizationList } from 'utils/AgentPortal_utils/Organization_utils/sub_organization_utils';
+import { deleteClientErrorMessage, deleteSubClient } from 'utils/AgentPortal_utils/Organization_utils/organization-utils';
 
 test.describe('Organization Management', () => {
 
@@ -15,21 +17,20 @@ test.describe('Organization Management', () => {
         await test.step('Navigate to Organizations and open Add New form', async () => {
             await clickIfVisible(page, 'Organizations');
         });
-        await page.getByRole('row', { name: 'Sunrise Dental Care Sunrise' }).getByLabel('Delete undefined').click();
-        await page.getByRole('button', { name: 'Delete' }).click();
-        await expect(page.locator('div').filter({ hasText: 'ErrorCannot delete main' }).nth(2)).toBeVisible();
-        await page.getByText('Cannot delete main client').click();
+        await deleteClientErrorMessage(page, "Sunrise Dental Care Sunrise");
+
     });
 
-    
+
     test('SUB_ORG_TC_05 - Validate that a Sub-Organization can be deleted successfully and is no longer listed in the Sub-Organization grid.', async ({ page }) => {
-         await test.step('Navigate to Organizations and open Add New form', async () => {
+        await test.step('Navigate to Organizations and open Add New form', async () => {
             await clickIfVisible(page, 'Organizations');
         });
-        await page.getByRole('row', { name: '' }).getByLabel('Delete undefined').click();
-        await page.getByRole('button', { name: 'Delete' }).click();
-        await expect(page.locator('div').filter({ hasText: 'ErrorCannot delete main' }).nth(2)).toBeVisible();
-        await page.getByText('Cannot delete main client').click();
+        await clickEditButton(page, "Sunrise Dental Care Sunrise");
+        await openSubOrganizationList(page);
+        const clientName = 'undefined'; // replace with actual client name
+        await deleteSubClient(page, clientName);
+
     })
 
 })

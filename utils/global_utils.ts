@@ -32,6 +32,7 @@ export async function clickEditButton(page: Page, rowName: string) {
     await rowButton.click();
 
     logger.pass(`Clicked first action button for row: ${rowName}`);
+    await page.waitForTimeout(2000); // Wait for any resulting UI changes
   } catch (error: any) {
     logger.error(
       `Error clicking row action button for ${rowName}: ${error.message}`
@@ -180,6 +181,27 @@ export async function verifyErrorMessage(page: Page, message: string) {
     throw new Error(`Error message "${message}" not found`);
   }
 }
+export async function verifyErrorMessagehasTextNthOccurrence(page: Page, errorText: string, occurrence = 0) {
+  try {
+    logger.info(`Verifying error message contains text: "${errorText}"`);
+    const errorLocator = page.locator('div').filter({ hasText: errorText }).nth(occurrence);
+    await expect(errorLocator).toBeVisible();
+    logger.pass(`Error message "${errorText}" is visible at occurrence ${occurrence}`);
+  } catch (err) {
+    logger.error(`Error message "${errorText}" not visible at occurrence ${occurrence}`, err);
+    throw err;
+  }
+}
+export async function assertTextVisible(page: Page, text: string) {
+  try {
+    logger.info(`Verifying that text "${text}" is visible on the page...`);
+    await expect(page.getByText(text, { exact: true })).toBeVisible();
+    logger.pass(`Text "${text}" is visible`);
+  } catch (err) {
+    logger.error(`Text "${text}" is not visible`, err);
+    throw err;
+  }
+}
 //Search and verify record using assert
 export async function searchAndValidate(page: Page, fieldName: string, value: string, occurrence = 0) {
   try {
@@ -235,7 +257,22 @@ export async function searchAndVerifyNoRecords(page: Page, columnName: string, s
     throw error;
   }
 }
+export async function searchAndVerifyNoRecordsByCell(page: Page, textboxName: string, searchValue: string) {
+  try {
+    logger.info(`Filling "${textboxName}" textbox with value: "${searchValue}"`);
+    const textbox = page.getByRole('textbox', { name: textboxName });
+    await textbox.click();
+    await page.waitForTimeout(2000);
+    await textbox.fill(searchValue);
 
+    logger.info('Verifying "NO RECORDS FOUND" is displayed');
+    await expect(page.getByRole('cell', { name: 'NO RECORDS FOUND' })).toBeVisible();
+    logger.pass('"NO RECORDS FOUND" is visible as expected');
+  } catch (err) {
+    logger.error(`Failed to verify "NO RECORDS FOUND" for "${searchValue}" in "${textboxName}" textbox`, err);
+    throw err;
+  }
+}
 export async function doubleClickSaveAndClose(page: Page) {
   logger.info("Double-clicking Save & Close button");
 
@@ -257,7 +294,7 @@ export async function doubleClickSaveAndClose(page: Page) {
 }
 export async function verifySingleOccurrence(page: Page, text: string) {
   logger.info(`Verifying "${text}" appears exactly once in the table`);
-
+  await page.waitForTimeout(5000);
   try {
     const occurrences = await page.locator('tbody').locator(`text=${text}`).count();
 
@@ -351,5 +388,186 @@ export async function verifyTicketsButtonsPresence(page: Page, buttonNames: stri
       logger.error(`Button "${name}" is not visible`);
       throw new Error(`Button "${name}" not found`);
     }
+  }
+}
+
+// Function to select today's date
+export async function selectTodayDate(page: Page): Promise<void> {
+  logger.info("Selecting today's date from date picker");
+  await page.waitForTimeout(2000);
+  // Open date picker
+  await page.getByRole('button', { name: /choose date/i }).click();
+
+  const today = new Date();
+  const day = today.getDate().toString();
+
+  // Find today's date in the CURRENT month only
+  const todayCell = page
+    .getByRole('gridcell', { name: new RegExp(`^${day}$`) })
+    .filter({ hasNot: page.locator('[aria-hidden="true"], [aria-disabled="true"]') });
+
+  await todayCell.first().click();
+
+  logger.pass(`Selected today's date: ${today.toDateString()}`);
+}
+
+export async function clickAddButton(page: Page, buttonName: string) {
+  logger.info(`Attempting to click the button "${buttonName}"`);
+  await page.waitForTimeout(2000);
+  try {
+    const button = page.getByRole('button', { name: buttonName });
+    await button.waitFor({ state: 'visible', timeout: 5000 });
+    await expect(button).toBeVisible();
+    await button.click();
+    logger.pass(`Button "${buttonName}" clicked successfully`);
+  } catch (error: any) {
+    logger.error(`Failed to click button "${buttonName}". Error: ${error.message}`);
+    throw error;
+  }
+}
+
+export async function exportAndVerify(
+  page: Page,
+  exportType: string, // e.g., 'Export as Excel'
+  userEmail: string    // e.g., 'asprcmtesting4@twilightitsolutions.com'
+) {
+  try {
+    logger.info('Clicking Actions menu...');
+    await page.waitForTimeout(2000);
+    await page.getByText('Actions', { exact: true }).click();
+    logger.pass('Actions menu clicked');
+    await page.waitForTimeout(2000);
+    logger.info(`Selecting "${exportType}" option...`);
+    await page.getByRole('option', { name: exportType }).click();
+    logger.pass(`"${exportType}" option selected`);
+
+    logger.info('Verifying export success toaster...');
+    await expect(page.getByText('Export initiated successfully')).toBeVisible();
+    logger.pass('Export success toaster is visible');
+
+    logger.info('Opening Settings...');
+    await page.getByLabel('Settings').click();
+    logger.pass('Settings opened');
+
+    logger.info('Verifying latest export log entry...');
+    const logText = `${userEmail} updated a export_task`;
+    await expect(page.getByText(logText).first()).toBeVisible();
+    await expect(page.getByRole('main')).toContainText('1 min ago');
+    logger.pass('Export log entry verified successfully');
+
+  } catch (err) {
+    logger.error('Export verification failed', err);
+    throw err;
+  }
+}
+export async function exportAndVerifyStatus(
+  page: Page,
+  exportType: string,      // e.g., 'Export as Excel'
+  userEmail: string         // e.g., 'asprcmtesting4@twilightitsolutions.com'
+) {
+  try {
+    await page.waitForTimeout(2000);
+    logger.info('Clicking Actions menu...');
+    await page.getByText('Actions', { exact: true }).click();
+    logger.pass('Actions menu clicked');
+    await page.waitForTimeout(2000);
+
+    logger.info(`Selecting "${exportType}" option...`);
+    await page.getByRole('option', { name: exportType }).click();
+    logger.pass(`"${exportType}" option selected`);
+
+    logger.info('Verifying export initiated toaster...');
+    await expect(page.getByText('Export initiated successfully')).toBeVisible();
+    logger.pass('Export initiated successfully');
+
+    logger.info('Opening Settings to verify user log...');
+    await page.getByLabel('Settings').click();
+    const logText = `${userEmail} updated a export_task`;
+    await expect(page.getByText(logText).first()).toBeVisible();
+    logger.pass('Export log entry verified');
+
+    logger.info('Navigating to Import & Export section...');
+    await page.getByLabel('import & Export').locator('svg').click();
+    await page.waitForTimeout(2000);
+    await expect(page.getByText('Export Task - Organisations').first()).toBeVisible();
+    // await page.getByLabel('import & Export').click();
+    await page.getByLabel('Settings').click();
+
+    logger.info('Verifying export status completion...');
+    await expect(page.locator("(//span[text()='Status changed from IN_PROGRESS to COMPLETED'])[1]")).toContainText('Status changed from IN_PROGRESS to COMPLETED');
+    logger.pass('Export completed successfully');
+
+  } catch (err) {
+    logger.error('Export verification failed', err);
+    throw err;
+  }
+}
+
+export async function exportData(page: Page, exportType: string) {
+  await page.waitForTimeout(2000);
+
+  await page.getByText('Actions').click();
+  logger.info("Actions menu clicked");
+
+  await page.waitForTimeout(2000);
+
+  const exportOption = page.getByRole('option', { name: `${exportType}` });
+
+  try {
+    await expect(exportOption).toBeVisible({ timeout: 3000 });
+    logger.pass(`Export as ${exportType} option visible`);
+    await exportOption.click();
+    logger.pass(`Export as ${exportType} clicked`);
+  } catch {
+    logger.error(`Export as ${exportType} option not found!`);
+  }
+
+  await page.waitForTimeout(2000);
+}
+export async function navigateToImportExport(page: Page) {
+  await page.waitForTimeout(2000); // keep exactly as in your code
+
+  await page.getByLabel('import & Export').locator('svg').click();
+  logger.info("Navigated to Import & Export");
+
+  await page.waitForTimeout(2000); // keep exactly as in your code
+}
+
+export async function downloadFile(page: Page) {
+  await page.waitForTimeout(2000);
+
+  const downloadButton = page.getByRole('button', { name: 'Download' }).first();
+  const buttonCount = await downloadButton.count();
+
+  if (buttonCount > 0) {
+    logger.info("Download button visible");
+    const downloadPromise = page.waitForEvent('download');
+    await downloadButton.click();
+    const download = await downloadPromise;
+    logger.info(`File Download started: ${await download.suggestedFilename()}`);
+  } else {
+    logger.info("Download button not visible!");
+  }
+
+  await page.waitForTimeout(2000);
+}
+
+export async function clickPrintButton(page: Page, waitBeforeClick = 5000) {
+  const printButton = page.getByRole('button', { name: 'Print' }).first();
+  await page.waitForTimeout(4000);
+  if (await printButton.count() > 0) {
+    logger.info("Print button visible in File Transfer");
+
+    const pagePromise = page.waitForEvent('popup');
+    await page.waitForTimeout(waitBeforeClick);
+    await printButton.click();
+
+    const popupPage = await pagePromise;
+    logger.info("Print Preview window opened successfully");
+
+    return popupPage; // in case you need to interact with print preview
+  } else {
+    logger.info("Print button not found in File Transfer!");
+    return null;
   }
 }
