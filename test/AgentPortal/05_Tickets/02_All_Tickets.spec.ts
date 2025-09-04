@@ -12,7 +12,7 @@ test.describe('All Tickets', () => {
     await loginWithMicrosoftAccount(page);
   });
 
-  test('TC_ATO_001, 002: Verify the UI of All Ticket Operations page matches the approved Figma design.', async ({ page }) => {
+  test('TC_ATO_001: Verify the UI of All Ticket Operations page matches the approved Figma design.', async ({ page }) => {
 
     await test.step('Verify UI elements of All Ticket Operations page', async () => {
       logger.info('Checking presence of UI elements...');
@@ -59,7 +59,7 @@ test.describe('All Tickets', () => {
 
   });
 
-  test('TC_ATO_003, 004, 005,06: Verify that clicking a column header sorts data ascending and descending correctly and Verify search filters display only matching records based on keywords..', async ({ page }) => {
+  test('TC_ATO_003, 004, 005: Verify that clicking a column header sorts data ascending and descending correctly and Verify search filters display only matching records based on keywords..', async ({ page }) => {
 
     // 🔽 Verify sorting and dropdowns
     await verifyDropdownFilter(page, 'Type↑', [

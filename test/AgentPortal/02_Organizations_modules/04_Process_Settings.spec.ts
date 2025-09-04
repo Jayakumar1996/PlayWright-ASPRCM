@@ -19,7 +19,7 @@ test.describe('Process Settings', () => {
     await clickLinkIfVisible(page, 'Process Settings');
   });
  
-  test('PS_TC_02: To verify that unique users can be successfully added in both Operation and Audit sections under Process Settings for the roles of Manager, Supervisor, and Agent.', async ({ page }) => {
+  test('PS_TC_01, 02: To verify that unique users can be successfully added in both Operation and Audit sections under Process Settings for the roles of Manager, Supervisor, and Agent.', async ({ page }) => {
     await assignProcessRoles(page, {
       operationRoles: ['Manager (E-01)', 'Supervisor (E-02)', 'Agent (E-03)'],
       auditRoles: ['QC Manager (E-06)', 'QC Supervisor (E-07)', 'QC Agent (E-08)']

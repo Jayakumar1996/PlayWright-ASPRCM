@@ -5,7 +5,7 @@ import logger from 'utils/logger';
 
 test.describe('Export', () => {
 
-  test('01_Verify user can export data as CSV and download from File Transfer successfully.', async ({ page }) => {
+  test('TC_EXPORT_001: Verify user can export data as CSV and download from File Transfer successfully.', async ({ page }) => {
 
     await test.step('Login', async () => {
       await loginWithMicrosoftAccount(page);
@@ -19,7 +19,7 @@ test.describe('Export', () => {
 
   });
 
-  test('02_Verify user can export data as Excel and download from File Transfer successfully.', async ({ page }) => {
+  test('TC_EXPORT_002,004: Verify user can export data as Excel and download from File Transfer successfully.', async ({ page }) => {
     logger.info("🔹 Test 02: Export as Excel started");
 
     await test.step('Login', async () => {
@@ -36,7 +36,7 @@ test.describe('Export', () => {
 
   });
 
-  test('03_Verify print option opens a print preview window displaying grid data in print format.', async ({ page }) => {
+  test('TC_EXPORT_003:Verify print option opens a print preview window displaying grid data in print format.', async ({ page }) => {
     logger.info("🔹 Test 03: Print option started");
 
     await test.step('Login', async () => {
