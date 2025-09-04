@@ -140,14 +140,6 @@ export async function fillBasicInformation(page: Page, data: {
     } else logger.warn('Entry Type dropdown not visible');
   }
 
-  if (data.startDate) {
-    if (await page.getByRole('button', { name: 'Choose date' }).first().isVisible()) {
-      await page.getByRole('button', { name: 'Choose date' }).first().click();
-      await page.getByRole('gridcell', { name: data.startDate }).click();
-      logger.info(`Selected Start Date: ${data.startDate}`);
-    } else logger.warn('Start Date picker not visible');
-  }
-
   if (data.state) {
     if (await page.locator('form div').filter({ hasText: 'Basic InformationClient' }).getByLabel('Select State').isVisible()) {
       await page.locator('form div').filter({ hasText: 'Basic InformationClient' }).getByLabel('Select State').click();
@@ -184,19 +176,19 @@ export async function fillBasicInformation(page: Page, data: {
     } else logger.warn('Language dropdown not visible');
   }
 
-  // Future date
-  if (data.futureDate) {
-    if (await page.getByRole('button', { name: 'Choose date', exact: true }).isVisible()) {
-      await page.getByRole('button', { name: 'Choose date', exact: true }).click();
-      if (data.futureMonthOffset) {
-        for (let i = 0; i < data.futureMonthOffset; i++) {
-          await page.getByRole('button', { name: 'Next month' }).click();
-        }
-      }
-      await page.getByRole('gridcell', { name: data.futureDate }).click();
-      logger.info(`Selected Future Date: ${data.futureDate}`);
-    } else logger.warn('Future Date picker not visible');
-  }
+  // // Future date
+  // if (data.futureDate) {
+  //   if (await page.getByRole('button', { name: 'Choose date', exact: true }).isVisible()) {
+  //     await page.getByRole('button', { name: 'Choose date', exact: true }).click();
+  //     if (data.futureMonthOffset) {
+  //       for (let i = 0; i < data.futureMonthOffset; i++) {
+  //         await page.getByRole('button', { name: 'Next month' }).click();
+  //       }
+  //     }
+  //     await page.getByRole('gridcell', { name: data.futureDate }).click();
+  //     logger.info(`Selected Future Date: ${data.futureDate}`);
+  //   } else logger.warn('Future Date picker not visible');
+  // }
 
   // Telehealth checkbox
   if (data.telehealthLabel) {

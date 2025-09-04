@@ -48,7 +48,7 @@ export async function verifyToasterMessage(page: Page, message: string) {
 
 export async function addNewOrgRole(page: Page, roleName: string, organisation: string, status: string) {
   logger.info('Starting to add a new Org Role');
-
+  await page.waitForTimeout(2000);
   try {
     // Click "Add New Org Roles and" button
     const addButton = page.getByRole('button', { name: 'Add New Org Roles and' });
@@ -123,7 +123,7 @@ export async function clearSearchTextbox(page: Page, placeholder: string) {
   const textbox = page.locator(`//input[@placeholder="${placeholder}"]`);
   await textbox.waitFor({ state: 'visible', timeout: 5000 });
   await textbox.fill('');
-  
+
   logger.pass(`Search textbox with placeholder "${placeholder}" cleared`);
 }
 

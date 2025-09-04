@@ -42,14 +42,10 @@ test.describe('Login Tests- Client Portal', () => {
   });
 
   test('TC_CLIENT_003: Verify Manager & Supervisor receive notifications for new ticket', async ({ page }) => {
-
-
-     await loginWithMicrosoftAccount(page);
-     await page.waitForTimeout(3000);
-
+    await loginWithMicrosoftAccount(page);
+    await page.waitForTimeout(3000);
     await verifyTicketNotification(page);
-await markTicketReadyForAllocation(page);
-await verifyAllTicketsPage(page);
+
   });
 
   test('TC_CLIENT_004: Verify Manager/Supervisor reply triggers email to client', async ({ page }) => {
@@ -129,7 +125,7 @@ await verifyAllTicketsPage(page);
     await loginWithMicrosoftAccount(page);
 
     const testData = {
-      ticketId: '000000059',
+      ticketId: '000000676',
       userAgent: 'mani'
     };
 

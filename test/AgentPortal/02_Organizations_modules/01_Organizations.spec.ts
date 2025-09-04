@@ -96,6 +96,7 @@ test.describe('Organization Management', () => {
       };
       await verifyOrganizationDetails(page, verifyData);
     });
+    await clickEditButton(page, "Sunrise Dental Care Sunrise");
 
     await test.step('Delete Point of Contact', async () => {
       await deletePointOfContact(page, "Jennifer Collins j.collins@", 1);

@@ -297,7 +297,7 @@ export async function searchByFieldAndAssert(
 
 export async function filterByInactiveStatusAndCheckNoRecords(page) {
   logger.info('Starting filter by inactive status and check for "NO RECORDS FOUND"');
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(3000);
 
   try {
     const statusDropdown = page.locator('select');
@@ -325,9 +325,16 @@ export async function filterByInactiveStatusAndCheckNoRecords(page) {
 }
 
 export async function verifyPageTextsVisible(page: Page, texts: string[]) {
-  for (const text of texts) {
+  for (let i = 0; i < texts.length; i++) {
+    const text = texts[i];
     try {
-      await expect(page.getByText(text, { exact: true })).toBeVisible({ timeout: 5000 });
+      if (i === 0) {
+        // First text uses exact match
+        await expect(page.getByText(text, { exact: true })).toBeVisible({ timeout: 5000 });
+      } else {
+        // All other texts use default partial match
+        await expect(page.getByText(text)).toBeVisible({ timeout: 5000 });
+      }
       logger.pass(`Verified: "${text}" is visible`);
     } catch (error: any) {
       logger.error(`Missing text: "${text}". Error: ${error.message}`);

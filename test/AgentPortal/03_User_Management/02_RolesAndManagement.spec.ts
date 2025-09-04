@@ -98,6 +98,7 @@ test.describe('User Management - Roles and Management tests', () => {
       'Action'
     ]);
 
+
   })
   test('UM_TC_21: Verify disabling global/parent toggle sets child permissions to "No"', async ({ page }) => {
     await navigateToRolesPage(page);

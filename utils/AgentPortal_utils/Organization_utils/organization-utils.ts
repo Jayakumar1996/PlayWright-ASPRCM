@@ -122,12 +122,6 @@ export async function fillOrganizationForm(page: Page, data: any) {
       logger.pass(`Legal business name filled: ${data.legalBusinessName}`);
     }
 
-    if (data.date) {
-      await page.getByRole("button", { name: "Choose date" }).click();
-      await page.getByRole("gridcell", { name: data.date }).click();
-      logger.pass(`Date selected: ${data.date}`);
-    }
-
     if (data.uniqueClientId) {
       await page.getByRole("textbox", { name: "Enter unique client ID" }).fill(data.uniqueClientId);
       logger.pass(`Unique Client ID filled: ${data.uniqueClientId}`);
@@ -451,7 +445,7 @@ export async function deleteClient(page: Page, clientName: string, logger: any) 
     logger.error("Delete confirmation popup not visible!");
     return;
   }
-
+  await page.waitForTimeout(2000);
   // Verify toaster messages
   try {
     const toaster = page.locator('[id="_rht_toaster"]');

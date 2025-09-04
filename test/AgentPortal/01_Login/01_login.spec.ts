@@ -57,7 +57,7 @@ test.describe('Login Tests', () => {
     });
 
     await test.step('Login using valid Microsoft credentials', async () => {
-      await loginWithMicrosoft(page, 'asprcmtesting9@twilightitsolutions.com', 'SmartWork@123');
+      await loginWithMicrosoft(page, 'asprcmtesting10@twilightitsolutions.com', 'SmartWork@123');
     })
     await test.step("Handle Access Denied alert and verify messages", async () => {
       await handleAccessDeniedAlert(page);

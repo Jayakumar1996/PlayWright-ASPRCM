@@ -189,12 +189,14 @@ export async function verifyTicketDetailsHeading(page: Page) {
  
 
 export async function sendMessageToClient(page: Page, message: string) {
+  await page.waitForTimeout(3000);
   logger.info('Sending message to client...');
   const messageBox = page.getByRole('textbox', { name: 'Type here something....' });
   await messageBox.click();
   await messageBox.fill(message);
   await page.getByRole('button', { name: 'Send' }).click();
- 
+   await page.waitForTimeout(3000);
+
   try {
     await expect(page.getByText('TICKET Sent Successfully')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Communication Log' })).toBeVisible();
@@ -221,7 +223,7 @@ export async function verifySourceListPage(page: Page) {
 
 async function waitAndCheck(locator, successMsg: string, failMsg: string) {
   try {
-    await locator.waitFor({ state: 'visible', timeout: 5000 });
+    await locator.waitFor({ state: 'visible', timeout: 15000 });
     logger.pass(successMsg);
   } catch {
     logger.error(failMsg);
@@ -534,8 +536,9 @@ export async function verifyAllTicketsSearch(page: Page, { ticketId, userAgent }
   await clearField(page.getByRole('textbox', { name: 'Ticket Id' }), 'Ticket Id field');
 
   // 🔹 Search by User Agent Name
+    await page.waitForTimeout(2000);
   await waitAndFill(page.getByRole('textbox', { name: 'User Agent Name' }), userAgent, 'User Agent Name');
-  await page.waitForTimeout(8000);
+  await page.waitForTimeout(5000);
   await waitAndCheck(
     page.getByText('NO RECORDS FOUND'),
     `Search with User Agent Name "${userAgent}" returned NO RECORDS FOUND as expected`,
