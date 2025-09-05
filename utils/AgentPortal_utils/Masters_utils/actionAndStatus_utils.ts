@@ -7,7 +7,9 @@ export async function clickLinkIfVisible(page, linkName: string) {
   logger.info(`Checking visibility for link: "${linkName}"`);
   await page.waitForTimeout(2000);
   try {
+    await page.waitForTimeout(2000);
     const link = page.getByRole('link', { name: linkName });
+    await page.waitForTimeout(2000);
 
     await expect(link).toBeVisible();
     await link.click();
@@ -54,7 +56,6 @@ export async function fillForm(page) {
   await page.getByRole('combobox', { name: 'Active' }).click();
   await page.getByRole('option', { name: 'Active', exact: true }).click();
 
-  await clickButtonIfVisible(page, 'Save & Close');
 }
 
 
@@ -108,12 +109,14 @@ export async function searchProcessAndVerifyGrid(page, processName: string, expe
     logger.info(`Starting search for process: "${processName}"`);
 
     // Wait before starting (as in your original code)
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(4000);
 
     const processTextbox = page.getByRole('textbox', { name: 'Process' });
     await processTextbox.click();
+
     await processTextbox.fill(processName);
     logger.pass(`Entered "${processName}" in Process textbox`);
+    await page.waitForTimeout(2000);
 
     // Verify table values
     const tableBody = page.locator('tbody');
@@ -187,7 +190,7 @@ export async function editRowAndFillFollowUp(page, followUpDays: string) {
 }
 
 export async function deleteFirstActionStatus(page) {
-      await page.waitForTimeout(3000);
+  await page.waitForTimeout(3000);
 
   try {
     const deleteRowButton = page.locator("(//button[@aria-label='Delete undefined'])[1]");
