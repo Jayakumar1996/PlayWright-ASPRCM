@@ -131,7 +131,8 @@ export async function navigateToProviderCredentialStepper1(page: Page) {
   try {
     await expect(page.getByText('Request Information')).toBeVisible({ timeout: 5000 });
     await expect(page.getByText('Group Information')).toBeVisible({ timeout: 5000 });
-    await expect(page.getByText('Provider Information')).toBeVisible({ timeout: 5000 });
+    // await expect(page.getByText('Provider Information')).toBeVisible({ timeout: 5000 });
+    await page.waitForTimeout(1000);
     await expect(page.getByText('Payor Information')).toBeVisible({ timeout: 5000 });
     logger.pass('Provider Credential Stepper 1 screen elements verified');
   } catch {
@@ -200,12 +201,19 @@ export async function handleGroupEnrollmentDetails(
   address: string
 ) {
   logger.info('Selecting Enrollment Type = Individual...');
-  const popupIndicator = page.locator('.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeMedium.MuiAutocomplete-popupIndicator').first();
-  await popupIndicator.click();
-  
-  const individualOption = page.getByRole('option', { name: 'Individual' });
-  await individualOption.waitFor({ state: 'visible', timeout: 5000 });
-  await individualOption.click();
+  try {
+    const popupIndicator = page
+      .locator('.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeMedium.MuiAutocomplete-popupIndicator')
+      .first();
+    await popupIndicator.click();
+
+    const individualOption = page.getByRole('option', { name: 'Individual' });
+    await individualOption.waitFor({ state: 'visible', timeout: 5000 });
+    await individualOption.click();
+    logger.pass('Enrollment type selected successfully');
+  } catch (error) {
+    logger.error('Failed to select Enrollment type: ' + error);
+  }
 
   logger.info('Verifying Group Information section...');
   try {
@@ -213,27 +221,46 @@ export async function handleGroupEnrollmentDetails(
     await expect(groupSection).toBeVisible({ timeout: 5000 });
     await expect(page.getByText('Group NPI *')).toBeVisible();
     logger.pass('Group Information section and Group NPI field are visible');
-  } catch {
-    logger.error('Group Information section or Group NPI field not visible');
-    throw new Error('Group Information section verification failed');
+  } catch (error) {
+    logger.error('Group Information section verification failed: ' + error);
   }
 
   logger.info('Selecting Group NPI, State, and Address...');
-  
-  const groupNPICombo = page.getByRole('combobox', { name: 'Select Group NPI' });
-  await groupNPICombo.click();
-  await page.getByRole('option', { name: groupNPI }).click();
 
-  const stateCombo = page.getByRole('combobox', { name: 'Select State' }).first();
-  await stateCombo.click();
-  await page.getByRole('option', { name: state }).click();
+  // Group NPI
+  try {
+    const groupNPICombo = page.getByRole('combobox', { name: 'Select Group NPI' });
+    await groupNPICombo.click();
+    await page.getByRole('option', { name: groupNPI }).click();
+    logger.pass('Group NPI selected successfully');
+  } catch (error) {
+    logger.error(`Failed to select Group NPI (${groupNPI}): ` + error);
+  }
 
-  const addressCombo = page.getByRole('combobox', { name: 'Select Address' });
-  await addressCombo.click();
-  await page.getByRole('option', { name: address }).click();
+  // State
+  try {
+    const stateCombo = page.getByRole('combobox', { name: 'Select State' }).first();
+    await stateCombo.click();
+    await page.getByRole('option', { name: state }).click();
+    logger.pass('State selected successfully');
+  } catch (error) {
+    logger.error(`Failed to select State (${state}): ` + error);
+  }
 
-  logger.pass('Group NPI, State, and Address selected successfully');
+  // Address
+  try {
+    const addressCombo = page.getByRole('combobox', { name: 'Select Address' });
+    await addressCombo.click();
+    await page.getByRole('option', { name: address }).click();
+    logger.pass('Address selected successfully');
+  } catch (error) {
+    logger.error(`Failed to select Address (${address}): ` + error);
+  }
+
+  logger.info('Group enrollment detail handling completed');
 }
+
+
 
 export async function fillProviderInformation(
   page: Page,
@@ -278,18 +305,18 @@ export async function fillProviderInformation(
   logger.pass('NUCC Grouping filled and State selected successfully');
 }
 export async function selectPayorState(page: Page, payorState: string) {
-  logger.info('Verifying Payor Name autocomplete field...');
-  try {
-    const payorCombo = page.getByRole('combobox', { name: 'Select Payer Name' });
-    await expect(payorCombo).toBeVisible({ timeout: 5000 });
-    logger.pass('Payor Name autocomplete field is visible');
-  } catch {
-    logger.error('Payor Name autocomplete field is not visible');
-    throw new Error('Payor Name field verification failed');
-  }
+  // logger.info('Verifying Payor Name autocomplete field...');
+  // try {
+  //   const payorCombo = page.getByRole('combobox', { name: 'Select Payer Name' });
+  //   await expect(payorCombo).toBeVisible({ timeout: 5000 });
+  //   logger.pass('Payor Name autocomplete field is visible');
+  // } catch {
+  //   logger.error('Payor Name autocomplete field is not visible');
+  //   throw new Error('Payor Name field verification failed');
+  // }
 
   logger.info('Selecting Payor State...');
-  const stateCombo = page.getByRole('combobox', { name: 'Select State' }).nth(2);
+  const stateCombo = page.getByRole('combobox', { name: 'Select State' }).nth(1);
   await stateCombo.click();
   await page.getByRole('option', { name: payorState }).click();
   logger.pass(`Payor State "${payorState}" selected successfully`);

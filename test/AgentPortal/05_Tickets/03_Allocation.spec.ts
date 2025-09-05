@@ -47,7 +47,7 @@ test.describe('Allocations', () => {
   test('TC_Provid_Cred_005, 006: Verify Provider Information section is hidden when Enrollment Type = Group.', async ({ page }) => {
 
     await test.step('Login and navigate to allocated ticket Process', async () => {
-      logger.info('🔐 Logging in with Microsoft account and opening Process...');
+      logger.info('Logging in with Microsoft account and opening Process...');
       await loginWithMicrosoftAccount(page);
       await navigateToProviderCredentialStepper1(page);
 
@@ -59,13 +59,13 @@ test.describe('Allocations', () => {
   test('TC_Provid_Cred_007, 008, 009: Verify Group Name is auto-filled after selecting Group NPI.', async ({ page }) => {
 
     await test.step('Login and navigate to allocated ticket Process', async () => {
-      logger.info('🔐 Logging in with Microsoft account and opening Process...');
+      logger.info('Logging in with Microsoft account and opening Process...');
       await loginWithMicrosoftAccount(page);
       await navigateToProviderCredentialStepper1(page);
 
     });
 
-    await handleGroupEnrollmentDetails(page, '1234567890', 'Arizona', 'Main Street, Suite 200');
+    await handleGroupEnrollmentDetails(page, '1234567890', 'Arizona', '1234 Main Street, Suite 200');
 
 
   });
@@ -74,18 +74,21 @@ test.describe('Allocations', () => {
   test('TC_Provid_Cred_010, 011, 012: Verify provider details are auto-filled after selecting Provider NPI.', async ({ page }) => {
 
     await test.step('Login and navigate to allocated ticket Process', async () => {
-      logger.info('🔐 Logging in with Microsoft account and opening Process...');
+      logger.info('Logging in with Microsoft account and opening Process...');
       await loginWithMicrosoftAccount(page);
       await navigateToProviderCredentialStepper1(page);
 
     });
+    await page.getByRole('combobox', { name: 'Select Enrollement Type' }).click();
+    await page.getByRole('option', { name: 'Individual' }).click();
+    
     await fillProviderInformation(page, '64565465', '6464', 'Texas');
   });
 
   test('TC_Provid_Cred_013, 014:Verify Payor Name autocomplete lists payors from Payor Master and verify Payor State dropdown lists all states after Payor selection.', async ({ page }) => {
 
     await test.step('Login and navigate to allocated ticket Process', async () => {
-      logger.info('🔐 Logging in with Microsoft account and opening Process...');
+      logger.info('Logging in with Microsoft account and opening Process...');
       await loginWithMicrosoftAccount(page);
       await navigateToProviderCredentialStepper1(page);
 
