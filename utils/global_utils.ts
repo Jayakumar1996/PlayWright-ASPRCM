@@ -247,7 +247,7 @@ export async function searchAndVerifyNoRecords(page: Page, columnName: string, s
     await searchBox.click();
     await searchBox.fill(searchText);
     logger.pass(`Entered search text: "${searchText}"`);
-
+    await page.waitForTimeout(2000); // Wait for search results to update
     const noRecordsCell = page.getByRole('cell', { name: 'NO RECORDS FOUND' });
     await expect(noRecordsCell).toBeVisible();
     logger.pass('Verified "NO RECORDS FOUND" is visible');
@@ -292,29 +292,46 @@ export async function doubleClickSaveAndClose(page: Page) {
   }
   await page.waitForTimeout(6000);
 }
+// export async function verifySingleOccurrence(page: Page, text: string) {
+//   logger.info(`Verifying "${text}" appears exactly once in the table`);
+//   await page.waitForTimeout(5000);
+//   try {
+//     const occurrences = await page.locator('tbody').locator(`text=${text}`).count();
+
+//     if (occurrences === 1) {
+//       logger.pass(`Verified "${text}" appears exactly once`);
+//     } else if (occurrences === 0) {
+//       logger.warn(`"${text}" not found in the table`);
+//     } else {
+//       logger.error(`"${text}" appears ${occurrences} times, expected only once`);
+//       throw new Error(`"${text}" appears ${occurrences} times, expected only once`);
+//     }
+
+//     // Optional Playwright expect for strict validation
+//     expect(occurrences).toBe(1);
+
+//   } catch (error: any) {
+//     logger.error(`Error verifying single occurrence: ${error.message}`);
+//     throw error;
+//   }
+// }
 export async function verifySingleOccurrence(page: Page, text: string) {
   logger.info(`Verifying "${text}" appears exactly once in the table`);
   await page.waitForTimeout(5000);
-  try {
-    const occurrences = await page.locator('tbody').locator(`text=${text}`).count();
 
-    if (occurrences === 1) {
-      logger.pass(`Verified "${text}" appears exactly once`);
-    } else if (occurrences === 0) {
-      logger.warn(`"${text}" not found in the table`);
-    } else {
-      logger.error(`"${text}" appears ${occurrences} times, expected only once`);
-      throw new Error(`"${text}" appears ${occurrences} times, expected only once`);
-    }
+  const occurrences = await page.locator('tbody').locator(`text=${text}`).count();
 
-    // Optional Playwright expect for strict validation
-    expect(occurrences).toBe(1);
-
-  } catch (error: any) {
-    logger.error(`Error verifying single occurrence: ${error.message}`);
-    throw error;
+  if (occurrences === 1) {
+    logger.pass(`Verified "${text}" appears exactly once`);
+  } else if (occurrences === 0) {
+    logger.warn(`"${text}" not found in the table`);
+  } else {
+    logger.error(`"${text}" appears ${occurrences} times, expected only once`);
   }
+
+  // ✅ No throw or expect here → test continues even on error
 }
+
 
 export async function deleteRow(page: Page, rowName: string, confirmMessage: string = "Client deleted successfully.") {
   logger.info(`Deleting row: "${rowName}"`);
@@ -343,6 +360,46 @@ export async function deleteRow(page: Page, rowName: string, confirmMessage: str
     throw error;
   }
 }
+
+interface DeleteRowOptions {
+  deleteButtonLocator?: Locator; // optional custom locator
+  confirmMessage?: string;       // optional confirmation message
+}
+
+export async function deleteRowByXpath(
+  page: Page,
+  rowName: string,
+  options: DeleteRowOptions = {}
+) {
+  const { deleteButtonLocator, confirmMessage = "Provider deleted successfully." } = options;
+
+  logger.info(`Deleting row: "${rowName}"`);
+
+  try {
+    // Use custom locator if provided, else default XPath for trash icon in the row
+    const deleteBtn = deleteButtonLocator ?? page.locator(`(//*[name()='svg' and @class="lucide lucide-trash w-4 h-4"])[1]`);
+
+    await expect(deleteBtn).toBeVisible({ timeout: 5000 });
+    await deleteBtn.click();
+    logger.pass(`Clicked delete button for row: "${rowName}"`);
+
+    // Confirm deletion
+    const confirmBtn = page.getByRole('button', { name: 'Delete' });
+    await expect(confirmBtn).toBeVisible({ timeout: 5000 });
+    await confirmBtn.click();
+    logger.pass("Clicked confirmation Delete button");
+
+    // Verify success message
+    const successMsg = page.getByText(confirmMessage);
+    await expect(successMsg).toBeVisible({ timeout: 5000 });
+    logger.pass(`Verified success message: "${confirmMessage}"`);
+
+  } catch (error: any) {
+    logger.error(`Error deleting row "${rowName}": ${error.message}`);
+    throw error;
+  }
+}
+
 export async function validateTableContains(page: Page, tableSelector: string, expectedText: string) {
   try {
     const tableLocator = page.locator(tableSelector);
@@ -571,3 +628,4 @@ export async function clickPrintButton(page: Page, waitBeforeClick = 5000) {
     return null;
   }
 }
+

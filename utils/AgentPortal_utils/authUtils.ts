@@ -32,6 +32,22 @@ export async function loginWithMicrosoft(page: Page, email: string, password: st
     logger.error('Microsoft login failed');
   }
 }
+export async function staySignedIn(page: Page){
+ // Wait for heading to appear and click 'No'
+    const staySignedInHeading = page.getByRole('heading', { name: 'Stay signed in?' });
+    await staySignedInHeading.waitFor({ state: 'visible', timeout: 5000 });
+
+    const noButton = page.getByRole('button', { name: 'No' });
+    await noButton.waitFor({ state: 'visible', timeout: 5000 });
+    if (await noButton.isEnabled()) {
+      await noButton.click();
+      logger.pass('Clicked "No" to stay signed in');
+    } else {
+      logger.warn('"No" button not enabled');
+    }
+
+}
+
 
 export async function approveSignInRequest(
   page: Page,
@@ -246,7 +262,74 @@ export async function selectOrgSubOrgProcess(page, organization, subOrganization
 
   logger.pass(`Selected Organization: ${organization}, Sub-Organization: ${subOrganization}, Process: ${process}`);
 }
+export async function selectOrganizationProcess(
+  page: Page,
+  orgName: string,
+  subOrgName: string,
+  process1Name: string,
+  process2Name: string
+) {
+  try {
+    await page.waitForTimeout(3000);
 
+    // Select Organization
+    const orgCombo = page.getByRole('combobox', { name: 'Organization', exact: true });
+    if (await orgCombo.count() > 0) {
+      await orgCombo.click();
+      await page.getByRole('option', { name: orgName }).click();
+      logger.pass(`Organization selected: ${orgName}`);
+    } else {
+      logger.warn('Organization dropdown not found');
+    }
 
+    await page.waitForTimeout(1000);
 
+    // Select Sub-Organization
+    const subOrgCombo = page.getByRole('combobox', { name: 'Sub-Organization' });
+    if (await subOrgCombo.count() > 0) {
+      await subOrgCombo.click();
+      await page.getByRole('option', { name: subOrgName }).click();
+      logger.pass(`Sub-Organization selected: ${subOrgName}`);
+    } else {
+      logger.warn('Sub-Organization dropdown not found');
+    }
+
+    await page.waitForTimeout(1000);
+
+    // Select Process 1
+    const processCombo1 = page.getByRole('combobox', { name: 'Process' }).first();
+    if (await processCombo1.count() > 0) {
+      await processCombo1.click();
+      await page.getByRole('option', { name: process1Name }).click();
+      logger.pass(`Process selected: ${process1Name}`);
+    } else {
+      logger.warn('Process dropdown 1 not found');
+    }
+
+    await page.waitForTimeout(1000);
+
+    // Select Process 2
+    const processCombo2 = page.getByRole('combobox', { name: 'Process' }).nth(1);
+    if (await processCombo2.count() > 0) {
+      await processCombo2.click();
+      await page.getByRole('option', { name: process2Name }).click();
+      logger.pass(`Process selected: ${process2Name}`);
+    } else {
+      logger.warn('Process dropdown 2 not found');
+    }
+
+    await page.waitForTimeout(2000);
+
+    // Verify Tickets label
+    const ticketsLabel = page.getByLabel('Tickets');
+    if (await ticketsLabel.count() > 0) {
+      logger.pass('Tickets label is visible');
+    } else {
+      logger.warn('Tickets label not found');
+    }
+
+  } catch (error: any) {
+    logger.error(`Error in selectOrganizationProcess: ${error.message}`);
+  }
+}
 

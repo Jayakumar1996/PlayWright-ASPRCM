@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
-import { clickEditButton, clickIfVisible, clickSectionalSaveButton, deleteRow, doubleClickSaveAndClose, saveAndClose, searchAndVerify, searchAndVerifyNoRecords, selectRowsPerPage, verifySingleOccurrence, verifySuccessMessage, verifySuccessMessageNotVisible } from 'utils/global_utils';
+import { clickEditButton, clickIfVisible, clickSectionalSaveButton, deleteRow, deleteRowByXpath, doubleClickSaveAndClose, saveAndClose, searchAndVerify, searchAndVerifyNoRecords, selectRowsPerPage, verifySingleOccurrence, verifySuccessMessage, verifySuccessMessageNotVisible } from 'utils/global_utils';
 import { openSubOrganizationList } from 'utils/AgentPortal_utils/Organization_utils/sub_organization_utils';
 import { addAffiliation, addEducation, addLocation, addOtherLegalAndLicense, addResidency, addSpecialty, addTaxonomyDetails, clickAndValidate, clickProviderEditButton, deleteRowByName, deleteWithCancelFlow, deleteWithConfirmFlow, fillAddressAndContact, fillBirthInformation, fillChecklist, fillLegalAndChecklist, fillLegalHistory, fillNpiAndCaqh, fillProviderInformation, navigateAndValidate, uploadDocuments } from 'utils/AgentPortal_utils/Organization_utils/provider_utils';
 import { clickSaveButton } from 'utils/AgentPortal_utils/UserManagement_utils/systemUsers_Utils';
@@ -44,9 +44,6 @@ test.describe('Provider tests', () => {
 
     // Step 5: Fill Birth Information
     await fillBirthInformation(page, {
-      birthMonthYear: 'August 2025',
-      birthYear: '1995',
-      birthDay: '12',
       country: 'USA',
       state: 'Texas',
       city: 'Hooper Bay',
@@ -231,9 +228,16 @@ test.describe('Provider tests', () => {
 
   test('Provider_TC_06: Validate deletion of a Provider record via the Provider table and ensure the confirmation popup works, with the record removed after confirmation.', async ({ page }) => {
     await navigateAndValidate(page, 'Provider', 'Provider Add New Provider');
-    await deleteWithConfirmFlow(page, 'undefined');
-    await verifySuccessMessage(page, 'Provider deleted successfully.');
-    // await expect(page.getByText('Provider deleted successfully.')).toBeVisible();
+       const rowName = 'Dr. Laura Annette Hayes';
+    const confirmMessage = 'Provider deleted successfully.';
+
+    // Optionally, you can pass a custom locator for delete button
+    const customDeleteLocator = page.locator('(//*[name()="svg" and @class="lucide lucide-trash w-4 h-4"])[1]');
+
+    await deleteRowByXpath(page, rowName, {
+      deleteButtonLocator: customDeleteLocator,
+      confirmMessage
+    });
   })
 
   test('Provider_TC_07: Validate that a deleted Provider record cannot be accessed or viewed and a "No record found" message is displayed if an attempt is made.', async ({ page }) => {
@@ -295,9 +299,17 @@ test.describe('Provider tests', () => {
     };
     await fillProviderInformation(page, providerData);
     await doubleClickSaveAndClose(page);
-    await verifySingleOccurrence(page, "michael.carter@healthpartners.com");
-    await deleteRow(page, "Delete undefined");
+    await verifySingleOccurrence(page, "Dr. Michael Jonathan Carter");
+    const rowName = 'Dr. Michael Jonathan Carter';
+    const confirmMessage = 'Provider deleted successfully.';
 
+    // Optionally, you can pass a custom locator for delete button
+    const customDeleteLocator = page.locator('(//*[name()="svg" and @class="lucide lucide-trash w-4 h-4"])[1]');
+
+    await deleteRowByXpath(page, rowName, {
+      deleteButtonLocator: customDeleteLocator,
+      confirmMessage
+    });
   })
   test('Provider_TC_13: Ensure that the Provider grid displays the correct number of rows when different values (10, 25, 50, 100) are selected in the "Rows per page" dropdown.', async ({ page }) => {
     await navigateAndValidate(page, 'Provider', 'Provider Add New Provider');

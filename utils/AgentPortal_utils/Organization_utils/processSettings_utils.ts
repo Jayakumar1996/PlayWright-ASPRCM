@@ -825,3 +825,30 @@ export class toggleDisableUtils {
     });
   }
 }
+
+export async function deleteAssignedUser(page: Page, rowName: string) {
+  try {
+    await page.waitForTimeout(2000);
+
+    const rowButton = page.getByRole('row', { name: rowName }).getByRole('button');
+    if ((await rowButton.count()) > 0) {
+      await rowButton.click();
+      logger.pass(`Clicked action button for row: ${rowName}`);
+
+      const deleteBtn = page.getByRole('button', { name: 'Delete' });
+      if ((await deleteBtn.count()) > 0) {
+        await deleteBtn.click();
+        logger.pass(`Clicked Delete for row: ${rowName}`);
+      } else {
+        logger.warn(`Delete button not found for row: ${rowName}`);
+      }
+    } else {
+      logger.warn(`Row not found: ${rowName}`);
+    }
+
+    await page.waitForTimeout(2000);
+
+  } catch (error: any) {
+    logger.error(`Error deleting assigned user "${rowName}": ${error.message}`);
+  }
+}

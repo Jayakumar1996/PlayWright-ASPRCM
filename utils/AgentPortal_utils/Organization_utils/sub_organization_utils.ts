@@ -74,6 +74,7 @@ export async function openAddSubOrganizationForm(page: Page, buttonName: string 
     throw error;
   }
 }
+
 //Fill form;
 export async function fillBasicInformation(page: Page, data: {
   clientName?: string;
@@ -117,7 +118,7 @@ export async function fillBasicInformation(page: Page, data: {
       logger.info(`Filled Client Email: ${data.email}`);
     } else logger.warn('Client Email textbox not visible');
   }
-
+  await page.waitForTimeout(1000);
   if (data.practiceType) {
     if (await page.getByRole('textbox', { name: 'Enter Text' }).first().isVisible()) {
       await page.getByRole('textbox', { name: 'Enter Text' }).first().fill(data.practiceType);
@@ -131,7 +132,7 @@ export async function fillBasicInformation(page: Page, data: {
       logger.info(`Filled TIN/EIN: ${data.tinEin}`);
     } else logger.warn('TIN/EIN textbox not visible');
   }
-
+  await page.waitForTimeout(1000);
   if (data.entryType) {
     if (await page.getByRole('combobox', { name: 'Select', exact: true }).isVisible()) {
       await page.getByRole('combobox', { name: 'Select', exact: true }).click();
@@ -139,7 +140,7 @@ export async function fillBasicInformation(page: Page, data: {
       logger.info(`Selected Entry Type: ${data.entryType}`);
     } else logger.warn('Entry Type dropdown not visible');
   }
-
+  await page.waitForTimeout(1000);
   if (data.state) {
     if (await page.locator('form div').filter({ hasText: 'Basic InformationClient' }).getByLabel('Select State').isVisible()) {
       await page.locator('form div').filter({ hasText: 'Basic InformationClient' }).getByLabel('Select State').click();
@@ -789,4 +790,65 @@ export async function handleSuccessMessage(page: Page, messageText: string, inde
   } catch {
     logger.warn(`Success message not visible: "${messageText}"`);
   }
+}
+
+export async function editClientBasicInfo(page, logger, {
+  clientName,
+  govEntry,
+  stateFrom,
+  stateTo,
+  medicareId,
+  medicaidId
+}) {
+  logger.info("===== EDIT CLIENT BASIC INFO START =====");
+  await page.waitForTimeout(2000);
+  // Client Name
+  if (await page.getByRole('textbox', { name: 'Enter Text' }).count() > 0) {
+    await page.getByRole('textbox', { name: 'Enter Text' }).click();
+    await page.getByRole('textbox', { name: 'Enter Text' }).press('ControlOrMeta+a');
+    await page.getByRole('textbox', { name: 'Enter Text' }).fill(clientName);
+    logger.info(`Client name entered: ${clientName}`);
+  } else {
+    logger.error("Client name textbox not found");
+  }
+
+  // Government Entry
+  if (await page.getByRole('combobox', { name: 'Government Entry' }).count() > 0) {
+    await page.getByRole('combobox', { name: 'Government Entry' }).click();
+    await page.getByRole('option', { name: govEntry }).click();
+    logger.info(`Government Entry selected: ${govEntry}`);
+  } else {
+    logger.error("Government Entry combobox not found");
+  }
+
+  // State
+  if (await page.locator('form div').filter({ hasText: 'Basic InformationClient' }).getByLabel(stateFrom).count() > 0) {
+    await page.locator('form div').filter({ hasText: 'Basic InformationClient' }).getByLabel(stateFrom).click();
+    await page.getByRole('option', { name: stateTo }).click();
+    logger.info(`State updated: ${stateFrom} → ${stateTo}`);
+  } else {
+    logger.error("State selector not found");
+  }
+
+  // Medicare Group ID
+  if (await page.getByPlaceholder('Enter Medicare Group ID').count() > 0) {
+    await page.getByPlaceholder('Enter Medicare Group ID').click();
+    await page.getByPlaceholder('Enter Medicare Group ID').press('ControlOrMeta+a');
+    await page.getByPlaceholder('Enter Medicare Group ID').fill(medicareId);
+    logger.info(`Medicare Group ID entered: ${medicareId}`);
+  } else {
+    logger.error("Medicare Group ID field not found");
+  }
+
+  // Medicaid Group ID
+  if (await page.getByPlaceholder('Enter Medicaid Group ID').count() > 0) {
+    await page.getByPlaceholder('Enter Medicaid Group ID').click();
+    await page.getByPlaceholder('Enter Medicaid Group ID').press('ControlOrMeta+a');
+    await page.getByPlaceholder('Enter Medicaid Group ID').fill(medicaidId);
+    logger.info(`Medicaid Group ID entered: ${medicaidId}`);
+  } else {
+    logger.error("Medicaid Group ID field not found");
+  }
+
+  logger.info("===== EDIT CLIENT BASIC INFO END =====");
 }

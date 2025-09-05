@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
 import { clickEditButton, clickIfVisible, deleteRow, doubleClickSaveAndClose, handleErrorMessage, saveAndClose, searchAndValidate, searchAndVerify, searchAndVerifyNoRecords, selectRowsPerPage, validateTableContains, verifySingleOccurrence } from 'utils/global_utils';
-import { fillAutomationMapping, fillBasicInformation, fillContactInformation, fillCredentialingContact, fillDocumentUpload, fillLicensureAccreditation, fillNpiDetails, fillOperatingHours, fillOtherLoginDetails, fillOwnershipDetails, fillPointOfContact, fillPracticeLocation, fillTaxonomyDetails, handleSuccessMessage, openAddSubOrganizationForm, openSubOrganizationList, selectCheckboxes, verifyDashboardLinks } from 'utils/AgentPortal_utils/Organization_utils/sub_organization_utils';
+import { editClientBasicInfo, fillAutomationMapping, fillBasicInformation, fillContactInformation, fillCredentialingContact, fillDocumentUpload, fillLicensureAccreditation, fillNpiDetails, fillOperatingHours, fillOtherLoginDetails, fillOwnershipDetails, fillPointOfContact, fillPracticeLocation, fillTaxonomyDetails, handleSuccessMessage, openAddSubOrganizationForm, openSubOrganizationList, selectCheckboxes, verifyDashboardLinks } from 'utils/AgentPortal_utils/Organization_utils/sub_organization_utils';
 
 test.describe('Sub Organization Management', () => {
 
@@ -214,17 +214,16 @@ test.describe('Sub Organization Management', () => {
 
     // Click "Edit Sub Organizations"
     await clickEditButton(page, "Horizon Family Clinic, LLC");
-    // --- Fill Basic Information ---
-    const clientData = {
+    // --- Edit Basic Information ---
+    await editClientBasicInfo(page, logger, {
+      clientName: "Medicine Clinic Center",
+      govEntry: "Pvt Ltd",
+      stateFrom: "Texas",
+      stateTo: "Vermont",
+      medicareId: "1234567",
+      medicaidId: "9876543"
+    });
 
-      practiceType: "Medicine Clinic center",
-      entryType: "Pvt Ltd",
-      state: "Utah",
-      medicareGroupId: "1234567",
-      medicaidGroupId: "9876543",
-
-    };
-    await fillBasicInformation(page, clientData);
     await saveAndClose(page);
     await handleSuccessMessage(page, "SuccessUpdated successfully.", 2);
 
