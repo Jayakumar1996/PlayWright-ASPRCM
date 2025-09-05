@@ -1,6 +1,7 @@
 import { expect, Page } from '@playwright/test';
 import logger from 'utils/logger';
 export async function userManagementNavigation(page: Page) {
+  await page.waitForTimeout(2000);
   const locator = page.getByLabel('User Management');
 
   if (await locator.isVisible().catch(() => false)) {
@@ -214,12 +215,12 @@ export async function handleDuplicateUserError(page) {
   }
 }
 
-export async function searchAndVerifyUserInTable(page: Page, user: { 
-  employeeId: string, 
-  name: string, 
-  email: string, 
-  role: string, 
-  status: 'Active' | 'Inactive' 
+export async function searchAndVerifyUserInTable(page: Page, user: {
+  employeeId: string,
+  name: string,
+  email: string,
+  role: string,
+  status: 'Active' | 'Inactive'
 }) {
   logger.info(`Starting search for user with email: "${user.email}"`);
 

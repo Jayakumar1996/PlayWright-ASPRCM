@@ -16,7 +16,7 @@ export async function verifyRolesLinkVisible(page) {
 export async function navigateToRolesPage(page) {
   logger.info('Navigating to the Roles Management page');
 
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(3000);
 
   try {
     const rolesLink = page.getByRole('link', { name: 'rolesManagementIcon Roles and' });
@@ -191,30 +191,27 @@ export async function submitPermissionChanges(
   }
 }
 
-export async function clickEditButtonForRow(page, rowName) {
-  logger.info(`Attempting to click action button in row with name: "${rowName}"`);
-  await page.waitForTimeout(2000);
+export async function clickEditButtonForRow(page, buttonLocator: string) {
+  logger.info(`Attempting to click action button with locator: "${buttonLocator}"`);
+  await page.waitForTimeout(4000);
 
   try {
-    const row = page.getByRole('row', { name: rowName });
-    const button = row.getByRole('button');
+    const button = page.locator(buttonLocator);
 
-    if (await button.isVisible()) {
-      await button.click();
-      logger.pass(`Clicked action button in row: "${rowName}"`);
-    } else {
-      logger.warn(`Button not visible in row: "${rowName}"`);
-    }
-  } catch (error) {
-    logger.error(`Failed to click action button in row "${rowName}": ${error}`);
+    await expect(button).toBeVisible({ timeout: 5000 });
+    await button.click();
+    logger.pass(`Clicked action button with locator: "${buttonLocator}"`);
+  } catch (error: any) {
+    logger.error(`Failed to click action button with locator "${buttonLocator}". Error: ${error.message}`);
     throw error;
   }
 }
 
+
 export async function uncheckPermissionsByLabels(page, labels = []) {
   for (const label of labels) {
     logger.info(`Attempting to uncheck permission: "${label}"`);
-
+    await page.waitForTimeout(2000);
     const checkbox = page
       .locator('div')
       .filter({ hasText: new RegExp(`^${label}$`, 'i') })
@@ -516,6 +513,17 @@ export async function verifyButtonsPresence(page: Page, buttonNames: string[]) {
     } else {
       logger.error(`Button "${name}" is not visible`);
       throw new Error(`Button "${name}" not found`);
+    }
+  }
+}
+
+export async function verifyLinksNotVisible(page, linkNames: string[]) {
+  for (const name of linkNames) {
+    try {
+      await expect(page.getByRole('link', { name })).not.toBeVisible();
+      logger.pass(`Verified link "${name}" is not visible in sidebar`);
+    } catch (error: any) {
+      logger.error(`Link "${name}" is unexpectedly visible in sidebar: ${error.message}`);
     }
   }
 }

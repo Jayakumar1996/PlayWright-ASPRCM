@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { clientBaseURL } from 'playwright.config';
-import { approveSignInRequest, loginWithMicrosoftAccount, logoutUser, navigateToLoginPage, selectOrgSubOrgProcess } from 'utils/AgentPortal_utils/authUtils';
+import { approveSignInRequest, loginWithMicrosoftAccount, logoutUser, navigateToLoginPage, selectOrgSubOrgProcess, staySignedIn } from 'utils/AgentPortal_utils/authUtils';
 import { clickLinkIfVisible } from 'utils/AgentPortal_utils/Masters_utils/actionAndStatus_utils';
-import { addNewOrgRole, clearSearchTextbox, clickAddButtonIfVisible, clickFirstButtonInRow, deleteRowAndVerify, searchAndVerifyText, verifyAriaSnapshotWithChecked, verifyOrganizationsMenuVisibility, verifyToasterMessage } from 'utils/AgentPortal_utils/UserManagement_utils/org_rolesAndManagements_utils';
+import { addNewOrgRole, clearSearchTextbox, clickAddButtonIfVisible, clickFirstButtonInRow, deleteRowAndVerify, searchAndVerifyText, verifyAriaSnapshotWithChecked, verifyOrganizationsMenuVisibilityNo, verifyOrganizationsMenuVisibilityYes, verifyToasterMessage } from 'utils/AgentPortal_utils/UserManagement_utils/org_rolesAndManagements_utils';
 import { checkModuleCheckbox, clickModuleButton, submitPermissionChanges, uncheckCheckboxWithWait, verifyAriaSnapshot } from 'utils/AgentPortal_utils/UserManagement_utils/rolesAndManagements_utils';
 import { clickSaveButton, userManagementNavigation } from 'utils/AgentPortal_utils/UserManagement_utils/systemUsers_Utils';
 import { verifyInitialPageElements, performLoginViaAuthenticatorApp, enterTOTPInTwoFactorAuthentication } from 'utils/ClientPortal_utils/clientAuthUtils';
@@ -41,7 +41,7 @@ test.describe('User Management - Org Roles and Managements', () => {
     await clickSaveButton(page);
     await verifySuccessMessage(page, 'Success');
 
-    
+
   })
 
 
@@ -163,13 +163,17 @@ test.describe('User Management - Org Roles and Managements', () => {
       await performLoginViaAuthenticatorApp(page, 'jk@yopmail.com');
       await enterTOTPInTwoFactorAuthentication(page, 'LNXGSH36E4NGCSTS');
 
-      await verifyOrganizationsMenuVisibility(page);
+      await verifyOrganizationsMenuVisibilityNo(page);
       await page.waitForTimeout(2000)
     });
     await test.step('Login into application', async () => {
       logger.info('Logging in with Microsoft Account...');
       await navigateToLoginPage(page);
       await page.getByRole('button', { name: 'Login with Microsoft' }).click();
+      await page.locator('[data-test-id="asprcmtesting4@twilightitsolutions.com"]').click();
+      await page.getByRole('textbox', { name: 'Enter the password for' }).fill('SmartWork@123');
+      await page.getByRole('button', { name: 'Sign in' }).click();
+      await staySignedIn(page);
       await selectOrgSubOrgProcess(page, 'Acme Technologies Pvt. Ltd.', 'MedCare Health Services', 'Provider Credentialing');
 
     });
@@ -213,7 +217,7 @@ test.describe('User Management - Org Roles and Managements', () => {
       await performLoginViaAuthenticatorApp(page, 'jk@yopmail.com');
       await enterTOTPInTwoFactorAuthentication(page, 'LNXGSH36E4NGCSTS');
       await page.waitForTimeout(2000);
-      await verifyOrganizationsMenuVisibility(page);
+      await verifyOrganizationsMenuVisibilityYes(page);
 
     })
 
@@ -221,8 +225,9 @@ test.describe('User Management - Org Roles and Managements', () => {
 
   test('UM_TC_39: Delete System User Record', async ({ page }) => {
     await userManagementNavigation(page);
+    await clickLinkIfVisible(page, 'orgRolesIcon Org Roles and');
     await page.waitForTimeout(2000);
-    await deleteRowAndVerify(page, 'Supervisor MAIN ORGANISATION', 'Organization Roles deleted');
+    await deleteRowAndVerify(page, 'Supervisor MAIN ORGANISATION', 'Organization Roles deleted successfully.');
 
 
   })

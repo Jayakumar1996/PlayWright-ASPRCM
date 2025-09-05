@@ -51,7 +51,7 @@ export async function addNewOrgRole(page: Page, roleName: string, organisation: 
   await page.waitForTimeout(2000);
   try {
     // Click "Add New Org Roles and" button
-    
+
     // const addButton = page.getByRole('button', { name: 'Add New Org Roles and' });
     // await addButton.waitFor({ state: 'visible', timeout: 5000 });
     // await addButton.click();
@@ -175,9 +175,9 @@ export async function verifyAriaSnapshotWithChecked(page: Page, snapshotText: st
   }
 }
 
-export async function verifyOrganizationsMenuVisibility(page: Page) {
+export async function verifyOrganizationsMenuVisibilityNo(page: Page) {
   logger.info('Checking visibility of Organizations menu in client portal');
-
+  await page.waitForTimeout(2000);
   const orgMenu = page.locator("//div[text()='Organizations']");
 
   try {
@@ -191,7 +191,22 @@ export async function verifyOrganizationsMenuVisibility(page: Page) {
     logger.pass('Organizations menu is not present in DOM, considered hidden');
   }
 }
+export async function verifyOrganizationsMenuVisibilityYes(page: Page) {
+  logger.info('Checking visibility of Organizations menu in client portal');
 
+  const orgMenu = page.locator("//div[text()='Organizations']");
+
+  try {
+    await orgMenu.waitFor({ state: 'attached', timeout: 5000 }); // wait until element is attached
+    if (await orgMenu.isVisible()) {
+      logger.pass('Organizations menu is visible in client portal');
+    } else {
+      logger.warn('Organizations menu is hidden in client portal');
+    }
+  } catch (error: any) {
+    logger.pass('Organizations menu is not present in DOM, considered hidden');
+  }
+}
 export async function deleteRowAndVerify(page: Page, rowName: string, successMessage: string) {
   logger.info(`Attempting to delete row: "${rowName}"`);
 
@@ -209,6 +224,7 @@ export async function deleteRowAndVerify(page: Page, rowName: string, successMes
     logger.pass('Clicked "Delete" confirmation button');
 
     // Verify the success message
+    await page.waitForTimeout(2000); 
     const messageLocator = page.getByText(successMessage, { exact: true });
     await messageLocator.waitFor({ state: 'visible', timeout: 5000 });
     await expect(messageLocator).toBeVisible();

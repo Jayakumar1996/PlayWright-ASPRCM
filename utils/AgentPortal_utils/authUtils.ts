@@ -32,19 +32,19 @@ export async function loginWithMicrosoft(page: Page, email: string, password: st
     logger.error('Microsoft login failed');
   }
 }
-export async function staySignedIn(page: Page){
- // Wait for heading to appear and click 'No'
-    const staySignedInHeading = page.getByRole('heading', { name: 'Stay signed in?' });
-    await staySignedInHeading.waitFor({ state: 'visible', timeout: 5000 });
+export async function staySignedIn(page: Page) {
+  // Wait for heading to appear and click 'No'
+  const staySignedInHeading = page.getByRole('heading', { name: 'Stay signed in?' });
+  await staySignedInHeading.waitFor({ state: 'visible', timeout: 5000 });
 
-    const noButton = page.getByRole('button', { name: 'No' });
-    await noButton.waitFor({ state: 'visible', timeout: 5000 });
-    if (await noButton.isEnabled()) {
-      await noButton.click();
-      logger.pass('Clicked "No" to stay signed in');
-    } else {
-      logger.warn('"No" button not enabled');
-    }
+  const noButton = page.getByRole('button', { name: 'No' });
+  await noButton.waitFor({ state: 'visible', timeout: 5000 });
+  if (await noButton.isEnabled()) {
+    await noButton.click();
+    logger.pass('Clicked "No" to stay signed in');
+  } else {
+    logger.warn('"No" button not enabled');
+  }
 
 }
 
@@ -205,10 +205,10 @@ export async function logoutUser(page, userEmail) {
     // Wait for the user email option to appear instead of fixed timeout
     const emailOption = page.locator(`[data-test-id="${userEmail}"]`);
     await emailOption.waitFor({ state: 'visible', timeout: 5000 }); // waits up to 5 seconds
-
+    await page.waitForTimeout(1000);
     await emailOption.click();
     logger.pass(`Clicked on user email: ${userEmail}`);
-    
+
   } catch (error) {
     logger.error(`Logout process failed: ${error}`);
     throw error;

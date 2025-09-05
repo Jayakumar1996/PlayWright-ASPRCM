@@ -70,6 +70,7 @@ export function generateTOTP(secret: string): string {
 
 export async function enterTOTPInTwoFactorAuthentication(page: Page, secret: string) {
   try {
+    await page.waitForTimeout(1000); 
     await expect(page.getByRole('heading', { name: 'Two-factor authentication' })).toBeVisible();
     await expect(page.getByText('Enter the code from your')).toBeVisible();
 

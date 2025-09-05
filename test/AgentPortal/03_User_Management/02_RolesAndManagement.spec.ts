@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount, loginWithMicrosoftAnotherAccount, logoutUser, navigateToLoginPage, selectOrgSubOrgProcess } from 'utils/AgentPortal_utils/authUtils';
 import { clickLinkIfVisible } from 'utils/AgentPortal_utils/Masters_utils/actionAndStatus_utils';
-import { checkModuleCheckbox, clickActionAndVerifyOption, clickEditButtonForRow, clickEditRoleButtonByIndex, clickModuleButton, clickRadioButton, clickSubmitButton, closeActionMenu, filterByInactiveStatusAndCheckNoRecords, navigateToRolesPage, recheckPermissionDuringRoleEdit, searchByFieldAndAssert, submitPermissionChanges, uncheckCheckboxWithWait, uncheckModuleAndVerifySnapshot, uncheckModuleCheckbox, uncheckPermissionAndSubmit, uncheckPermissionsByLabels, verifyAndCheckCheckbox, verifyAriaSnapshot, verifyButtonsPresence, verifyPageTextsVisible, verifyRolesLinkVisible } from 'utils/AgentPortal_utils/UserManagement_utils/rolesAndManagements_utils';
+import { checkModuleCheckbox, clickActionAndVerifyOption, clickEditButtonForRow, clickEditRoleButtonByIndex, clickModuleButton, clickRadioButton, clickSubmitButton, closeActionMenu, filterByInactiveStatusAndCheckNoRecords, navigateToRolesPage, recheckPermissionDuringRoleEdit, searchByFieldAndAssert, submitPermissionChanges, uncheckCheckboxWithWait, uncheckModuleAndVerifySnapshot, uncheckModuleCheckbox, uncheckPermissionAndSubmit, uncheckPermissionsByLabels, verifyAndCheckCheckbox, verifyAriaSnapshot, verifyButtonsPresence, verifyLinksNotVisible, verifyPageTextsVisible, verifyRolesLinkVisible } from 'utils/AgentPortal_utils/UserManagement_utils/rolesAndManagements_utils';
 import { searchUserByNameAndExpectNoRecords, userManagementNavigation } from 'utils/AgentPortal_utils/UserManagement_utils/systemUsers_Utils';
 import { clickIfVisible, verifyTicketsButtonsPresence } from 'utils/global_utils';
 import logger from 'utils/logger';
@@ -55,7 +55,7 @@ test.describe('User Management - Roles and Management tests', () => {
     await navigateToRolesPage(page);
 
     //update role
-    await clickEditButtonForRow(page, 'QC Agent Audit 10-08-2025 28-');
+    await clickEditButtonForRow(page, '(//button[@class="p-1 text-blue-600 hover:text-blue-800"])[4]');
 
     await uncheckPermissionsByLabels(page, [
       'Roles And Managements',
@@ -78,11 +78,14 @@ test.describe('User Management - Roles and Management tests', () => {
     await navigateToRolesPage(page);
 
     //verify these module not present so click should not happen
-    await clickEditButtonForRow(page, 'QC Agent Audit 10-08-2025 28-');
+    await clickEditButtonForRow(page, '(//button[@class="p-1 text-blue-600 hover:text-blue-800"])[4]');
 
     //verify these module not present
-    // await expect(page.getByRole('link', { name: 'rolesManagementIcon Roles and' })).not.toBeVisible();
-    // await expect(page.getByRole('link', { name: 'orgRolesIcon Org Roles and' })).not.toBeVisible();
+    await verifyLinksNotVisible(page, [
+      'rolesManagementIcon Roles and',
+      'orgRolesIcon Org Roles and'
+    ]);
+
   })
 
   test('UM_TC_19: Verify the UI is displayed as per Figma', async ({ page }) => {
