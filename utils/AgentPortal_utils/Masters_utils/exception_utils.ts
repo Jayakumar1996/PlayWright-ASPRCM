@@ -1,4 +1,4 @@
-import { expect, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 import logger from 'utils/logger';
 
 
@@ -87,8 +87,11 @@ export async function editExceptionButton(page: Page) {
 
 export async function verifyExceptionPageHeaders(page: Page) {
   logger.info('Verifying Exception page headers...');
+  await page.waitForTimeout(2000);
 
   try {
+
+    await page.waitForTimeout(2000);
     await expect(page.getByText('Exception Add New Exception')).toBeVisible();
     await expect(page.getByText('Process↑')).toBeVisible();
     await expect(page.getByText('Exception↑')).toBeVisible();
@@ -100,6 +103,42 @@ export async function verifyExceptionPageHeaders(page: Page) {
     logger.pass('All Exception page headers verified successfully');
   } catch (error: any) {
     logger.error(`Exception page headers verification failed. Error: ${error.message}`);
+    throw error;
+  }
+}
+export async function deleteException(
+  page: Page,
+  rowName: string,
+  options?: { confirmMessage?: string; deleteButtonLocator?: Locator }
+) {
+  const confirmMessage = options?.confirmMessage ?? 'Exception Type deleted';
+  const deleteButtonLocator = options?.deleteButtonLocator;
+ 
+  logger.info(`Trying to delete Exception: "${rowName}"`);
+ await page.waitForTimeout(2000)
+  try {
+    // Use provided locator if defined, else default to row + label
+    const deleteBtn: Locator =
+      deleteButtonLocator ??
+      page.locator('(//button[@aria-label="Delete undefined"])[1]');
+ 
+    // Wait for delete button and click
+    await expect(deleteBtn).toBeVisible({ timeout: 5000 });
+    await deleteBtn.click();
+    logger.pass(`Clicked delete button for Exception row: "${rowName}"`);
+ 
+    // Wait for confirm Delete button and click
+    const confirmBtn = page.getByRole('button', { name: 'Delete' });
+    await expect(confirmBtn).toBeVisible({ timeout: 5000 });
+    await confirmBtn.click();
+    logger.pass('Clicked confirmation Delete button');
+ 
+    // Verify success message
+    const successMsg = page.getByText(confirmMessage);
+    await expect(successMsg).toBeVisible({ timeout: 5000 });
+    logger.pass(`Verified success message: "${confirmMessage}"`);
+  } catch (error: any) {
+    logger.error(`Error deleting Exception "${rowName}": ${error.message}`);
     throw error;
   }
 }

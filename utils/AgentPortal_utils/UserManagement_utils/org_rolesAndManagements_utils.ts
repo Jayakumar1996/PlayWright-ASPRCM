@@ -51,10 +51,11 @@ export async function addNewOrgRole(page: Page, roleName: string, organisation: 
   await page.waitForTimeout(2000);
   try {
     // Click "Add New Org Roles and" button
-    const addButton = page.getByRole('button', { name: 'Add New Org Roles and' });
-    await addButton.waitFor({ state: 'visible', timeout: 5000 });
-    await addButton.click();
-    logger.pass('Clicked "Add New Org Roles and" button');
+    
+    // const addButton = page.getByRole('button', { name: 'Add New Org Roles and' });
+    // await addButton.waitFor({ state: 'visible', timeout: 5000 });
+    // await addButton.click();
+    // logger.pass('Clicked "Add New Org Roles and" button');
 
     // Fill role name
     const textbox = page.getByRole('textbox');
