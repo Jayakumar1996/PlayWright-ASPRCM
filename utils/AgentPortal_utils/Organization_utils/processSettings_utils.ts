@@ -826,29 +826,55 @@ export class toggleDisableUtils {
   }
 }
 
-export async function deleteAssignedUser(page: Page, rowName: string) {
-  try {
-    await page.waitForTimeout(2000);
+// export async function deleteAssignedUser(page: Page, rowName: string) {
+//   try {
+//     await page.waitForTimeout(2000);
 
-    const rowButton = page.getByRole('row', { name: rowName }).getByRole('button');
+//     const rowButton = page.getByRole('row', { name: rowName }).getByRole('button');
+//     if ((await rowButton.count()) > 0) {
+//       await rowButton.click();
+//       logger.pass(`Clicked action button for row: ${rowName}`);
+
+//       const deleteBtn = page.getByRole('button', { name: 'Delete' });
+//       if ((await deleteBtn.count()) > 0) {
+//         await deleteBtn.click();
+//         logger.pass(`Clicked Delete for row: ${rowName}`);
+//       } else {
+//         logger.warn(`Delete button not found for row: ${rowName}`);
+//       }
+//     } else {
+//       logger.warn(`Row not found: ${rowName}`);
+//     }
+
+//     await page.waitForTimeout(2000);
+
+//   } catch (error: any) {
+//     logger.error(`Error deleting assigned user "${rowName}": ${error.message}`);
+//   }
+// }
+export async function deleteAssignedUserByXPath(page: Page, xpath: string) {
+  try {
+    await page.waitForTimeout(5000);
+
+    const rowButton = page.locator(xpath);
     if ((await rowButton.count()) > 0) {
       await rowButton.click();
-      logger.pass(`Clicked action button for row: ${rowName}`);
-
+      logger.pass(`Clicked action button for removing user: ${xpath}`);
+    await page.waitForTimeout(2000);
       const deleteBtn = page.getByRole('button', { name: 'Delete' });
       if ((await deleteBtn.count()) > 0) {
         await deleteBtn.click();
-        logger.pass(`Clicked Delete for row: ${rowName}`);
+        logger.pass(`Clicked Delete for user: ${xpath}`);
       } else {
-        logger.warn(`Delete button not found for row: ${rowName}`);
+        logger.warn(`Delete button not found for XPath: ${xpath}`);
       }
     } else {
-      logger.warn(`Row not found: ${rowName}`);
+      logger.warn(`Button not found for XPath: ${xpath}`);
     }
 
     await page.waitForTimeout(2000);
 
   } catch (error: any) {
-    logger.error(`Error deleting assigned user "${rowName}": ${error.message}`);
+    logger.error(`Error deleting assigned user by XPath "${xpath}": ${error.message}`);
   }
 }

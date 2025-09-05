@@ -4,7 +4,7 @@ import logger from '../../../utils/logger';
 import { clickLinkIfVisible, selectDropdownOption } from 'utils/AgentPortal_utils/Masters_utils/actionAndStatus_utils';
 import { openSubOrganizationList } from 'utils/AgentPortal_utils/Organization_utils/sub_organization_utils';
 import { clickIfVisible, clickEditButton } from 'utils/global_utils';
-import { assignConflictingRoles, assignManagerSupervisor, assignProcessRoles, AuditRolesUtils, AuditRolesUtils1, deleteAssignedUser, ProcessSettingsUtils, RoleAssignmentUtils, RoleAssignmentUtils1, toggleDisableUtils } from 'utils/AgentPortal_utils/Organization_utils/processSettings_utils';
+import { assignConflictingRoles, assignManagerSupervisor, assignProcessRoles, AuditRolesUtils, AuditRolesUtils1, deleteAssignedUserByXPath, ProcessSettingsUtils, RoleAssignmentUtils, RoleAssignmentUtils1, toggleDisableUtils } from 'utils/AgentPortal_utils/Organization_utils/processSettings_utils';
 
 test.describe('Process Settings', () => {
 
@@ -196,9 +196,10 @@ test.describe('Process Settings', () => {
     await clickLinkIfVisible(page, 'Process Settings');
 
     //delete the assigned user
-    await deleteAssignedUser(page, 'Manager (E-01) Supervisor (E-02) Agent (E-03)');
-    await deleteAssignedUser(page, 'Manager (E-01) Supervisor (E-02)');
-    await deleteAssignedUser(page, 'QC Manager (E-06) QC');
+    // await deleteAssignedUser(page, 'Manager (E-01) Supervisor (E-02) Agent (E-03)');
+  await deleteAssignedUserByXPath(page,'(//button[@class="MuiButtonBase-root MuiIconButton-root MuiIconButton-colorError MuiIconButton-sizeMedium css-10bu4wu"])[1]');
+  await deleteAssignedUserByXPath(page,'(//button[@class="MuiButtonBase-root MuiIconButton-root MuiIconButton-colorError MuiIconButton-sizeMedium css-10bu4wu"])[2]');
+  await deleteAssignedUserByXPath(page,'(//button[@class="MuiButtonBase-root MuiIconButton-root MuiIconButton-colorError MuiIconButton-sizeMedium css-10bu4wu"])[3]');
 
     const utils = new toggleDisableUtils(page);
 
