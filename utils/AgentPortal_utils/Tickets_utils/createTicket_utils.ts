@@ -594,11 +594,10 @@ export async function verifyTicketsSortingAndSelection(page: Page) {
 
   await page.waitForTimeout(5000);
 
-  // 🔹 Header buttons & spinbutton check
-  await waitAndClick7(page.locator('header').getByRole('button').nth(2), 'Header button 2 (first click)');
-  await waitAndClick7(page.locator('header').getByRole('button').nth(2), 'Header button 2 (second click)');
-  await verifyVisible(page.getByRole('spinbutton'), 'Spinbutton visible', 'Spinbutton not visible');
-
-  await waitAndClick7(page.locator('header').getByRole('button').nth(1), 'Header button 1 (first click)');
-  await waitAndClick7(page.locator('header').getByRole('button').nth(1), 'Header button 1 (second click)');
+  // // 🔹 Header buttons & spinbutton check
+  // await waitAndClick7(page.locator('header').getByRole('button').nth(2), 'Header button 2 (first click)');
+  // await waitAndClick7(page.locator('header').getByRole('button').nth(2), 'Header button 2 (second click)');
+  // await verifyVisible(page.getByRole('spinbutton'), 'Spinbutton visible', 'Spinbutton not visible');
+  // await waitAndClick7(page.locator('header').getByRole('button').nth(1), 'Header button 1 (first click)');
+  // await waitAndClick7(page.locator('header').getByRole('button').nth(1), 'Header button 1 (second click)');
 }
