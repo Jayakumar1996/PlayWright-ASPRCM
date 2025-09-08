@@ -723,6 +723,7 @@ export async function verifyColumnHeaders(page: Page, headers: string[]) {
  */
 // Main function to validate sorting on all columns
 export async function validateAllColumnSorting(page: Page, tableSelector: string , Index: number) {
+  await page.waitForLoadState('networkidle') // Wait for table to load
   const headers = await page.locator(`${tableSelector} thead tr th`);
   const columnCount = await headers.count();
 
@@ -760,13 +761,13 @@ export async function validateAllColumnSorting(page: Page, tableSelector: string
 
       // Click once for ascending
       await sortClickTarget.click();
-      await page.waitForTimeout(1000); // Replace with smart wait if needed
+      await page.waitForTimeout(2000); // Replace with smart wait if needed
       const ascValues = await getColumnValues(page, tableSelector, colIndex);
       const firstAsc = ascValues[0];
 
       // Click again for descending
       await sortClickTarget.click();
-      await page.waitForTimeout(1000);
+      await page.waitForTimeout(2000);
       const descValues = await getColumnValues(page, tableSelector, colIndex);
       const firstDesc = descValues[0];
 

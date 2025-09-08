@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import { userManagementNavigation, handleLinkByNameToBeVisible, clickAddNewSystemUsersButton, clickSaveButton, expectNameIsRequiredToastVisible, openAddNewSystemUserDrawer, fillNewUserForm, discardNewUserForm, verifyUserAddedToast, handleDuplicateUserError, clickEditButtonForUser, fillDesignationField, deleteUserByName, searchAndVerifyUserInTable, searchAndVerifyUserInTableByObject, searchUserByNameAndExpectNoRecords, verifyDeletedUserReAdd } from 'utils/AgentPortal_utils/UserManagement_utils/systemUsers_Utils';
+import { validateAllColumnSorting, verifyPagination } from 'utils/global_utils';
 import logger from 'utils/logger';
 
 test.describe('User Management - System User tests', () => {
@@ -103,9 +104,19 @@ test.describe('User Management - System User tests', () => {
 
 
   })
+  test('UM_TC_09: Verify Pagination Functionality in System Users Grid', async ({ page }) => {
+    await page.waitForTimeout(3000);
+    await verifyPagination(page, ['25', '50', '100', '250', '500']);
+
+  })
+
+  test('UM_TC_09: Validate the  sorting functionality for existing system user record entries.', async ({ page }) => {
+    await page.waitForTimeout(4000);
+    await validateAllColumnSorting(page, 'table.w-full.bg-white.border-collapse', 0);
+  })
 
   test('UM_TC_11: Verify deleted user can be re-added with same email address', async ({ page }) => {
-    await verifyDeletedUserReAdd(page) 
+    await verifyDeletedUserReAdd(page)
     // Add System User
     await openAddNewSystemUserDrawer(page);
     await fillNewUserForm(page, {

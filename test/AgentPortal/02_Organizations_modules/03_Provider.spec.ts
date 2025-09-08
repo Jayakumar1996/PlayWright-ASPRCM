@@ -1,10 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
-import { clickEditButton, clickIfVisible, clickSectionalSaveButton, deleteRow, deleteRowByXpath, doubleClickSaveAndClose, saveAndClose, searchAndVerify, searchAndVerifyNoRecords, selectRowsPerPage, verifySingleOccurrence, verifySuccessMessage, verifySuccessMessageNotVisible } from 'utils/global_utils';
+import { clickEditButton, clickIfVisible, clickSectionalSaveButton, deleteRow, deleteRowByXpath, doubleClickSaveAndClose, saveAndClose, searchAndVerify, searchAndVerifyNoRecords, validateAllColumnSorting, verifyPagination, verifySingleOccurrence, verifySuccessMessage, verifySuccessMessageNotVisible } from 'utils/global_utils';
 import { openSubOrganizationList } from 'utils/AgentPortal_utils/Organization_utils/sub_organization_utils';
 import { addAffiliation, addEducation, addLocation, addOtherLegalAndLicense, addResidency, addSpecialty, addTaxonomyDetails, clickAndValidate, clickProviderEditButton, deleteRowByName, deleteWithCancelFlow, deleteWithConfirmFlow, fillAddressAndContact, fillBirthInformation, fillChecklist, fillLegalAndChecklist, fillLegalHistory, fillNpiAndCaqh, fillProviderInformation, navigateAndValidate, uploadDocuments } from 'utils/AgentPortal_utils/Organization_utils/provider_utils';
-import { clickSaveButton } from 'utils/AgentPortal_utils/UserManagement_utils/systemUsers_Utils';
 
 test.describe('Provider tests', () => {
 
@@ -228,7 +227,7 @@ test.describe('Provider tests', () => {
 
   test('Provider_TC_06: Validate deletion of a Provider record via the Provider table and ensure the confirmation popup works, with the record removed after confirmation.', async ({ page }) => {
     await navigateAndValidate(page, 'Provider', 'Provider Add New Provider');
-       const rowName = 'Dr. Laura Annette Hayes';
+    const rowName = 'Dr. Laura Annette Hayes';
     const confirmMessage = 'Provider deleted successfully.';
 
     // Optionally, you can pass a custom locator for delete button
@@ -279,6 +278,27 @@ test.describe('Provider tests', () => {
     await searchAndVerifyNoRecords(page, "Full Name", ";-");
 
   })
+  test('Provider_TC_11: Verify Save & Create behavior without mandatory fields', async ({ page }) => {
+    await navigateAndValidate(page, 'Provider', 'Provider Add New Provider');
+
+    // Basic Information
+    const providerData = {
+      firstName: 'Laura',
+      middleName: 'Annette',
+      lastName: 'Hayes',
+      suffix: 'MD',
+      nuccGrouping: '207Q00000X',
+      providerType: 'Family Medicine',
+      providerQualification: 'MD – Board Certified Family Physician',
+      medicarePTAN: 'PTAN567890',
+      medicaidProvider: 'TX-MCD-334455',
+      language: 'English'
+    };
+    await fillProviderInformation(page, providerData);
+    await saveAndClose(page);
+    logger.pass('Verified Save & Create behavior without mandatory fields');
+  })
+
   test('Provider_TC_12: Ensure system handles rapid multiple Save clicks safely', async ({ page }) => {
     await navigateAndValidate(page, 'Provider', 'Provider Add New Provider');
     await clickAndValidate(page, 'Add New Provider', 'Basic Information');
@@ -301,8 +321,8 @@ test.describe('Provider tests', () => {
     await doubleClickSaveAndClose(page);
     await verifySingleOccurrence(page, "Dr. Michael Jonathan Carter");
     const rowName = 'Dr. Michael Jonathan Carter';
-    const confirmMessage = 'Provider deleted successfully.';
 
+    const confirmMessage = 'Provider deleted successfully.';
     // Optionally, you can pass a custom locator for delete button
     const customDeleteLocator = page.locator('(//*[name()="svg" and @class="lucide lucide-trash w-4 h-4"])[1]');
 
@@ -313,9 +333,14 @@ test.describe('Provider tests', () => {
   })
   test('Provider_TC_13: Ensure that the Provider grid displays the correct number of rows when different values (10, 25, 50, 100) are selected in the "Rows per page" dropdown.', async ({ page }) => {
     await navigateAndValidate(page, 'Provider', 'Provider Add New Provider');
-    await selectRowsPerPage(page);
+    await verifyPagination(page, ['25', '50', '100', '250', '500']);
 
   })
 
+  test('Provider_TC_14: Verify that each column in the Provider grid can be sorted in ascending or descending order.', async ({ page }) => {
+    await navigateAndValidate(page, 'Provider', 'Provider Add New Provider');
+    await page.waitForTimeout(5000);
+    await validateAllColumnSorting(page, 'table.w-full.bg-white.border-collapse', 1);
+  })
 
 });

@@ -49,7 +49,7 @@ test.describe('Process Settings', () => {
 
   });
 
-  test('PS_TC_06: Verify that same user cannot be assigned as Agent multiple times – ensure duplicate Agent assignment is blocked.', async ({ page }) => {
+  test('PS_TC_06, 07: Verify that same user cannot be assigned as Agent multiple times – ensure duplicate Agent assignment is blocked.', async ({ page }) => {
     const roleUtils = new RoleAssignmentUtils(page);
 
     // Test data (can be moved to JSON or Excel later)
@@ -83,7 +83,7 @@ test.describe('Process Settings', () => {
 
   });
 
-  test('PS_TC_08: Prevent Supervisor from being assigned to multiple Managers in Operations – verify if supervisor linkage is exclusive.', async ({ page }) => {
+  test('PS_TC_08, 05: Prevent Supervisor from being assigned to multiple Managers in Operations – verify if supervisor linkage is exclusive.', async ({ page }) => {
 
     const utils = new RoleAssignmentUtils1(page);
 

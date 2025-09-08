@@ -3,7 +3,7 @@ import { loginWithMicrosoftAccount, loginWithMicrosoftAnotherAccount, logoutUser
 import { clickLinkIfVisible } from 'utils/AgentPortal_utils/Masters_utils/actionAndStatus_utils';
 import { checkModuleCheckbox, clickActionAndVerifyOption, clickEditButtonForRow, clickEditRoleButtonByIndex, clickModuleButton, clickRadioButton, clickSubmitButton, closeActionMenu, filterByInactiveStatusAndCheckNoRecords, navigateToRolesPage, recheckPermissionDuringRoleEdit, searchByFieldAndAssert, submitPermissionChanges, uncheckCheckboxWithWait, uncheckModuleAndVerifySnapshot, uncheckModuleCheckbox, uncheckPermissionAndSubmit, uncheckPermissionsByLabels, verifyAndCheckCheckbox, verifyAriaSnapshot, verifyButtonsPresence, verifyLinksNotVisible, verifyPageTextsVisible, verifyRolesLinkVisible } from 'utils/AgentPortal_utils/UserManagement_utils/rolesAndManagements_utils';
 import { searchUserByNameAndExpectNoRecords, userManagementNavigation } from 'utils/AgentPortal_utils/UserManagement_utils/systemUsers_Utils';
-import { clickIfVisible, verifyTicketsButtonsPresence } from 'utils/global_utils';
+import { clickIfVisible, validateAllColumnSorting, verifyPagination, verifyTicketsButtonsPresence } from 'utils/global_utils';
 import logger from 'utils/logger';
 
 
@@ -33,7 +33,15 @@ test.describe('User Management - Roles and Management tests', () => {
     await submitPermissionChanges(page);
   });
 
+  test('UM_TC_14: Verify Pagination Functionality in System Users Grid', async ({ page }) => {
+    await verifyPagination(page, ['25', '50', '100', '250', '500']);
 
+  })
+
+  test('UM_TC_15: Validate the  sorting functionality for existing system user record entries.', async ({ page }) => {
+    await page.waitForTimeout(4000);
+    await validateAllColumnSorting(page, 'table.small', 2);
+  })
   test('UM_TC_16: Verify positive search and filter functionality', async ({ page }) => {
     await navigateToRolesPage(page);
 
@@ -51,7 +59,7 @@ test.describe('User Management - Roles and Management tests', () => {
     await searchUserByNameAndExpectNoRecords(page, ';-');
   })
 
-  test('UM_TC_18: Verify updated role is reflected for corresponding user in Agent Portal', async ({ page }) => {
+  test('UM_TC_18, 24: Verify updated role is reflected for corresponding user in Agent Portal', async ({ page }) => {
     await navigateToRolesPage(page);
 
     //update role

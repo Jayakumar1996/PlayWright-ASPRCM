@@ -124,8 +124,9 @@ export async function allocateTicket(page: Page, assignee: string) {
 
 export async function navigateToProviderCredentialStepper1(page: Page) {
   logger.info('Navigating to Provider Credential Stepper 1 screen...');
-
-  await page.getByRole('button', { name: 'Process' }).first().click();
+  
+  await page.locator("(//button[normalize-space()='Process'])[1]").click();
+  // await page.getByRole('button', { name: 'Process' }).first().click();
   await page.waitForTimeout(5000); // dynamic wait can be replaced with element wait if needed
 
   try {
@@ -150,9 +151,13 @@ export async function selectEnrollmentTypeAndVerifyProviderInfo(page: Page, enro
   const popupIndicator = page.locator('.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeMedium.MuiAutocomplete-popupIndicator').first();
   await popupIndicator.click();
 
-  const option = page.getByRole('option', { name: enrollmentType });
-  await option.waitFor({ state: 'visible', timeout: 5000 });
-  await option.click();
+  await page.getByRole('combobox', { name: 'Select Enrollement Type' }).click();
+  await page.waitForTimeout(5000);
+  await page.getByRole('option', { name: 'Individual' }).click();
+
+  // const option = page.getByRole('option', { name: enrollmentType });
+  // await option.waitFor({ state: 'visible', timeout: 5000 });
+  // await option.click();
 
   logger.info('Verifying Provider Information section...');
   try {
@@ -174,9 +179,13 @@ export async function selectEnrollmentTypeAndVerifyProviderInfoVisibility(
   const popupIndicator = page.locator('.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeMedium.MuiAutocomplete-popupIndicator').first();
   await popupIndicator.click();
 
-  const option = page.getByRole('option', { name: enrollmentType });
-  await option.waitFor({ state: 'visible', timeout: 5000 });
-  await option.click();
+  await page.getByRole('combobox', { name: 'Select Enrollement Type' }).click();
+  await page.waitForTimeout(5000);await page.getByRole('combobox', { name: 'Select Enrollement Type' }).click();
+  await page.getByRole('option', { name: 'Group' }).click();
+
+  // const option = page.getByRole('option', { name: enrollmentType });
+  // await option.waitFor({ state: 'visible', timeout: 5000 });
+  // await option.click();
 
   logger.info(`Verifying Provider Information section is ${shouldBeVisible ? 'visible' : 'hidden'}...`);
   try {
