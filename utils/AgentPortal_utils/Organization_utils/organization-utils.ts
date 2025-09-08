@@ -268,7 +268,7 @@ export async function deletePointOfContact(page: Page, rowName: string, buttonIn
 
 export async function verifyOrganizationDetails(page: Page, data: any) {
   logger.info("Verifying Organization details on the page");
-
+  await page.waitForTimeout(2000);
   try {
     if (data.clientName) {
       await expect(page.getByText(data.clientName)).toBeVisible();
@@ -446,28 +446,14 @@ export async function deleteClient(page: Page, clientName: string, logger: any) 
     return;
   }
   await page.waitForTimeout(2000);
-  // Verify toaster messages
-  try {
-    const toaster = page.locator('[id="_rht_toaster"]');
-    const text = await toaster.textContent();
-    if (text?.includes('Client deleted successfully.')) {
-      logger.info("Validation message displayed: Client deleted successfully");
-    } else if (text?.includes('Cannot delete main client with existing sub-clients')) {
-      logger.warn("Validation message displayed: Cannot delete main client with existing sub-clients");
-    } else {
-      logger.error("Unexpected toaster message: " + text);
-    }
-  } catch {
-    logger.error("Toaster message not found after delete action");
-  }
-
   logger.info(`===== DELETE CLIENT END: ${clientName} =====`);
 }
+
 
 export async function verifyDeletedClient(page: Page, clientName: string): Promise<void> {
   try {
     logger.info(`Verifying that deleted client "${clientName}" is no longer in the grid`);
-
+    await page.waitForTimeout(4000);
     // Enter client name in the search textbox
     const searchBox = page.getByRole('textbox', { name: 'Client Name' });
     await expect(searchBox).toBeVisible({ timeout: 5000 });

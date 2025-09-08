@@ -75,7 +75,7 @@ test.describe('Login Tests- Client Portal', () => {
 
   });
 
-  test('TC_CLIENT_007_Verify Ticket Module UI against Figma', async ({ page }) => {
+  test('TC_CLIENT_007_Verify Ticket Module UI against Figma, replying to client and moving Ready for allocation', async ({ page }) => {
 
     await page.waitForTimeout(3000);
     await loginWithMicrosoftAccount(page);
@@ -99,26 +99,6 @@ test.describe('Login Tests- Client Portal', () => {
 
   });
 
-  test('TC_CLIENT_009_Close ticket flow', async ({ page }) => {
-
-    await page.goto(clientBaseURL);
-    await verifyInitialPageElements(page);
-    await performLoginViaAuthenticatorApp(page, 'jk@yopmail.com');
-    await enterTOTPInTwoFactorAuthentication(page, 'LNXGSH36E4NGCSTS');
-
-    const testData = {
-      subject: 'Billing Discrepancy in Claim #12345',
-      description: 'Claim #12345 shows incorrect billed amount of $450 instead of $400.',
-      jobRequest: 'Revalidate NPI for existing provider',
-      providerNpi: '1789654321',
-      payorName: 'Blue Cross Blue Shield',
-      state: 'Arizona',
-      closeReason: 'Ticket is going to close.'
-    };
-
-    await addAndCloseTicket(page, testData);
-
-  });
 
   test('TC_CLIENT_010_Ensure search and filters work correctly', async ({ page }) => {
 

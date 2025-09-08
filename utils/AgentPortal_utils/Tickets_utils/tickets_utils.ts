@@ -124,7 +124,7 @@ export async function allocateTicket(page: Page, assignee: string) {
 
 export async function navigateToProviderCredentialStepper1(page: Page) {
   logger.info('Navigating to Provider Credential Stepper 1 screen...');
-  
+
   await page.getByRole('button', { name: 'Process' }).first().click();
   await page.waitForTimeout(5000); // dynamic wait can be replaced with element wait if needed
 
@@ -304,6 +304,29 @@ export async function fillProviderInformation(
   await page.getByRole('option', { name: state }).click();
   logger.pass('NUCC Grouping filled and State selected successfully');
 }
+export async function selectFirstPayerOption(page: Page) {
+  await page.waitForTimeout(2000); // wait for options to load
+  try {
+    await page.getByRole('combobox', { name: 'Select Payer Name' }).click();
+    // Locate the first option
+    const firstOption = page.locator('(//li[@role="option"])[1]');
+
+    if (await firstOption.count() > 0) {
+      // Get text
+      const optionText = await firstOption.innerText();
+      logger.info(`First option text: ${optionText}`);
+
+      // Click option
+      await firstOption.click();
+      logger.pass(`Clicked first payer option: ${optionText}`);
+    } else {
+      logger.warn('No payer options available to select');
+    }
+  } catch (error: any) {
+    logger.error(`Error selecting first payer option: ${error.message}`);
+  }
+}
+
 export async function selectPayorState(page: Page, payorState: string) {
   // logger.info('Verifying Payor Name autocomplete field...');
   // try {

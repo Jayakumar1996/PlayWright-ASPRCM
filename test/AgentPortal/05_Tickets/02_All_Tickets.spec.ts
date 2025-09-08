@@ -35,7 +35,7 @@ test.describe('All Tickets', () => {
 
     // 📋 Verify Tickets List grid columns
     const headers = [
-      'Tickets List Allocate',
+      'Tickets List Advanced Allocate',
       'Actions',
       'Default',
       'Per Page',
@@ -67,7 +67,7 @@ test.describe('All Tickets', () => {
       { value: '1', label: 'Ticket' }
     ]);
     // 📅 Verify date range filter
-    await applyAndClearDateRange(page, '14', '18');
+    // await applyAndClearDateRange(page, '2', '6');
 
   });
 

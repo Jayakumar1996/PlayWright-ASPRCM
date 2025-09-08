@@ -124,7 +124,7 @@ export async function verifyTicketsModule(page: Page) {
 
 // Negative flow
 export async function loginWithInvalidCredentials(page: Page, email: string, password: string) {
-  logger.warn(`⚠ Attempting login with invalid credentials for: ${email}`);
+  logger.info(`Attempting login with invalid credentials for: ${email}`);
   try {
     await page.getByRole('button', { name: 'Login with Microsoft' }).click();
     await expect(page.getByRole('img', { name: 'Microsoft' })).toBeVisible();
@@ -139,7 +139,7 @@ export async function loginWithInvalidCredentials(page: Page, email: string, pas
     // expect error / failure screen
     await expect(page.getByTestId('secondaryButton')).toBeVisible();
     await page.getByTestId('secondaryButton').click();
-    logger.warn('⚠ Invalid login attempt completed');
+    logger.pass('Invalid login attempt completed');
   } catch (error) {
     logger.error(`Negative login flow failed: ${error}`);
     throw error; // important: rethrow so Playwright marks test as failed
@@ -151,7 +151,7 @@ export async function verifySignInFailure(page: Page) {
   try {
     await expect(page.getByText('Sorry, but we’re having')).toBeVisible();
     await expect(page.locator('#exceptionMessageContainer')).toBeVisible();
-    logger.info('Sign-in failure verified successfully');
+    logger.pass('Sign-in failure verified successfully');
   } catch {
     logger.error('Sign-in failure verification failed');
   }

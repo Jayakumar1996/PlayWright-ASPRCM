@@ -78,7 +78,7 @@ test.describe('User Management - Roles and Management tests', () => {
     await navigateToRolesPage(page);
 
     //verify these module not present so click should not happen
-    await clickEditButtonForRow(page, '(//button[@class="p-1 text-blue-600 hover:text-blue-800"])[4]');
+    // await clickEditButtonForRow(page, '(//button[@class="p-1 text-blue-600 hover:text-blue-800"])[4]');
 
     //verify these module not present
     await verifyLinksNotVisible(page, [

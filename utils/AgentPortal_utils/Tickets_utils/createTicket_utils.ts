@@ -95,13 +95,13 @@ export async function createNewTicket(
   logger.info('Saving the ticket...');
   await waitAndClick(page.getByRole('button', { name: 'Save' }), 'Save button');
 
-await page.waitForTimeout(4000);
-try {
-  await page.getByText('Ticket saved successfully').waitFor({ state: 'visible', timeout: 5000 });
-  logger.pass('Ticket saved successfully');
-} catch (error) {
-  logger.error('Ticket save confirmation toaster not visible');
-}
+  await page.waitForTimeout(4000);
+  try {
+    await page.getByText('Ticket saved successfully').waitFor({ state: 'visible', timeout: 5000 });
+    logger.pass('Ticket saved successfully');
+  } catch (error) {
+    logger.error('Ticket save confirmation toaster not visible');
+  }
 
 }
 
@@ -111,7 +111,7 @@ export async function verifyTicketNotification(page: Page) {
   await page.getByRole('button').filter({ hasText: /^$/ }).first().click();
   await page.waitForTimeout(3000);
   await page.locator('div.flex.items-start').first().click();
- 
+
   try {
     await expect(page.locator('div.flex.items-start').first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Ticket Details' })).toBeVisible();
@@ -121,7 +121,7 @@ export async function verifyTicketNotification(page: Page) {
     throw err;
   }
 }
- 
+
 export async function markTicketReadyForAllocation(page: Page) {
   logger.info('Verifying Ready for Allocation functionality...');
   await page.getByRole('button', { name: 'Source' }).click();
@@ -129,7 +129,7 @@ export async function markTicketReadyForAllocation(page: Page) {
   await page.locator('td:nth-child(8)').first().click();
   await page.getByRole('button', { name: 'Ready for Allocation' }).click();
   await page.waitForTimeout(1000);
- 
+
   try {
     await expect(page.getByRole('button', { name: 'Ready for Allocation' })).toBeVisible();
     await expect(page.getByText('Allocated Successfully')).toBeVisible();
@@ -139,14 +139,14 @@ export async function markTicketReadyForAllocation(page: Page) {
     throw err;
   }
 }
- 
+
 export async function verifyAllTicketsPage(page: Page) {
   logger.info('Verifying All Tickets page and agent allocation...');
   await page.getByRole('button', { name: 'All Tickets' }).click();
   await page.locator("(//button[@title='Allocate'][normalize-space()='Allocate'])[1]").click();
   await page.waitForTimeout(3000);
   await page.getByRole('button', { name: 'Cancel' }).click();
- 
+
   try {
     await expect(page.getByText('Tickets List')).toBeVisible();
     await expect(page.getByText('Agents Allocation')).toBeVisible();
@@ -164,18 +164,18 @@ export async function loginAndOpenTickets(page: Page) {
   await page.waitForTimeout(3000);
   logger.pass('Logged in and Tickets module loaded');
 }
- 
+
 
 export async function openFirstSourceTicket(page: Page) {
   logger.info('Opening Source ticket...');
   await page.getByRole('button', { name: 'Source' }).click();
   await page.waitForTimeout(3000);
- 
+
   const firstViewButton = page.locator("(//button[contains(text(),'View')])[1]");
   await firstViewButton.click();
   logger.pass('Source ticket opened');
 }
- 
+
 
 export async function verifyTicketDetailsHeading(page: Page) {
   logger.info('Verifying Ticket Details heading...');
@@ -186,7 +186,7 @@ export async function verifyTicketDetailsHeading(page: Page) {
     logger.error('Ticket Details heading not visible');
   }
 }
- 
+
 
 export async function sendMessageToClient(page: Page, message: string) {
   await page.waitForTimeout(3000);
@@ -195,7 +195,7 @@ export async function sendMessageToClient(page: Page, message: string) {
   await messageBox.click();
   await messageBox.fill(message);
   await page.getByRole('button', { name: 'Send' }).click();
-   await page.waitForTimeout(3000);
+  await page.waitForTimeout(3000);
 
   try {
     await expect(page.getByText('TICKET Sent Successfully')).toBeVisible();
@@ -205,13 +205,13 @@ export async function sendMessageToClient(page: Page, message: string) {
     logger.error('Message not sent or Communication Log not visible');
   }
 }
- 
+
 
 export async function verifySourceListPage(page: Page) {
   logger.info('Verifying Source List page...');
   await page.getByRole('button', { name: 'Source' }).click();
   await page.waitForTimeout(3000);
- 
+
   try {
     await expect(page.getByText('Source List')).toBeVisible();
     logger.pass('Source List page verified successfully');
@@ -235,7 +235,7 @@ export async function verifyNotificationsAndTickets(page: Page, { notificationMe
   logger.info('Opening notifications...');
   await waitAndClick(page.locator('span').first(), 'Notifications icon');
   await waitAndClick(page.locator('.MuiAvatar-root').first(), 'First notification');
-  
+
   // Validate notification message
   await waitAndCheck(
     page.getByText(notificationMessage).first(),
@@ -311,7 +311,7 @@ export async function verifySourceTicketFlow(page: Page, { messageText }: { mess
     'Ticket sent success message is visible',
     'Ticket sent success message not visible'
   );
-await page.waitForTimeout(3000);
+  await page.waitForTimeout(3000);
   await waitAndCheck(
     page.getByText(messageText),
     `Message "${messageText}" is visible in Communication Log`,
@@ -324,6 +324,13 @@ await page.waitForTimeout(3000);
     page.getByRole('button', { name: 'Ready for Allocation' }),
     'Ready for Allocation button is visible',
     'Ready for Allocation button not visible'
+  );
+
+  // Click the Ready for Allocation button after confirming it's visible
+  logger.info('Clicked Ready for Allocation button...');
+  await waitAndClick(
+    page.getByRole('button', { name: 'Ready for Allocation' }),
+    'Ready for Allocation button'
   );
 }
 
@@ -536,7 +543,7 @@ export async function verifyAllTicketsSearch(page: Page, { ticketId, userAgent }
   await clearField(page.getByRole('textbox', { name: 'Ticket Id' }), 'Ticket Id field');
 
   // 🔹 Search by User Agent Name
-    await page.waitForTimeout(2000);
+  await page.waitForTimeout(2000);
   await waitAndFill(page.getByRole('textbox', { name: 'User Agent Name' }), userAgent, 'User Agent Name');
   await page.waitForTimeout(5000);
   await waitAndCheck(
