@@ -13,7 +13,7 @@ test.describe('Organization Management', () => {
     });
 
 
-    test('Org_TC_15 - Ensure system restricts organisation deletion if linked sub-organizations exist', async ({ page }) => {
+    test('Org_TC_14 - Ensure system restricts organisation deletion if linked sub-organizations exist', async ({ page }) => {
         await test.step('Navigate to Organizations and open Add New form', async () => {
             await clickIfVisible(page, 'Organizations');
         });

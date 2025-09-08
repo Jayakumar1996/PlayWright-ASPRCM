@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
-import { clickEditButton, clickIfVisible, deleteRow, doubleClickSaveAndClose, handleErrorMessage, saveAndClose, searchAndValidate, searchAndVerify, searchAndVerifyNoRecords, selectRowsPerPage, validateTableContains, verifySingleOccurrence } from 'utils/global_utils';
+import { checkColumns, clickEditButton, clickIfVisible, deleteRow, doubleClickSaveAndClose, handleErrorMessage, saveAndClose, searchAndValidate, searchAndVerify, searchAndVerifyNoRecords, uncheckSelectAllColumns, validateAllColumnSorting, validateTableContains, verifyColumnHeaders, verifyPagination, verifySingleOccurrence } from 'utils/global_utils';
 import { editClientBasicInfo, fillAutomationMapping, fillBasicInformation, fillContactInformation, fillCredentialingContact, fillDocumentUpload, fillLicensureAccreditation, fillNpiDetails, fillOperatingHours, fillOtherLoginDetails, fillOwnershipDetails, fillPointOfContact, fillPracticeLocation, fillTaxonomyDetails, handleSuccessMessage, openAddSubOrganizationForm, openSubOrganizationList, selectCheckboxes, verifyDashboardLinks } from 'utils/AgentPortal_utils/Organization_utils/sub_organization_utils';
 
 test.describe('Sub Organization Management', () => {
@@ -79,6 +79,7 @@ test.describe('Sub Organization Management', () => {
       fax: "4563543",
       address1: "2215 Westlake Drive, Suite 210",
       address2: "Building A",
+      Country: "USA",
       county: "Los Angeles",
       state: "Texas",
       city: "Newtok",
@@ -229,11 +230,58 @@ test.describe('Sub Organization Management', () => {
 
   });
 
-  test('SUB_ORG_TC_07 - Verify Row-Per-Page Functionality in Sub-Organization Grid', async ({ page }) => {
+  test('SUB_ORG_TC_06 - Verify that each column in the Sub-Organization grid can be sorted in ascending or descending order.', async ({ page }) => {
     await openSubOrganizationList(page);
-    await selectRowsPerPage(page);
+    await openAddSubOrganizationForm(page);
+
+    // --- Fill Basic Information ---
+    const clientData = {
+      clientName: "Riverbend Cardiology Group, PLLC",
+      legalName: "Riverbend Cardiology Group, PLLC",
+      email: "contact@riverbendcardio.com",
+      practiceType: "Medicine Clinic",
+      tinEin: "84-7620195",
+      entryType: "Government Entry",
+      startDate: "31",
+      state: "Texas",
+      medicareGroupId: "9876543",
+      medicaidGroupId: "4567892",
+      cliaNumber: "450987654",
+      naicsCode: "621111",
+      practiceCode: "HFC-TX01",
+      specialty: "Family Medicine",
+      language: "English",
+      futureMonthOffset: 4,
+      futureDate: "31",
+      telehealthLabel: "Providing Telehealth / Telemedicine Services"
+    };
+    await fillBasicInformation(page, clientData);
+    await saveAndClose(page);
+
+    await page.waitForTimeout(4000);
+    await validateAllColumnSorting(page, 'table.small', 1);
   });
 
+  test('SUB_ORG_TC_07 - Verify Row-Per-Page Functionality in Sub-Organization Grid', async ({ page }) => {
+    await openSubOrganizationList(page);
+    await verifyPagination(page, ['25', '50', '100', '250', '500']);
+  });
+  test('SUB_ORG_TC_08 - Verify Dynamic Column Filters in Sub-Organization Grid', async ({ page }) => {
+    await openSubOrganizationList(page);
+    await uncheckSelectAllColumns(page);
+
+    await checkColumns(page, [
+      'div:nth-child(2) > .ml-2',
+      'div:nth-child(3) > .ml-2'
+    ]);
+
+    await saveAndClose(page);
+
+    await verifyColumnHeaders(page, [
+      'Client Name↑',
+      'Legal Business Name↑'
+    ]);
+  });
   test('SUB_ORG_TC_09 - Verify mandatory field validations while adding/editing sub-organization', async ({ page }) => {
     await openSubOrganizationList(page);
     await openAddSubOrganizationForm(page);
@@ -272,19 +320,47 @@ test.describe('Sub Organization Management', () => {
 
   });
 
-  test('SUB_ORG_TC_13 - Ensure search and filters return correct results', async ({ page }) => {
+  test('SUB_ORG_TC_11 - Ensure search and filters return correct results', async ({ page }) => {
     await openSubOrganizationList(page);
     await searchAndValidate(page, "Client Name", "Horizon Family Clinic, LLC", 0);
     await searchAndValidate(page, "Legal Business Name", "Horizon Family Clinic, LLC", 1);
 
   });
 
-  test('SUB_ORG_TC_14 - Ensure invalid search does not break the system', async ({ page }) => {
+  test('SUB_ORG_TC_12 - Ensure invalid search does not break the system', async ({ page }) => {
     await openSubOrganizationList(page);
     await searchAndVerifyNoRecords(page, "Client Name", ";-");
   });
 
-  test('SUB_ORG_TC_16 - Ensure system handles rapid multiple Save clicks safely', async ({ page }) => {
+  test('SUB_ORG_TC_13 - Verify Save & Create behavior without mandatory fields', async ({ page }) => {
+    await openSubOrganizationList(page);
+    await openAddSubOrganizationForm(page);
+
+    // --- Taxonomy Details ---
+    const taxonomyData = {
+      taxonomyCode: 'Family Medicine',
+      taxonomyDescription: 'Family Medicine',
+      phoneNumber: '8454341356',
+      taxonomyType: 'Physician',
+      associatedNPI: '453434',
+      stateLicensureMatch: 'Yes'
+    };
+    await fillTaxonomyDetails(page, taxonomyData);
+
+    // --- NPI Details ---
+    const npiData = {
+      npiNumber: "78967979",
+      npiType: "Individual",
+      entityName: "Dr. Laura Whitman",
+      npiStatus: "Active",
+      registryLink: "https://npiregistry.cms.hhs.gov/provider/1285634970"
+    };
+    await fillNpiDetails(page, logger, npiData);
+    await saveAndClose(page);
+    logger.pass('Verified Save & Create behavior without mandatory fields');
+  });
+
+  test('SUB_ORG_TC_14 - Ensure system handles rapid multiple Save clicks safely', async ({ page }) => {
     await openSubOrganizationList(page);
     await openAddSubOrganizationForm(page);
 

@@ -1,8 +1,12 @@
 {
   "compilerOptions": {
-    "esModuleInterop": true,                             /*This is for "path" module import*/
-    "baseUrl": ".",                                      /* Specify the base directory to resolve non-relative module names. */
-    "paths": {                                           /* Specify a set of entries that re-map imports to additional lookup locations. */
-    }                             
+    "moduleResolution": "node",
+    "allowSyntheticDefaultImports": true,
+    "module": "commonjs", 
+    "target": "es2015",             // Add this line to target ES2015 or higher
+    "downlevelIteration": true,    // Add this line to support iteration over Set and other iterables in older targets
+    "esModuleInterop": true,
+    "baseUrl": ".",
+    "paths": {}                     
   }
 }

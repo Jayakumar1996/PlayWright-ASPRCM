@@ -366,7 +366,7 @@ export async function addNewPayer1(page: Page, payerData: any) {
         logger.info('Basic Information form opened');
         await page.getByRole('textbox', { name: 'Payor Name' }).fill(payerData.name);
         await page.getByRole('textbox', { name: 'Payor Type' }).fill(payerData.type);
-        logger.info('Filled Basic Information details');
+        logger.pass('Filled Basic Information details');
     } else {
         logger.error('Basic Information form did not open');
         return;
@@ -375,7 +375,7 @@ export async function addNewPayer1(page: Page, payerData: any) {
     // -------------------- Claim Submission --------------------
     await page.getByText('Select Claim Submission Method').click();
     await page.getByRole('option', { name: payerData.claimSubmission }).click();
-    logger.info(`Selected Claim Submission Method: ${payerData.claimSubmission}`);
+    logger.pass(`Selected Claim Submission Method: ${payerData.claimSubmission}`);
 
     // -------------------- Location --------------------
     await page.locator('div').filter({ hasText: /^LocationAdd Row$/ }).getByRole('button').click();

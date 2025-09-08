@@ -199,7 +199,7 @@ test.describe('Process Settings', () => {
     // await deleteAssignedUser(page, 'Manager (E-01) Supervisor (E-02) Agent (E-03)');
   await deleteAssignedUserByXPath(page,'(//button[@class="MuiButtonBase-root MuiIconButton-root MuiIconButton-colorError MuiIconButton-sizeMedium css-10bu4wu"])[1]');
   await deleteAssignedUserByXPath(page,'(//button[@class="MuiButtonBase-root MuiIconButton-root MuiIconButton-colorError MuiIconButton-sizeMedium css-10bu4wu"])[2]');
-  await deleteAssignedUserByXPath(page,'(//button[@class="MuiButtonBase-root MuiIconButton-root MuiIconButton-colorError MuiIconButton-sizeMedium css-10bu4wu"])[3]');
+  // await deleteAssignedUserByXPath(page,'(//button[@class="MuiButtonBase-root MuiIconButton-root MuiIconButton-colorError MuiIconButton-sizeMedium css-10bu4wu"])[3]');
 
     const utils = new toggleDisableUtils(page);
 

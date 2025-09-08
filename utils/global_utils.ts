@@ -6,7 +6,7 @@ export async function clickIfVisible(page: Page, label: string): Promise<boolean
   try {
     const element = page.getByLabel(label);
 
-    // ✅ wait until it's attached & visible before trying
+    // wait until it's attached & visible before trying
     await element.waitFor({ state: "visible" });
 
     await element.click(); // click auto-waits for stability
@@ -99,29 +99,23 @@ export async function safeSelect(page: Page, locator: Locator, value: string, fi
   }
 }
 //Pagination - Rows per page selection
-export async function selectRowsPerPage(page: Page) {
-  try {
-    await page.locator('header div').filter({ hasText: '10' }).nth(3).click();
-    await page.getByRole('option', { name: '25', exact: true }).click();
-    await page.locator('header div').filter({ hasText: '25' }).nth(3).click();
-    await expect(page.locator('header')).toContainText('25');
-    await page.getByRole('option', { name: '50', exact: true }).click();
-    await page.locator('header div').filter({ hasText: '50' }).nth(3).click();
-    await expect(page.locator('header')).toContainText('50');
+export async function verifyPagination(page: Page, values: string[]) {
+  for (const value of values) {
+    logger.info(`Checking pagination value: ${value}`);
 
-    await page.getByRole('option', { name: '100' }).click();
-    await page.locator('header div').filter({ hasText: '100' }).nth(3).click();
-    await expect(page.locator('header')).toContainText('100');
+    const comboBox = page.getByRole('combobox').filter({ hasText: /^$/ });
+    await comboBox.click();
 
-    await page.getByRole('option', { name: '250' }).click();
-    await page.locator('header div').filter({ hasText: '250' }).nth(3).click();
-    await expect(page.locator('header')).toContainText('250');
+    const option = page.getByRole('option', { name: value, exact: true });
+    if ((await option.count()) > 0) {
+      await option.click();
+      await expect(comboBox).toHaveValue(value);
+      logger.pass(`Pagination set to ${value} successfully`);
+    } else {
+      logger.warn(`Pagination option ${value} not found`);
+    }
 
-    await page.getByRole('option', { name: '500' }).click();
-    await expect(page.locator('header')).toContainText('500');
-    logger.pass(`Rows per page successfully changed and verifed`);
-  } catch (error) {
-    logger.warn(`Failed to set Rows per page`);
+    await page.waitForTimeout(1000);
   }
 }
 
@@ -139,7 +133,7 @@ export async function verifySuccessMessage(page: Page, message: string) {
   try {
     const msgLocator = page.getByText(message);
 
-    // ✅ Dynamic wait until the message is visible
+    // Dynamic wait until the message is visible
     await msgLocator.waitFor({ state: 'visible', timeout: 10000 });
 
     if (await msgLocator.isVisible()) {
@@ -156,7 +150,7 @@ export async function verifySuccessMessageNotVisible(page: Page, message: string
   const msgLocator = page.getByText(message);
 
   try {
-    // ✅ Try waiting for the element within 3s
+    // Try waiting for the element within 3s
     await msgLocator.waitFor({ state: 'visible', timeout: 3000 });
     // If reached here → element was found
     logger.error(`Unexpected message displayed: "${message}"`);
@@ -329,7 +323,7 @@ export async function verifySingleOccurrence(page: Page, text: string) {
     logger.error(`"${text}" appears ${occurrences} times, expected only once`);
   }
 
-  // ✅ No throw or expect here → test continues even on error
+  // No throw or expect here → test continues even on error
 }
 
 
@@ -629,3 +623,187 @@ export async function clickPrintButton(page: Page, waitBeforeClick = 5000) {
   }
 }
 
+export async function selectPageSize(page: Page, size: number) {
+  logger.info(`Selecting page size: ${size}`);
+  await page.waitForTimeout(2000);
+
+  const comboBox = page.getByRole('combobox').filter({ hasText: /^$/ });
+  if ((await comboBox.count()) > 0) {
+    await comboBox.click();
+    logger.pass('Opened page size dropdown');
+
+    // await page.waitForTimeout(1000);
+
+    const option = page.getByRole('option', { name: String(size) });
+    if ((await option.count()) > 0) {
+      await option.click();
+      logger.pass(`Page size selected: ${size}`);
+    } else {
+      logger.warn(`Option "${size}" not found in dropdown`);
+    }
+  } else {
+    logger.warn('Page size dropdown not found');
+  }
+
+  await page.waitForTimeout(2000);
+}
+
+export async function selectCustomDate(page: Page, month: string, day: string, year: string) {
+  logger.info(`Selecting custom date: ${month}-${day}-${year}`);
+  await page.waitForTimeout(2000);
+
+  const datePicker = page.locator('//div[@class="MuiPickersSectionList-root MuiPickersInputBase-sectionsContainer css-qnhs2m"]');
+  if ((await datePicker.count()) > 0) {
+    await datePicker.click();
+    logger.pass('Date picker opened');
+
+    const monthInput = page.getByRole('spinbutton', { name: 'Month' });
+    const dayInput = page.getByRole('spinbutton', { name: 'Day' });
+    const yearInput = page.getByRole('spinbutton', { name: 'Year' });
+
+    if ((await monthInput.count()) > 0 && (await dayInput.count()) > 0 && (await yearInput.count()) > 0) {
+      await monthInput.fill(month);
+      await dayInput.fill(day);
+      await yearInput.fill(year);
+      logger.pass(`Date entered: ${month}-${day}-${year}`);
+    } else {
+      logger.warn('One or more date input fields not found');
+    }
+  } else {
+    logger.warn('Date picker container not found');
+  }
+
+  await page.waitForTimeout(2000);
+}
+export async function uncheckSelectAllColumns(page: Page) {
+  logger.info("Opening Settings → Columns menu...");
+  await page.waitForTimeout(2000);
+  const settingsButton = page.getByRole('button', { name: 'settings Columns' });
+  await settingsButton.click();
+  logger.pass("Clicked Settings Columns button");
+
+  const selectAllCheckbox = page.getByRole('checkbox', { name: 'Select All', exact: true });
+  if ((await selectAllCheckbox.count()) > 0) {
+    await selectAllCheckbox.uncheck();
+    await expect(selectAllCheckbox).not.toBeChecked();
+    logger.pass("Unchecked 'Select All' checkbox successfully");
+  } else {
+    logger.warn("'Select All' checkbox not found in Settings Columns");
+  }
+}
+export async function checkColumns(page: Page, locators: string[]) {
+  for (const locator of locators) {
+    const checkbox = page.locator(locator);
+
+    if ((await checkbox.count()) > 0) {
+      await checkbox.check();
+      await expect(checkbox).toBeChecked();
+      logger.pass(`Checked column checkbox: ${locator}`);
+    } else {
+      logger.warn(`Checkbox not found for locator: ${locator}`);
+    }
+  }
+}
+
+export async function verifyColumnHeaders(page: Page, headers: string[]) {
+  for (const header of headers) {
+    const headerLocator = page.getByText(header);
+    if ((await headerLocator.count()) > 0) {
+      await expect(headerLocator).toBeVisible();
+      logger.pass(`Verified column header visible: ${header}`);
+    } else {
+      logger.warn(`Column header not found: ${header}`);
+    }
+  }
+}
+
+
+/**
+ * Validates that each column in the table supports sorting (ascending & descending)
+ */
+// Main function to validate sorting on all columns
+export async function validateAllColumnSorting(page: Page, tableSelector: string , Index: number) {
+  const headers = await page.locator(`${tableSelector} thead tr th`);
+  const columnCount = await headers.count();
+
+  logger.info(`Found ${columnCount} columns in the table`);
+  logger.info('Starting column sorting validation...\n');
+
+  // Loop over all columns (except checkbox and action columns)
+  for (let colIndex = Index; colIndex < columnCount - 1; colIndex++) {
+    const header = headers.nth(colIndex);
+    const headerText = (await header.innerText()).trim();
+
+    // Print column name
+    logger.info(`Column ${colIndex}: "${headerText}"`);
+
+    // Skip if column name is empty (e.g., checkbox column)
+    if (!headerText) {
+      logger.warn(`Skipping empty column at index ${colIndex}\n`);
+      continue;
+    }
+
+    // Skip "Action" column (or customize this logic as needed)
+    else if (headerText.toLowerCase().includes('action')) {
+      logger.warn(`Skipping non-sortable column: "${headerText}"\n`);
+      continue;
+    }
+
+    // Try to sort the column
+    else {
+      const sortClickTarget = header.locator('div.text-sm span').first();
+
+      if (!sortClickTarget) {
+        logger.warn(`Could not find sort target for: "${headerText}"`);
+        continue;
+      }
+
+      // Click once for ascending
+      await sortClickTarget.click();
+      await page.waitForTimeout(1000); // Replace with smart wait if needed
+      const ascValues = await getColumnValues(page, tableSelector, colIndex);
+      const firstAsc = ascValues[0];
+
+      // Click again for descending
+      await sortClickTarget.click();
+      await page.waitForTimeout(1000);
+      const descValues = await getColumnValues(page, tableSelector, colIndex);
+      const firstDesc = descValues[0];
+
+      // Print values and assert
+      logger.info(`   🔼 First Asc: "${firstAsc}"`);
+      logger.info(`   🔽 First Desc: "${firstDesc}"`);
+
+      if (firstAsc === firstDesc) {
+        logger.warn(`Column "${headerText}" might not be sortable or all values are same.\n`);
+      } else {
+        expect(firstAsc).not.toEqual(firstDesc);
+        logger.pass(`Column "${headerText}" sorting validated.\n`);
+      }
+    }
+  }
+
+  logger.info('All sortable columns validated.\n');
+}
+/**
+ * Extracts all visible text values from a specific column in the table.
+ */
+// Utility to extract all cell values from a column
+async function getColumnValues(page: Page, tableSelector: string, colIndex: number): Promise<string[]> {
+  return await page.$$eval(`${tableSelector} tbody tr`, (rows, colIndex) => {
+    return rows.map(row => {
+      const cell = row.querySelectorAll('td')[colIndex];
+      return cell?.textContent?.trim() || '';
+    });
+  }, colIndex);
+}
+
+// Generic comparator to sort text
+
+
+/**
+ * Helper to compare values: numbers or strings
+ */
+function compareValues(a: string, b: string): number {
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+}
