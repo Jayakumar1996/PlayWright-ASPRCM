@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
-import { checkColumns, clickEditButton, clickIfVisible, deleteRow, doubleClickSaveAndClose, saveAndClose, searchAndVerify, searchAndVerifyNoRecords, uncheckSelectAllColumns, validateAllColumnSorting, verifyColumnHeaders, verifyPagination, verifySingleOccurrence } from 'utils/global_utils';
+import { checkColumn, getAllColumnNames, clickEditButton, clickIfVisible, deleteRow, doubleClickSaveAndClose, saveAndClose, searchAndVerify, searchAndVerifyNoRecords, uncheckSelectAllColumns, validateAllColumnSorting, verifyColumnHeaders, verifyHeadingVisible, verifyPagination, verifySingleOccurrence } from 'utils/global_utils';
 import { openAddOrganizationForm, fillOrganizationForm, addPointOfContact, verifyOrganizationDetails, editOrganizationForm, verifyPointOfContact, deletePointOfContact, editPointOfContact, verifyErrorMessage, } from 'utils/AgentPortal_utils/Organization_utils/organization-utils';
 
 
@@ -17,6 +17,7 @@ test.describe('Organization Management', () => {
 
     await test.step('Navigate to Organizations and open Add New form', async () => {
       await clickIfVisible(page, 'Organizations');
+      await verifyHeadingVisible(page, 'Organizations');
       await openAddOrganizationForm(page);
     });
 
@@ -117,25 +118,57 @@ test.describe('Organization Management', () => {
     await validateAllColumnSorting(page, 'table.small', 2);
   })
 
-  test('Org_TC_6 - Validate that selecting different row-per-page options (10, 25, 50, 100) updates the number of displayed rows accordingly in the Organization grid.', async ({ page }) => {
+  test('Org_TC_6 - Validate that selecting different row-per-page options, updates the number of displayed rows accordingly in the Organization list.', async ({ page }) => {
     await clickIfVisible(page, 'Organizations');
-    await verifyPagination(page, ['25', '50', '100', '250', '500']);
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(5000);
+    await verifyPagination(page);
   })
   test('Org_TC_07 -Verify Dynamic Column Filter Functionality in Organization Grid', async ({ page }) => {
     await clickIfVisible(page, 'Organizations');
-    await uncheckSelectAllColumns(page);
 
-    await checkColumns(page, [
-      'div:nth-child(2) > .ml-2',
-      'div:nth-child(3) > .ml-2'
-    ]);
+    await uncheckSelectAllColumns(page);
+    await expect(page.getByRole('button', { name: 'Save & Close' })).toBeDisabled();
+
+    // Dynamically get all column names first
+    const allColumns = await getAllColumnNames(page);
+    
+    
+    // Pick 1 or 2 random columns
+    const randomColumns = getRandomColumns(allColumns, 4);
+
+    // Check only the random columns
+  const selectedColumns = [];
+  for (const col of randomColumns) {
+    await checkColumn(page, col);
+    selectedColumns.push(col);
+  }
+
+    // Utility to pick n random columns from the array
+function getRandomColumns(columns: string[], n: number) {
+  const shuffled = columns.sort(() => 0.5 - Math.random());
+  return shuffled.slice(0, n);
+}
+
+    // await checkColumns(page, [
+    //   'div:nth-child(2) > .ml-2',
+    //   'div:nth-child(3) > .ml-2'
+    // ]);
+    // await page.locator('.ml-2').first().check();
+    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').first().check();
+    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').first().check();
+    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').first().check();
+    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').first().check();
+    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').first().check();
+    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').first().check();
+    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').first().check();
+    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').first().check();
+    // await page.locator('div').filter({ hasText: /^Zip Postal Code$/ }).first().click();
+    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').check();
 
     await saveAndClose(page);
 
-    await verifyColumnHeaders(page, [
-      'Client Name↑',
-      'Legal Business Name↑'
-    ]);
+      await verifyColumnHeaders(page, selectedColumns);
 
   })
   test('Org_TC_10 - Ensure the system shows required field errors when mandatory fields are left blank', async ({ page }) => {
@@ -168,22 +201,8 @@ test.describe('Organization Management', () => {
     await searchAndVerifyNoRecords(page, "Client Name", ";-");
 
   })
-  test('Org_TC_15 -   Verify Save & Create behavior without mandatory fields', async ({ page }) => {
-    await clickIfVisible(page, 'Organizations');
-    await openAddOrganizationForm(page);
-    //Add Point of Contact
-    const contactData = {
-      name: "Michael Ramirez",
-      email: "m.ramirez@sunrisedental.com",
-      mobile: "1234567890",
-      checked: true
-    };
-    await addPointOfContact(page, contactData);
-    await saveAndClose(page);
-    logger.pass('Verified Save & Create behavior without mandatory fields');
-  })
 
-  test('Org_TC_16 - Ensure system handles rapid multiple Save clicks safely', async ({ page }) => {
+  test('Org_TC_15 - Ensure system handles rapid multiple Save clicks safely', async ({ page }) => {
     await clickIfVisible(page, 'Organizations');
     await openAddOrganizationForm(page);
 

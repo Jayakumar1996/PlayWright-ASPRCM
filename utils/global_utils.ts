@@ -99,25 +99,7 @@ export async function safeSelect(page: Page, locator: Locator, value: string, fi
   }
 }
 //Pagination - Rows per page selection
-export async function verifyPagination(page: Page, values: string[]) {
-  for (const value of values) {
-    logger.info(`Checking pagination value: ${value}`);
 
-    const comboBox = page.getByRole('combobox').filter({ hasText: /^$/ });
-    await comboBox.click();
-
-    const option = page.getByRole('option', { name: value, exact: true });
-    if ((await option.count()) > 0) {
-      await option.click();
-      await expect(comboBox).toHaveValue(value);
-      logger.pass(`Pagination set to ${value} successfully`);
-    } else {
-      logger.warn(`Pagination option ${value} not found`);
-    }
-
-    await page.waitForTimeout(1000);
-  }
-}
 
 export async function handleErrorMessage(page: Page, messageText: string, index = 0) {
   try {
@@ -705,6 +687,39 @@ export async function checkColumns(page: Page, locators: string[]) {
   }
 }
 
+// Checks a column checkbox by its name
+export async function checkColumn(page: Page, columnName: string) {
+  logger.info(`Attempting to check column: "${columnName}"`);
+
+  // Locate the div containing the column name text
+  const container = page.locator('div.flex.items-center', { hasText: columnName });
+
+  // Locate the checkbox inside that div
+  const checkbox = container.locator('input[type="checkbox"]');
+
+  if (!(await checkbox.isChecked())) {
+    await checkbox.check();
+    logger.pass(`Column "${columnName}" was unchecked and is now checked.`);
+  } else {
+    logger.info(`Column "${columnName}" is already checked.`);
+  }
+}
+
+
+export async function getAllColumnNames(page: Page): Promise<string[]> {
+  logger.info("Fetching all column names from the column filter list...");
+  // Adjust the selector to match your column filter checkboxes or labels
+  const columnElements = await page.locator("(//div[contains(@class,'px-3 py-2')]//div)").allTextContents();
+  const columnNames = columnElements.map(name => name.trim());
+  if (columnNames.length > 0) {
+    logger.pass(`Found ${columnNames.length} columns:\n${columnNames.join('\n')}`);
+  } else {
+    logger.warn("No columns found in the column filter list.");
+  }
+
+  return columnNames;
+}
+
 export async function verifyColumnHeaders(page: Page, headers: string[]) {
   for (const header of headers) {
     const headerLocator = page.getByText(header);
@@ -722,7 +737,7 @@ export async function verifyColumnHeaders(page: Page, headers: string[]) {
  * Validates that each column in the table supports sorting (ascending & descending)
  */
 // Main function to validate sorting on all columns
-export async function validateAllColumnSorting(page: Page, tableSelector: string , Index: number) {
+export async function validateAllColumnSorting(page: Page, tableSelector: string, Index: number) {
   await page.waitForLoadState('networkidle') // Wait for table to load
   const headers = await page.locator(`${tableSelector} thead tr th`);
   const columnCount = await headers.count();
@@ -798,13 +813,109 @@ async function getColumnValues(page: Page, tableSelector: string, colIndex: numb
     });
   }, colIndex);
 }
-
-// Generic comparator to sort text
-
-
 /**
  * Helper to compare values: numbers or strings
  */
 function compareValues(a: string, b: string): number {
   return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+}
+
+export async function verifyHeadingVisible(page: Page, text: string) {
+  logger.info(`Verifying heading with text: "${text}"`);
+
+  const heading = page.getByRole('heading', { name: text, exact: false });
+
+  if (await heading.count() > 0) {
+    await expect(heading).toBeVisible();
+    logger.pass(`Heading with text "${text}" is visible`);
+  } else {
+    logger.warn(`Heading with text "${text}" not found`);
+  }
+}
+
+export async function getTotalRecords(page: Page): Promise<number> {
+  await page.waitForLoadState('networkidle');
+
+  // Ensure the element with "Records Found" is visible
+  await expect(page.getByText('Records Found')).toBeVisible();
+
+  // Get text content directly
+  const recordsText = await page.locator('text=Records Found').first().textContent();
+  let totalRecords = 0;
+
+  if (recordsText) {
+    const match = recordsText.match(/(\d+)\s+Records\s+Found/i);
+    if (match) {
+      totalRecords = parseInt(match[1], 10);
+      logger?.info(`✅ Number of records found: ${totalRecords}`);
+    } else {
+      logger?.warn(`⚠️ Could not extract record count from text: ${recordsText}`);
+    }
+  } else {
+    logger?.error(`❌ Could not find records count element`);
+  }
+
+  return totalRecords;
+}
+
+export async function verifyPagination(page: Page) {
+  await page.waitForLoadState('networkidle');
+  // Get total records first
+
+  // ✅ Get total records once
+  const totalRecords = await getTotalRecords(page);
+  logger.info(`📊 Total records found: ${totalRecords}`);
+
+  // ✅ Open dropdown and get all pagination options dynamically
+  const comboBox = page.getByRole('combobox').filter({ hasText: /^$/ });
+  await comboBox.click();
+  const optionValues = await page
+    .locator('ul[role="listbox"] li[role="option"]')
+    .allTextContents();
+
+  logger.info(`📋 Pagination options available: ${optionValues.join(', ')}`);
+
+
+  for (const value of optionValues) {
+    logger.info(`Checking pagination value: ${value}`);
+
+
+    await comboBox.click();
+    const option = page.getByRole('option', { name: value, exact: true });
+    if ((await option.count()) > 0) {
+      await option.click();
+      await page.waitForLoadState('networkidle');
+
+      await expect(comboBox).toHaveValue(value);
+
+      const pageSize = parseInt(value, 10);
+      const expectedCount = Math.min(pageSize, totalRecords);
+
+      // Wait for table refresh
+      await page.waitForLoadState('networkidle');
+      await page.waitForTimeout(1000); // small buffer for UI update
+
+      // Verify table rows
+      const tableRows = page.locator('table.small tbody tr');
+      await expect(tableRows).toHaveCount(expectedCount, { timeout: 5000 });
+      const rowCount = await tableRows.count();
+
+      logger.info(`🔎 Page size ${pageSize} → ${rowCount} rows (expected: ${expectedCount})`);
+
+      // ✅ New: Verify total page count
+      const totalPagesLocator = page.locator("//div[contains(@class,'flex items-center')]//span[contains(text(),'of')]");
+      const totalPagesText = await totalPagesLocator.textContent(); // e.g. "of 2"
+      const totalPages = parseInt(totalPagesText?.replace('of', '').trim() || '1', 10);
+
+      // Calculate expected total pages
+      const expectedPages = Math.ceil(totalRecords / pageSize);
+      logger.info(`📄 Total Pages shown: ${totalPages} (expected: ${expectedPages})`);
+      await expect(totalPages).toBe(expectedPages);
+      //await expect(tableRows).toHaveCount(expectedCount);
+
+      logger.pass(`✅ Pagination set to ${value} and row count verified`);
+    } else {
+      logger.warn(`⚠️ Pagination option ${value} not found`);
+    }
+  }
 }

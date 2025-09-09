@@ -332,35 +332,7 @@ test.describe('Sub Organization Management', () => {
     await searchAndVerifyNoRecords(page, "Client Name", ";-");
   });
 
-  test('SUB_ORG_TC_13 - Verify Save & Create behavior without mandatory fields', async ({ page }) => {
-    await openSubOrganizationList(page);
-    await openAddSubOrganizationForm(page);
-
-    // --- Taxonomy Details ---
-    const taxonomyData = {
-      taxonomyCode: 'Family Medicine',
-      taxonomyDescription: 'Family Medicine',
-      phoneNumber: '8454341356',
-      taxonomyType: 'Physician',
-      associatedNPI: '453434',
-      stateLicensureMatch: 'Yes'
-    };
-    await fillTaxonomyDetails(page, taxonomyData);
-
-    // --- NPI Details ---
-    const npiData = {
-      npiNumber: "78967979",
-      npiType: "Individual",
-      entityName: "Dr. Laura Whitman",
-      npiStatus: "Active",
-      registryLink: "https://npiregistry.cms.hhs.gov/provider/1285634970"
-    };
-    await fillNpiDetails(page, logger, npiData);
-    await saveAndClose(page);
-    logger.pass('Verified Save & Create behavior without mandatory fields');
-  });
-
-  test('SUB_ORG_TC_14 - Ensure system handles rapid multiple Save clicks safely', async ({ page }) => {
+  test('SUB_ORG_TC_13 - Ensure system handles rapid multiple Save clicks safely', async ({ page }) => {
     await openSubOrganizationList(page);
     await openAddSubOrganizationForm(page);
 

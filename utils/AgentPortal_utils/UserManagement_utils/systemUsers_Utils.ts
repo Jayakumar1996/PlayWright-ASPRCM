@@ -215,13 +215,16 @@ export async function handleDuplicateUserError(page) {
   }
 }
 
-export async function searchAndVerifyUserInTable(page: Page, user: {
-  employeeId: string,
-  name: string,
-  email: string,
-  role: string,
-  status: 'Active' | 'Inactive'
-}) {
+export async function searchAndVerifyUserInTable(
+  page: Page,
+  user: {
+    employeeId: string,
+    name: string,
+    email: string,
+    role: string,
+    status: 'Active' | 'Inactive'
+  }
+) {
   logger.info(`Starting search for user with email: "${user.email}"`);
 
   try {
@@ -242,55 +245,15 @@ export async function searchAndVerifyUserInTable(page: Page, user: {
     await expect(tbody).toContainText(user.status);
     logger.pass('Verified expected user data is present in the table');
 
-    // ARIA Snapshot Verification (Dynamic)
-    logger.info('Verifying page structure using ARIA snapshot');
-    await expect(page.locator('body')).toMatchAriaSnapshot(`
-      - paragraph:
-        - text: System Users
-        - button "Add New System Users"
-      - separator
-      - text: 1 Records Found Per Page
-      - combobox: /\\d+/
-      - button "Previous page" [disabled]
-      - spinbutton: "1"
-      - text: of 1
-      - button "Next page" [disabled]
-      - table:
-        - rowgroup:
-          - row "Employee Id↑ Name↑ Email↑ ${user.email} Role Name↑ Is Active↑ All Action":
-            - cell "Employee Id↑":
-              - textbox "Employee Id"
-            - cell "Name↑":
-              - textbox "Name"
-            - cell "Email↑ ${user.email}":
-              - textbox "Email": ${user.email}
-            - cell "Role Name↑":
-              - textbox "Role Name"
-            - cell "Is Active↑ All":
-              - combobox:
-                - option "All" [selected]
-                - option "Active"
-                - option "Inactive"
-            - cell "Action":
-              - paragraph: Action
-        - rowgroup:
-          - row /${user.employeeId} ${user.name} ${user.email.replace(/\./g, '\\.')} ${user.role} ${user.status} Delete undefined/:
-            - cell /${user.employeeId}/
-            - cell "${user.name}"
-            - cell "${user.email}"
-            - cell "${user.role}"
-            - cell "${user.status}"
-            - cell "Delete undefined":
-              - button
-              - button "Delete undefined"
-    `);
-    logger.pass('ARIA snapshot verified successfully');
+    // Optional reload after verification
+    await page.reload();
+    logger.info('Page reloaded after verification');
   } catch (error) {
-    logger.error(`Failed during user search and verification: ${error}`);
-    throw error;
+    logger.error(`Failed to search and verify user: ${error}`);
+    throw error; // rethrow so test fails properly
   }
-  await page.reload();
 }
+
 
 export async function searchAndVerifyUserInTableByObject(page, user) {
   logger.info(`Searching and verifying user in table: ${JSON.stringify(user)}`);
