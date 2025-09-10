@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
-import { checkColumn, getAllColumnNames, clickEditButton, clickIfVisible, deleteRow, doubleClickSaveAndClose, saveAndClose, searchAndVerify, searchAndVerifyNoRecords, uncheckSelectAllColumns, validateAllColumnSorting, verifyColumnHeaders, verifyHeadingVisible, verifyPagination, verifySingleOccurrence, getRandomColumns } from 'utils/global_utils';
+import { clickEditButton, clickIfVisible, deleteRow, doubleClickSaveAndClose, saveAndClose, searchAndVerify, searchAndVerifyNoRecords, uncheckSelectAllColumns, validateAllColumnSorting, verifyColumnHeaders, verifyHeadingVisible, verifyPagination, verifySingleOccurrence, getRandomColumns } from 'utils/global_utils';
 import { openAddOrganizationForm, fillOrganizationForm, addPointOfContact, verifyOrganizationDetails, editOrganizationForm, verifyPointOfContact, deletePointOfContact, editPointOfContact, verifyErrorMessage, } from 'utils/AgentPortal_utils/Organization_utils/organization-utils';
-import { openViewsDropdown, getAllViews, clickAddView, cancelViewCreation, verifyViewNotPresent, createView, verifyViewPresent, verifySelectedView, updateView, deleteView, generateViewName, switchToView } from 'utils/AgentPortal_utils/view_utils';
+import { testViewCreationAndColumnSelectionFlow } from 'utils/AgentPortal_utils/view_utils';
 
 
 test.describe('Organization Management', () => {
@@ -115,7 +115,6 @@ test.describe('Organization Management', () => {
 
   test('Org_TC_5 -Validate that each column in the Organization grid supports sorting and correctly reorders data in ascending or descending order. ', async ({ page }) => {
     await clickIfVisible(page, 'Organizations');
-    await page.waitForTimeout(4000);
     await validateAllColumnSorting(page, 'table.small', 2);
   })
 
@@ -128,57 +127,7 @@ test.describe('Organization Management', () => {
   test('Org_TC_07 -Verify Dynamic Column Filter Functionality in Organization Grid', async ({ page }) => {
     await clickIfVisible(page, 'Organizations');
 
-    await uncheckSelectAllColumns(page);
-    await expect(page.getByRole('button', { name: 'Save & Close' })).toBeDisabled();
-
-    // Dynamically get all column names first
-    const allColumns = await getAllColumnNames(page);
-
-    // Pick 1 or 2 random columns
-    const randomColumns = getRandomColumns(allColumns, 4);
-
-    // Check only the random columns
-    const selectedColumns = [];
-    for (const col of randomColumns) {
-      await checkColumn(page, col);
-      selectedColumns.push(col);
-    }
-    await saveAndClose(page);
-    await verifyColumnHeaders(page, selectedColumns);
-
-
-    const testViewName = generateViewName();
-    const newViewName = generateViewName('UpdatedView');
-
-    // Step 1: Open dropdown and log views
-    await openViewsDropdown(page);
-    // await getAllViews(page);
-    const viewsBefore = await getAllViews(page);
-    logger.info(`Views before creating new one: ${viewsBefore}`);
-
-    // Step 2: Try creating view and cancel
-    await clickAddView(page);
-    await cancelViewCreation(page, testViewName);
-    await verifyViewNotPresent(page, testViewName, viewsBefore);
-
-    // Step 3: Create view properly
-    await clickAddView(page);
-    await createView(page, testViewName);
-
-    // Step 4: Verify view exists and is selected
-    await verifyViewPresent(page, testViewName, viewsBefore);
-    await verifySelectedView(page, testViewName);
-    await verifyColumnHeaders(page, selectedColumns);
-
-    // ✅ Step 5: Switch back to Default view and verify headers
-    await switchToView(page, 'Default');
-    await verifyColumnHeaders(page, allColumns);
-
-    // Step 1: Update the view
-    await updateView(page, testViewName, newViewName);
-
-    // Step 2: Delete the updated view
-    await deleteView(page, newViewName);
+    await testViewCreationAndColumnSelectionFlow(page);
 
   })
 

@@ -1,4 +1,5 @@
 import { Page, expect } from '@playwright/test';
+import { uncheckSelectAllColumns, getAllColumnNames, getRandomColumns, checkColumn, saveAndClose, verifyColumnHeaders } from 'utils/global_utils';
 import logger from 'utils/logger';
 
 export function generateViewName(prefix: string = 'TestView'): string {
@@ -158,3 +159,57 @@ export async function switchToView(page: Page, viewName: string) {
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(2000);
 }
+
+
+
+//Final single code
+export async function testViewCreationAndColumnSelectionFlow(page: Page) {
+  // Step 0: Uncheck all columns and randomly select a few
+  await uncheckSelectAllColumns(page);
+
+  const allColumns = await getAllColumnNames(page);
+  const randomColumns = getRandomColumns(allColumns, 4); // Select 4 random columns
+
+  const selectedColumns: string[] = [];
+  for (const col of randomColumns) {
+    await checkColumn(page, col);
+    selectedColumns.push(col);
+  }
+
+  await saveAndClose(page);
+  await verifyColumnHeaders(page, selectedColumns);
+
+  // Generate unique view names
+  const testViewName = generateViewName();
+  const newViewName = generateViewName('UpdatedView');
+
+  // Step 1: Open dropdown and get views before creating new one
+  await openViewsDropdown(page);
+  const viewsBefore = await getAllViews(page);
+  logger.info(`Views before creating new one: ${viewsBefore}`);
+
+  // Step 2: Try creating a view and cancel it
+  await clickAddView(page);
+  await cancelViewCreation(page, testViewName);
+  await verifyViewNotPresent(page, testViewName, viewsBefore);
+
+  // Step 3: Create the view properly
+  await clickAddView(page);
+  await createView(page, testViewName);
+
+  // Step 4: Verify view is created, selected, and has correct columns
+  await verifyViewPresent(page, testViewName, viewsBefore);
+  await verifySelectedView(page, testViewName);
+  await verifyColumnHeaders(page, selectedColumns);
+
+  // Step 5: Switch to Default view and verify all columns are restored
+  await switchToView(page, 'Default');
+  await verifyColumnHeaders(page, allColumns);
+
+  // Step 6: Update the view name
+  await updateView(page, testViewName, newViewName);
+
+  // Step 7: Delete the updated view
+  await deleteView(page, newViewName);
+}
+

@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
-import { clickEditButton, clickIfVisible, clickSectionalSaveButton, deleteRow, deleteRowByXpath, doubleClickSaveAndClose, saveAndClose, searchAndVerify, searchAndVerifyNoRecords, validateAllColumnSorting, verifyPagination, verifySingleOccurrence, verifySuccessMessage, verifySuccessMessageNotVisible } from 'utils/global_utils';
+import { checkColumn, clickEditButton, clickIfVisible, clickSectionalSaveButton, deleteRow, deleteRowByXpath, doubleClickSaveAndClose, getAllColumnNames, getRandomColumns, saveAndClose, searchAndVerify, searchAndVerifyNoRecords, uncheckSelectAllColumns, validateAllColumnSorting, verifyColumnHeaders, verifyPagination, verifySingleOccurrence, verifySuccessMessage, verifySuccessMessageNotVisible } from 'utils/global_utils';
 import { openSubOrganizationList } from 'utils/AgentPortal_utils/Organization_utils/sub_organization_utils';
 import { addAffiliation, addEducation, addLocation, addOtherLegalAndLicense, addResidency, addSpecialty, addTaxonomyDetails, clickAndValidate, clickProviderEditButton, deleteRowByName, deleteWithCancelFlow, deleteWithConfirmFlow, fillAddressAndContact, fillBirthInformation, fillChecklist, fillLegalAndChecklist, fillLegalHistory, fillNpiAndCaqh, fillProviderInformation, navigateAndValidate, uploadDocuments } from 'utils/AgentPortal_utils/Organization_utils/provider_utils';
+import { testViewCreationAndColumnSelectionFlow } from 'utils/AgentPortal_utils/view_utils';
 
 test.describe('Provider tests', () => {
 
@@ -331,16 +332,21 @@ test.describe('Provider tests', () => {
       confirmMessage
     });
   })
-  test('Provider_TC_13: Ensure that the Provider grid displays the correct number of rows when different values (10, 25, 50, 100) are selected in the "Rows per page" dropdown.', async ({ page }) => {
+  test('Provider_TC_13: Ensure that the Provider grid displays pagination functionality correctly.', async ({ page }) => {
     await navigateAndValidate(page, 'Provider', 'Provider Add New Provider');
-    await verifyPagination(page, ['25', '50', '100', '250', '500']);
+    await verifyPagination(page, { rowsLocator: 'table tbody tr' });
 
   })
 
   test('Provider_TC_14: Verify that each column in the Provider grid can be sorted in ascending or descending order.', async ({ page }) => {
     await navigateAndValidate(page, 'Provider', 'Provider Add New Provider');
-    await page.waitForTimeout(5000);
     await validateAllColumnSorting(page, 'table.w-full.bg-white.border-collapse', 1);
   })
+
+  test('Provider_TC_15: Verify Dynamic Column Filters in view in Sub-Organization Grid', async ({ page }) => {
+    await navigateAndValidate(page, 'Provider', 'Provider Add New Provider');
+    await testViewCreationAndColumnSelectionFlow(page);
+
+  });
 
 });

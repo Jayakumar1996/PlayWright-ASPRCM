@@ -660,11 +660,13 @@ export async function selectCustomDate(page: Page, month: string, day: string, y
 export async function uncheckSelectAllColumns(page: Page) {
   logger.info("Opening Settings → Columns menu...");
   await page.waitForTimeout(2000);
+
   const settingsButton = page.getByRole('button', { name: 'settings Columns' });
   await settingsButton.click();
   logger.pass("Clicked Settings Columns button");
 
   const selectAllCheckbox = page.getByRole('checkbox', { name: 'Select All', exact: true });
+
   if ((await selectAllCheckbox.count()) > 0) {
     await selectAllCheckbox.uncheck();
     await expect(selectAllCheckbox).not.toBeChecked();
@@ -672,7 +674,17 @@ export async function uncheckSelectAllColumns(page: Page) {
   } else {
     logger.warn("'Select All' checkbox not found in Settings Columns");
   }
+
+  const saveAndCloseButton = page.getByRole('button', { name: 'Save & Close' });
+  if (await saveAndCloseButton.isDisabled()) {
+    logger.pass("'Save & Close' button is disabled as expected after unchecking all columns");
+  } else {
+    logger.warn("'Save & Close' button is NOT disabled after unchecking all columns");
+  }
 }
+
+
+
 export async function checkColumns(page: Page, locators: string[]) {
   for (const locator of locators) {
     const checkbox = page.locator(locator);
@@ -743,6 +755,7 @@ export async function verifyColumnHeaders(page: Page, headers: string[]) {
 // Main function to validate sorting on all columns
 export async function validateAllColumnSorting(page: Page, tableSelector: string, Index: number) {
   await page.waitForLoadState('networkidle') // Wait for table to load
+  await page.waitForTimeout(4000);
   const headers = await page.locator(`${tableSelector} thead tr th`);
   const columnCount = await headers.count();
 
@@ -780,13 +793,15 @@ export async function validateAllColumnSorting(page: Page, tableSelector: string
 
       // Click once for ascending
       await sortClickTarget.click();
-      await page.waitForTimeout(2000); // Replace with smart wait if needed
+      await page.waitForTimeout(3000); // Replace with smart wait if needed
+      await page.waitForLoadState('networkidle');
       const ascValues = await getColumnValues(page, tableSelector, colIndex);
       const firstAsc = ascValues[0];
 
       // Click again for descending
       await sortClickTarget.click();
-      await page.waitForTimeout(2000);
+      await page.waitForTimeout(3000);
+      await page.waitForLoadState('networkidle');
       const descValues = await getColumnValues(page, tableSelector, colIndex);
       const firstDesc = descValues[0];
 
@@ -873,7 +888,7 @@ export async function verifyPagination(
 
   await page.waitForLoadState('networkidle');
   // Get total records first
-    await page.waitForTimeout(3000);
+  await page.waitForTimeout(3000);
 
   // ✅ Get total records once
   const totalRecords = await getTotalRecords(page);

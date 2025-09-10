@@ -106,8 +106,6 @@ test.describe('User Management - System User tests', () => {
   })
   test('UM_TC_09: Verify Pagination Functionality in System Users Grid', async ({ page }) => {
         await verifyPagination(page, {rowsLocator: 'table tbody tr'});
-
-
   })
 
   test('UM_TC_09: Validate the  sorting functionality for existing system user record entries.', async ({ page }) => {
