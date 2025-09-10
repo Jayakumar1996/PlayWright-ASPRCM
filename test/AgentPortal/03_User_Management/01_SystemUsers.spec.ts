@@ -105,8 +105,8 @@ test.describe('User Management - System User tests', () => {
 
   })
   test('UM_TC_09: Verify Pagination Functionality in System Users Grid', async ({ page }) => {
-    await page.waitForTimeout(3000);
-    await verifyPagination(page, ['25', '50', '100', '250', '500']);
+        await verifyPagination(page, {rowsLocator: 'table tbody tr'});
+
 
   })
 

@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
-import { checkColumns, clickEditButton, clickIfVisible, deleteRow, doubleClickSaveAndClose, handleErrorMessage, saveAndClose, searchAndValidate, searchAndVerify, searchAndVerifyNoRecords, uncheckSelectAllColumns, validateAllColumnSorting, validateTableContains, verifyColumnHeaders, verifyPagination, verifySingleOccurrence } from 'utils/global_utils';
+import { checkColumn, checkColumns, clickEditButton, clickIfVisible, deleteRow, doubleClickSaveAndClose, getAllColumnNames, getRandomColumns, handleErrorMessage, saveAndClose, searchAndValidate, searchAndVerify, searchAndVerifyNoRecords, uncheckSelectAllColumns, validateAllColumnSorting, validateTableContains, verifyColumnHeaders, verifyPagination, verifySingleOccurrence } from 'utils/global_utils';
 import { editClientBasicInfo, fillAutomationMapping, fillBasicInformation, fillContactInformation, fillCredentialingContact, fillDocumentUpload, fillLicensureAccreditation, fillNpiDetails, fillOperatingHours, fillOtherLoginDetails, fillOwnershipDetails, fillPointOfContact, fillPracticeLocation, fillTaxonomyDetails, handleSuccessMessage, openAddSubOrganizationForm, openSubOrganizationList, selectCheckboxes, verifyDashboardLinks } from 'utils/AgentPortal_utils/Organization_utils/sub_organization_utils';
+import { generateViewName, openViewsDropdown, getAllViews, clickAddView, cancelViewCreation, verifyViewNotPresent, createView, verifyViewPresent, verifySelectedView, switchToView, updateView, deleteView } from 'utils/AgentPortal_utils/view_utils';
 
 test.describe('Sub Organization Management', () => {
 
@@ -264,23 +265,63 @@ test.describe('Sub Organization Management', () => {
 
   test('SUB_ORG_TC_07 - Verify Row-Per-Page Functionality in Sub-Organization Grid', async ({ page }) => {
     await openSubOrganizationList(page);
-    await verifyPagination(page, ['25', '50', '100', '250', '500']);
+    // await page.waitForLoadState('networkidle');
+    // await page.waitForTimeout(4000);
+    await verifyPagination(page, {rowsLocator: 'table.small tbody tr'});
   });
   test('SUB_ORG_TC_08 - Verify Dynamic Column Filters in Sub-Organization Grid', async ({ page }) => {
     await openSubOrganizationList(page);
     await uncheckSelectAllColumns(page);
+    await expect(page.getByRole('button', { name: 'Save & Close' })).toBeDisabled();
 
-    await checkColumns(page, [
-      'div:nth-child(2) > .ml-2',
-      'div:nth-child(3) > .ml-2'
-    ]);
+    // Dynamically get all column names first
+    const allColumns = await getAllColumnNames(page);
 
+    // Pick 1 or 2 random columns
+    const randomColumns = getRandomColumns(allColumns, 4);
+
+    // Check only the random columns
+    const selectedColumns = [];
+    for (const col of randomColumns) {
+      await checkColumn(page, col);
+      selectedColumns.push(col);
+    }
     await saveAndClose(page);
+    await verifyColumnHeaders(page, selectedColumns);
 
-    await verifyColumnHeaders(page, [
-      'Client Name↑',
-      'Legal Business Name↑'
-    ]);
+
+    const testViewName = generateViewName();
+    const newViewName = generateViewName('UpdatedView');
+
+    // Step 1: Open dropdown and log views
+    await openViewsDropdown(page);
+    // await getAllViews(page);
+    const viewsBefore = await getAllViews(page);
+    logger.info(`Views before creating new one: ${viewsBefore}`);
+
+    // Step 2: Try creating view and cancel
+    await clickAddView(page);
+    await cancelViewCreation(page, testViewName);
+    await verifyViewNotPresent(page, testViewName, viewsBefore);
+
+    // Step 3: Create view properly
+    await clickAddView(page);
+    await createView(page, testViewName);
+
+    // Step 4: Verify view exists and is selected
+    await verifyViewPresent(page, testViewName, viewsBefore);
+    await verifySelectedView(page, testViewName);
+    await verifyColumnHeaders(page, selectedColumns);
+
+    // ✅ Step 5: Switch back to Default view and verify headers
+    await switchToView(page, 'Default');
+    await verifyColumnHeaders(page, allColumns);
+
+    // Step 1: Update the view
+    await updateView(page, testViewName, newViewName);
+
+    // Step 2: Delete the updated view
+    await deleteView(page, newViewName);
   });
   test('SUB_ORG_TC_09 - Verify mandatory field validations while adding/editing sub-organization', async ({ page }) => {
     await openSubOrganizationList(page);

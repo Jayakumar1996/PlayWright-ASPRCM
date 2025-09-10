@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
-import { checkColumn, getAllColumnNames, clickEditButton, clickIfVisible, deleteRow, doubleClickSaveAndClose, saveAndClose, searchAndVerify, searchAndVerifyNoRecords, uncheckSelectAllColumns, validateAllColumnSorting, verifyColumnHeaders, verifyHeadingVisible, verifyPagination, verifySingleOccurrence } from 'utils/global_utils';
+import { checkColumn, getAllColumnNames, clickEditButton, clickIfVisible, deleteRow, doubleClickSaveAndClose, saveAndClose, searchAndVerify, searchAndVerifyNoRecords, uncheckSelectAllColumns, validateAllColumnSorting, verifyColumnHeaders, verifyHeadingVisible, verifyPagination, verifySingleOccurrence, getRandomColumns } from 'utils/global_utils';
 import { openAddOrganizationForm, fillOrganizationForm, addPointOfContact, verifyOrganizationDetails, editOrganizationForm, verifyPointOfContact, deletePointOfContact, editPointOfContact, verifyErrorMessage, } from 'utils/AgentPortal_utils/Organization_utils/organization-utils';
+import { openViewsDropdown, getAllViews, clickAddView, cancelViewCreation, verifyViewNotPresent, createView, verifyViewPresent, verifySelectedView, updateView, deleteView, generateViewName, switchToView } from 'utils/AgentPortal_utils/view_utils';
 
 
 test.describe('Organization Management', () => {
@@ -120,10 +121,10 @@ test.describe('Organization Management', () => {
 
   test('Org_TC_6 - Validate that selecting different row-per-page options, updates the number of displayed rows accordingly in the Organization list.', async ({ page }) => {
     await clickIfVisible(page, 'Organizations');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(5000);
-    await verifyPagination(page);
+    await verifyPagination(page, {rowsLocator: 'table.small tbody tr'});
+
   })
+
   test('Org_TC_07 -Verify Dynamic Column Filter Functionality in Organization Grid', async ({ page }) => {
     await clickIfVisible(page, 'Organizations');
 
@@ -132,45 +133,55 @@ test.describe('Organization Management', () => {
 
     // Dynamically get all column names first
     const allColumns = await getAllColumnNames(page);
-    
-    
+
     // Pick 1 or 2 random columns
     const randomColumns = getRandomColumns(allColumns, 4);
 
     // Check only the random columns
-  const selectedColumns = [];
-  for (const col of randomColumns) {
-    await checkColumn(page, col);
-    selectedColumns.push(col);
-  }
-
-    // Utility to pick n random columns from the array
-function getRandomColumns(columns: string[], n: number) {
-  const shuffled = columns.sort(() => 0.5 - Math.random());
-  return shuffled.slice(0, n);
-}
-
-    // await checkColumns(page, [
-    //   'div:nth-child(2) > .ml-2',
-    //   'div:nth-child(3) > .ml-2'
-    // ]);
-    // await page.locator('.ml-2').first().check();
-    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').first().check();
-    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').first().check();
-    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').first().check();
-    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').first().check();
-    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').first().check();
-    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').first().check();
-    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').first().check();
-    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').first().check();
-    // await page.locator('div').filter({ hasText: /^Zip Postal Code$/ }).first().click();
-    // await page.locator('.px-3.py-2.rounded.text-sm.flex.items-center.justify-between.border > .ml-2').check();
-
+    const selectedColumns = [];
+    for (const col of randomColumns) {
+      await checkColumn(page, col);
+      selectedColumns.push(col);
+    }
     await saveAndClose(page);
+    await verifyColumnHeaders(page, selectedColumns);
 
-      await verifyColumnHeaders(page, selectedColumns);
+
+    const testViewName = generateViewName();
+    const newViewName = generateViewName('UpdatedView');
+
+    // Step 1: Open dropdown and log views
+    await openViewsDropdown(page);
+    // await getAllViews(page);
+    const viewsBefore = await getAllViews(page);
+    logger.info(`Views before creating new one: ${viewsBefore}`);
+
+    // Step 2: Try creating view and cancel
+    await clickAddView(page);
+    await cancelViewCreation(page, testViewName);
+    await verifyViewNotPresent(page, testViewName, viewsBefore);
+
+    // Step 3: Create view properly
+    await clickAddView(page);
+    await createView(page, testViewName);
+
+    // Step 4: Verify view exists and is selected
+    await verifyViewPresent(page, testViewName, viewsBefore);
+    await verifySelectedView(page, testViewName);
+    await verifyColumnHeaders(page, selectedColumns);
+
+    // ✅ Step 5: Switch back to Default view and verify headers
+    await switchToView(page, 'Default');
+    await verifyColumnHeaders(page, allColumns);
+
+    // Step 1: Update the view
+    await updateView(page, testViewName, newViewName);
+
+    // Step 2: Delete the updated view
+    await deleteView(page, newViewName);
 
   })
+
   test('Org_TC_10 - Ensure the system shows required field errors when mandatory fields are left blank', async ({ page }) => {
     await clickIfVisible(page, 'Organizations');
     await openAddOrganizationForm(page);

@@ -719,7 +719,11 @@ export async function getAllColumnNames(page: Page): Promise<string[]> {
 
   return columnNames;
 }
-
+// Utility to pick n random columns from the array
+export function getRandomColumns(columns: string[], n: number) {
+  const shuffled = columns.sort(() => 0.5 - Math.random());
+  return shuffled.slice(0, n);
+}
 export async function verifyColumnHeaders(page: Page, headers: string[]) {
   for (const header of headers) {
     const headerLocator = page.getByText(header);
@@ -858,9 +862,18 @@ export async function getTotalRecords(page: Page): Promise<number> {
   return totalRecords;
 }
 
-export async function verifyPagination(page: Page) {
+export async function verifyPagination(
+  page: Page,
+  {
+    rowsLocator
+  }: {
+    rowsLocator: string; // locator for table rows
+  }
+) {
+
   await page.waitForLoadState('networkidle');
   // Get total records first
+    await page.waitForTimeout(3000);
 
   // ✅ Get total records once
   const totalRecords = await getTotalRecords(page);
@@ -896,7 +909,7 @@ export async function verifyPagination(page: Page) {
       await page.waitForTimeout(1000); // small buffer for UI update
 
       // Verify table rows
-      const tableRows = page.locator('table.small tbody tr');
+      const tableRows = page.locator(rowsLocator);
       await expect(tableRows).toHaveCount(expectedCount, { timeout: 5000 });
       const rowCount = await tableRows.count();
 
