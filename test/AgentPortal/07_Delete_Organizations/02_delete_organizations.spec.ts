@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
-import { clickIfVisible, verifySuccessMessage } from 'utils/global_utils';
-import { deleteClient, verifyDeletedClient } from 'utils/AgentPortal_utils/Organization_utils/organization-utils';
+import { clickIfVisible, searchAndVerify, verifySuccessMessage } from 'utils/global_utils';
+import { deleteClient, deleteClientClickCancel, verifyDeletedClient } from 'utils/AgentPortal_utils/Organization_utils/organization-utils';
 
 test.describe('Organization Management', () => {
 
@@ -15,7 +15,11 @@ test.describe('Organization Management', () => {
     await test.step('Navigate to Organizations and open Add New form', async () => {
       await clickIfVisible(page, 'Organizations');
     });
-
+    //search for data is present
+    await searchAndVerify(page, "Client Name", "Sunrise Dental Care");
+    await deleteClientClickCancel(page, "Sunrise Dental Care Sunrise", logger);
+    await searchAndVerify(page, "Client Name", "Sunrise Dental Care");
+    
     await deleteClient(page, "Sunrise Dental Care Sunrise", logger);
     await verifySuccessMessage(page, 'Client deleted successfully.');
     const clientName = 'Sunrise Dental Care';

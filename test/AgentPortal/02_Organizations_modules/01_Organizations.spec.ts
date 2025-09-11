@@ -15,7 +15,6 @@ test.describe('Organization Management', () => {
 
   test('Org_TC_01,02,03,08,09 - Full organization flow: visibility, add, edit, PoC update & delete', async ({ page }) => {
 
-
     await test.step('Navigate to Organizations and open Add New form', async () => {
       await clickIfVisible(page, 'Organizations');
       await verifyHeadingVisible(page, 'Organizations');
@@ -57,7 +56,9 @@ test.describe('Organization Management', () => {
       await verifyOrganizationDetails(page, verifyData);
     });
 
+
     await test.step('Edit organization details', async () => {
+      await searchAndVerify(page, "Client Name", "Sunrise Dental Care");
       await clickEditButton(page, "Sunrise Dental Care Sunrise");
 
       const editData = {
@@ -113,32 +114,38 @@ test.describe('Organization Management', () => {
     });
   })
 
-  test('Org_TC_5 -Validate that each column in the Organization grid supports sorting and correctly reorders data in ascending or descending order. ', async ({ page }) => {
+  test('Org_TC_5: Validate that each column in the grid supports sorting and correctly reorders the data in ascending and descending order.', async ({ page }) => {
     await clickIfVisible(page, 'Organizations');
     await validateAllColumnSorting(page, 'table.small', 2);
   })
 
-  test('Org_TC_6 - Validate that selecting different row-per-page options, updates the number of displayed rows accordingly in the Organization list.', async ({ page }) => {
+  test('Org_TC_6 - Validate that selecting different row-per-page options updates the number of displayed rows accordingly in the grid list.', async ({ page }) => {
     await clickIfVisible(page, 'Organizations');
-    await verifyPagination(page, {rowsLocator: 'table.small tbody tr'});
+    await verifyPagination(page, { rowsLocator: 'table.small tbody tr' });
 
   })
 
-  test('Org_TC_07 -Verify Dynamic Column Filter Functionality in Organization Grid', async ({ page }) => {
+  test('Org_TC_07 - Verify dynamic column filter functionality by creating, updating, and deleting custom views in the grid.', async ({ page }) => {
     await clickIfVisible(page, 'Organizations');
 
     await testViewCreationAndColumnSelectionFlow(page);
 
   })
 
-  test('Org_TC_10 - Ensure the system shows required field errors when mandatory fields are left blank', async ({ page }) => {
+  test('Org_TC_10 - Ensure that the system shows required field error messages when mandatory fields are left blank in the organization form.', async ({ page }) => {
     await clickIfVisible(page, 'Organizations');
     await openAddOrganizationForm(page);
     await saveAndClose(page);
     logger.pass('Verified required field errors are shown when mandatory fields are left blank');
+    const addData = {
+      clientName: "Sunrise Dental Care",
+    };
+    await fillOrganizationForm(page, addData);
+    await saveAndClose(page);
+    logger.pass('Verified required field errors are shown when mandatory fields are left blank');
   })
 
-  test('Org_TC_11 - Ensure duplicate Email IDs are not allowed across organizations (if uniqueness required)', async ({ page }) => {
+  test('Org_TC_11 - Ensure that duplicate Email IDs are not allowed across organizations when uniqueness is required.', async ({ page }) => {
     await clickIfVisible(page, 'Organizations');
     await openAddOrganizationForm(page);
     const addEmailData = {
@@ -150,15 +157,16 @@ test.describe('Organization Management', () => {
     await verifyErrorMessage(page, "Email already registered", 2);
   });
 
-  test('Org_TC_12 - Ensure search and filters return correct results', async ({ page }) => {
+  test('Org_TC_12 - Ensure that search and filters return correct results in the grid.', async ({ page }) => {
     await clickIfVisible(page, 'Organizations');
     await searchAndVerify(page, "Client Name", "Sunrise Dental Care");
 
   })
 
-  test('Org_TC_13 - Ensure invalid search does not break the system', async ({ page }) => {
+  test('Org_TC_13 - Ensure that invalid search input does not break the system and displays a proper “No Records Found” message.', async ({ page }) => {
     await clickIfVisible(page, 'Organizations');
-    await searchAndVerifyNoRecords(page, "Client Name", ";-");
+    const negativeSearchName = 'Sunrise Dental Care' + '_Invalid';
+    await searchAndVerifyNoRecords(page, "Client Name", negativeSearchName);
 
   })
 

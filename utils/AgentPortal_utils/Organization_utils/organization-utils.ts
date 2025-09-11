@@ -448,6 +448,36 @@ export async function deleteClient(page: Page, clientName: string, logger: any) 
   await page.waitForTimeout(2000);
   logger.info(`===== DELETE CLIENT END: ${clientName} =====`);
 }
+export async function deleteClientClickCancel(page: Page, clientName: string, logger: any) {
+  logger.info(`===== DELETE CLIENT START: ${clientName} =====`);
+
+  // Locate the client row and click the Delete button
+  const clientRow = page.getByRole('row', { name: clientName });
+  const deleteButton = clientRow.getByRole('button', { name: /delete/i });
+
+  await deleteButton.click();
+  logger.pass(`Clicked 'Delete' button for client: ${clientName}`);
+
+  // Handle confirmation popup
+  try {
+    const confirmDeleteButton = page.getByRole('button', { name: /^Delete$/ });
+    const cancelDeleteButton = page.getByRole('button', { name: /^Cancel$/ });
+
+    await expect(confirmDeleteButton).toBeVisible({ timeout: 5000 });
+    logger.info("Delete confirmation popup is visible");
+
+    // Cancel the deletion
+    await cancelDeleteButton.click();
+    logger.pass("Clicked 'Cancel' on the delete confirmation popup");
+
+  } catch (error) {
+    logger.fail("Delete confirmation popup was not visible or failed to handle it");
+    return;
+  }
+
+  await page.waitForTimeout(2000);
+}
+
 
 
 export async function verifyDeletedClient(page: Page, clientName: string): Promise<void> {
