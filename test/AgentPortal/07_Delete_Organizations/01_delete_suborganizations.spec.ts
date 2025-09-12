@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { loginWithMicrosoftAccount } from 'utils/AgentPortal_utils/authUtils';
 import logger from '../../../utils/logger';
-import { clickEditButton, clickIfVisible, searchAndVerify } from 'utils/global_utils';
+import { clickEditButton, clickIfVisible, searchAndValidate, searchAndVerify, searchAndVerifyNoRecords } from 'utils/global_utils';
 import { openSubOrganizationList } from 'utils/AgentPortal_utils/Organization_utils/sub_organization_utils';
 import { deleteClientErrorMessage, deleteSubClient } from 'utils/AgentPortal_utils/Organization_utils/organization-utils';
 
@@ -29,9 +29,10 @@ test.describe('Organization Management', () => {
         });
         await clickEditButton(page, "Sunrise Dental Care Sunrise");
         await openSubOrganizationList(page);
+        await searchAndValidate(page, "Client Name", "Horizon Family Clinic, LLC", 0);
         const clientName = 'undefined'; // replace with actual client name
         await deleteSubClient(page, clientName);
-
+        await searchAndVerifyNoRecords(page, "Client Name", "Horizon Family Clinic, LLC");
     })
 
 })

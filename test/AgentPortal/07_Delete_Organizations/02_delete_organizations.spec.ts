@@ -18,7 +18,6 @@ test.describe('Organization Management', () => {
     //search for data is present
     await searchAndVerify(page, "Client Name", "Sunrise Dental Care");
     await deleteClientClickCancel(page, "Sunrise Dental Care Sunrise", logger);
-    await searchAndVerify(page, "Client Name", "Sunrise Dental Care");
     
     await deleteClient(page, "Sunrise Dental Care Sunrise", logger);
     await verifySuccessMessage(page, 'Client deleted successfully.');

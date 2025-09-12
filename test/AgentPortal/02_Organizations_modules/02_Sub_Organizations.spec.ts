@@ -16,6 +16,7 @@ test.describe('Sub Organization Management', () => {
 
 
   test('SUB_ORG_TC_01, 02 - Verify Presence of Records in Organization List After Login', async ({ page }) => {
+    await searchAndVerify(page, "Client Name", "Sunrise Dental Care");
     const dashboardLinks = [
       "Organization Dashboard",
       "Organization Info",

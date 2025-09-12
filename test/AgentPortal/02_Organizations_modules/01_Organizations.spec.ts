@@ -147,6 +147,7 @@ test.describe('Organization Management', () => {
 
   test('Org_TC_11 - Ensure that duplicate Email IDs are not allowed across organizations when uniqueness is required.', async ({ page }) => {
     await clickIfVisible(page, 'Organizations');
+        await searchAndVerify(page, "Client Name", "Sunrise Dental Care");
     await openAddOrganizationForm(page);
     const addEmailData = {
       clientName: "Sunrise Dental Care",

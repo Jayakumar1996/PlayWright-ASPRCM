@@ -51,7 +51,7 @@ test.describe('Organization Settings tests', () => {
   })
 
 
-  test('TC_ORGSET_006, 008: Verify disabling login access restricts Org/Sub-Org user login', async ({ page }) => {
+  test('TC_ORGSET_005, 008: Verify disabling login access restricts Org/Sub-Org user login', async ({ page }) => {
     await checkRadioByLabel(page, 'Access to Organization PortalYesNo', 'No');
     await checkRadioByLabel(page, 'Organization Profile Edit AccessYesNo', 'No');
     await clickButtonAndVerifySuccess(page, 'Submit', 'Success');
@@ -67,7 +67,7 @@ test.describe('Organization Settings tests', () => {
 
   })
 
-  test('TC_ORGSET_005, 007: Verify enabling login access allows org/Sub-Org users to log in', async ({ page }) => {
+  test('TC_ORGSET_006, 007: Verify enabling login access allows org/Sub-Org users to log in', async ({ page }) => {
     await checkRadioByLabel(page, 'Access to Organization PortalYesNo', 'Yes');
     await checkRadioByLabel(page, 'Organization Profile Edit AccessYesNo', 'Yes');
     // Select 15th of the next month
@@ -88,7 +88,7 @@ test.describe('Organization Settings tests', () => {
   })
 
 
-  test('TC_ORGSET_010, 009: Verify profile edit access expires after expiry date', async ({ page }) => {
+  test('TC_ORGSET_009: Verify profile edit access expires after expiry date', async ({ page }) => {
 
     // await selectDateByNumber(page, 2); 
     await selectCustomDate(page, '09', '01', '2025');
