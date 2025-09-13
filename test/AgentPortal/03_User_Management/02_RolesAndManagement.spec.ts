@@ -20,6 +20,17 @@ test.describe('User Management - Roles and Management tests', () => {
 
   test('UM_TC_12: Verify user login via Microsoft SSO and successful navigation to the User Management from header.', async ({ page }) => {
     await verifyRolesLinkVisible(page);
+    await navigateToRolesPage(page);
+    await verifyPageTextsVisible(page, [
+      'Roles',
+      'Records Found',
+      'Name↑',
+      'Category↑',
+      'Created At↑',
+      'Updated At↑',
+      'Is Active↑',
+      'Action'
+    ]);
   })
 
   test('UM_TC_13, 26: Verify Editing an existing Roles & Management record and ensure the grid view updates the modified values accordingly.', async ({ page }) => {
@@ -34,7 +45,7 @@ test.describe('User Management - Roles and Management tests', () => {
   });
 
   test('UM_TC_14: Verify Pagination Functionality in System Users Grid', async ({ page }) => {
-    await verifyPagination(page, ['25', '50', '100', '250', '500']);
+    await verifyPagination(page, { rowsLocator: 'table.small tbody tr' });
 
   })
 
@@ -85,9 +96,6 @@ test.describe('User Management - Roles and Management tests', () => {
     await userManagementNavigation(page);
     await navigateToRolesPage(page);
 
-    //verify these module not present so click should not happen
-    // await clickEditButtonForRow(page, '(//button[@class="p-1 text-blue-600 hover:text-blue-800"])[4]');
-
     //verify these module not present
     await verifyLinksNotVisible(page, [
       'rolesManagementIcon Roles and',
@@ -96,26 +104,10 @@ test.describe('User Management - Roles and Management tests', () => {
 
   })
 
-  test('UM_TC_19: Verify the UI is displayed as per Figma', async ({ page }) => {
-    await navigateToRolesPage(page);
-    await verifyPageTextsVisible(page, [
-      'Roles',
-      'Records Found',
-      'Name↑',
-      'Category↑',
-      'Created At↑',
-      'Updated At↑',
-      'Is Active↑',
-      'Action'
-    ]);
-
-
-  })
   test('UM_TC_21: Verify disabling global/parent toggle sets child permissions to "No"', async ({ page }) => {
     await navigateToRolesPage(page);
     // Edit role
     await clickEditRoleButtonByIndex(page);
-    // await page.getByRole('row', { name: 'QC Agent Audit 10-08-2025 28-' }).getByRole('button').click();
 
     await uncheckModuleAndVerifySnapshot(page, 'User Management', `
   - paragraph: System Users
@@ -169,15 +161,10 @@ test.describe('User Management - Roles and Management tests', () => {
 `);
 
     //undoing changes and save
-
-    // await page.getByRole('button', { name: 'User Management' }).getByRole('checkbox').check();
-    // await page.getByRole('button', { name: 'Submit' }).click();
-    // await expect(page.getByText('Permissions Updated')).toBeVisible();
     await checkModuleCheckbox(page, 'User Management');
     await submitPermissionChanges(page);
-
-
   })
+
   test('UM_TC_22: Verify parent module toggle turned off automaticaly visibility when sub parent toggle is is disabled', async ({ page }) => {
     await navigateToRolesPage(page);
     await clickEditRoleButtonByIndex(page);
@@ -190,6 +177,7 @@ test.describe('User Management - Roles and Management tests', () => {
     await submitPermissionChanges(page);
 
   })
+  
   test('UM_TC_23: Verify parent toggle auto-enables if child permission is set to "Yes"', async ({ page }) => {
     await navigateToRolesPage(page);
     await clickEditRoleButtonByIndex(page);
